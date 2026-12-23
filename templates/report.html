@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<h1>Educational review</h1><section>{% for k,v in data.items %}<h3>{{ k }}</h3><pre>{{ v }}</pre>{% endfor %}</section><div class="tools"><a href="/reports/{{ pk }}.md">Markdown</a><a href="/reports/{{ pk }}.json">JSON</a><button id="print">Print / PDF</button></div>{% endblock %}

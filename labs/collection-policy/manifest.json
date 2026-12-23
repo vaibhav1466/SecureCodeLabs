@@ -1,0 +1,52 @@
+{
+  "id": "collection-policy",
+  "title": "Require catalog editor approval",
+  "language": "C#",
+  "framework": "ASP.NET Core 10",
+  "topic": "Authorization",
+  "mode": "Control evidence",
+  "files": {
+    "Policy.cs": "builder.Services.AddAuthorization(options =>\n{\n    options.AddPolicy(\"Publish\", policy =>\n        policy.RequireAuthenticatedUser()\n              .RequireClaim(\"catalog_role\", \"editor\"));\n});\n // After building the application and adding auth middleware\napp.MapPost(\"/publish\", Publish).RequireAuthorization(\"Publish\");"
+  },
+  "line": 3,
+  "requirement": "An editorial service uses a configured authentication handler and a trusted claims issuer. Only authenticated catalog editors can publish. The code shows excerpts from startup. A reviewer asks whether any signed-in user qualifies.",
+  "question": "What evidence supports your conclusion?",
+  "choices": [
+    "The route explicitly selects the named policy.",
+    "Authentication alone establishes editor permission.",
+    "The policy also checks the role claim value."
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "hints": [
+    "Distinguish identity from permission.",
+    "Follow the policy name from the endpoint to registration.",
+    "Requirements in the same policy must all succeed."
+  ],
+  "explanation": "The concern about every authenticated account is unsupported under the stated configuration. Both identity and an accepted claim are required. The endpoint selects that policy.",
+  "alternative": "Use a custom authorization requirement if the operation also depends on record state.",
+  "mistake": "A label on a UI button does not establish server policy.",
+  "test": "Check an anonymous principal, an authenticated viewer and an authenticated editor. Only the last reaches the handler.",
+  "guide": "These are ASP.NET Core 10 excerpts. Configure a trusted authentication scheme, issuer validation and claim mapping before relying on the policy. This example assumes a global publishing role.",
+  "reference": "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/policies?view=aspnetcore-10.0",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 20,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "A named policy bundles authorization requirements. An endpoint can opt into the bundle by name.",
+  "boundary": "An authenticated principal crosses into a publishing operation.",
+  "reason": "The endpoint selects a policy with two requirements. Identity and permission answer separate questions.",
+  "effect": "Publication stays limited to verified editors.",
+  "revision": "Does this policy prove a particular editor owns a document?",
+  "answer": "No. A global role has no document input. Ownership needs a separate resource decision.",
+  "related": "public-card",
+  "reference_code": "const string publish = \"Publish\";\nbuilder.Services.AddAuthorization(options =>\n    options.AddPolicy(publish, policy => policy\n        .RequireAuthenticatedUser()\n        .RequireClaim(\"catalog_role\", \"editor\")));\n// After building the application and configuring middleware\napp.MapPost(\"/publish\", Publish).RequireAuthorization(publish);",
+  "walkthrough": "1 centralizes the name. 2–5 require an authenticated editor. 7 attaches the same constant to the endpoint, keeping name changes consistent.",
+  "mapping": "policy",
+  "end": 8
+}

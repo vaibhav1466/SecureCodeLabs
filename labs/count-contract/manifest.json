@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "id": "count-contract",
+  "title": "Narrow an unknown count",
+  "topic": "Input validation",
+  "language": "TypeScript",
+  "framework": "TypeScript 5",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Apprentice",
+  "minutes": 8,
+  "requirement": "Accept only integer quantities from one through fifty. Do not convert numeric strings.",
+  "files": {
+    "count_contract.ts": "export function count(value: unknown): number {\n  if (typeof value === \"number\" &&\n      Number.isInteger(value) &&\n      value >= 1 && value <= 50) return value;\n  throw new RangeError(\"Invalid count\");\n}"
+  },
+  "line": 2,
+  "question": "Which statements describe the runtime contract?",
+  "choices": [
+    "unknown automatically validates incoming JSON.",
+    "The typeof guard enables numeric comparisons.",
+    "Integer and range checks serve separate purposes."
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "explanation": "The guard narrows the runtime value before comparison. Number.isInteger rejects fractions while the inclusive bounds enforce the business rule.",
+  "test": "Accept both endpoints. Reject a numeric string, a fraction, zero and fifty-one.",
+  "alternative": "Use an integer schema with coercion disabled and inclusive limits.",
+  "mistake": "Type assertions do not validate a runtime value.",
+  "mode": "Guided review",
+  "hints": [
+    "A runtime contract must address both type and value.",
+    "Compare the conditions for a string, a fraction and an integer.",
+    "Short-circuit evaluation establishes the type before numeric operations. Check the equality at each endpoint."
+  ],
+  "reference": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+  "guide": "Accept unknown at an external interface. Parse once and use the returned number downstream. Enforce equivalent business rules on the server.",
+  "concept": "Runtime validation establishes the type, shape and allowed range of external values.",
+  "boundary": "An unknown input becomes a trusted quantity.",
+  "reason": "A compile-time type cannot establish numeric value or integer precision at runtime.",
+  "effect": "The order receives an integer in the supported range without coercion.",
+  "revision": "Why do 1 and 1.5 require different outcomes?",
+  "answer": "Both are numbers in range but only the first is an integer.",
+  "related": "strict-metrics",
+  "reference_code": "export function count(value: unknown): number {\n  if (typeof value !== \"number\" || !Number.isInteger(value))\n    throw new RangeError(\"Invalid count\");\n  if (value < 1 || value > 50) throw new RangeError(\"Invalid count\");\n  return value;\n}",
+  "walkthrough": "2–3 reject the wrong type and fractions. 4 keeps both inclusive endpoints. 5 returns the original number.",
+  "mapping": "validation",
+  "end": 4
+}

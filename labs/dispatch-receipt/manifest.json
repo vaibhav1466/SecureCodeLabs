@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "id": "dispatch-receipt",
+  "title": "Schedule a receipt",
+  "topic": "Transaction integrity",
+  "language": "Python",
+  "framework": "Django 5.2",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Intermediate",
+  "minutes": 18,
+  "requirement": "Queue a receipt only after a successful order commit. Assume one database and an idempotent worker.",
+  "files": {
+    "service.py": "from django.db import transaction\n\n@transaction.atomic\ndef record(order, queue):\n    order.save()\n    transaction.on_commit(lambda: queue.send(order.pk))",
+    "checkout.py": "from django.db import transaction\nfrom .service import record\n\ndef checkout(order, queue, reserve):\n    with transaction.atomic():\n        record(order, queue)\n        reserve(order)"
+  },
+  "line": 6,
+  "question": "Which guarantees follow from this arrangement?",
+  "choices": [
+    "Queue delivery survives every process failure.",
+    "Rollback discards the callback.",
+    "An enclosing transaction delays dispatch until its own commit."
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "explanation": "The callback belongs to the current transaction. A savepoint release alone cannot trigger external delivery. A process interruption after commit still leaves a gap.",
+  "test": "Use TransactionTestCase with a recording queue. Assert silence inside atomic, one call on commit and none after rollback.",
+  "alternative": "Use a transactional outbox with a retrying dispatcher for durable delivery.",
+  "mistake": "Treating the queue and database as a single atomic resource.",
+  "mode": "Regression design",
+  "hints": [
+    "Draw two events on a timeline, durable storage and external notification.",
+    "Look at both atomic blocks and locate the outer commit.",
+    "Compare a successful record call followed by a failed reservation with a successful checkout."
+  ],
+  "reference": "https://docs.djangoproject.com/en/5.2/topics/db/transactions/",
+  "guide": "Use the same database alias for the write and commit hook. The queue consumer should tolerate a repeated order identifier. Monitor undelivered work separately.",
+  "concept": "A transaction groups writes into a single decision. External work has a separate lifetime.",
+  "boundary": "Database commit hands work to an external queue.",
+  "reason": "A nested transaction can finish before its parent decides whether to commit.",
+  "effect": "Rolled-back orders produce no receipt. Delivery after commit still requires operational recovery.",
+  "revision": "Which event releases a nested commit callback?",
+  "answer": "Successful commit of the outer transaction on that connection.",
+  "related": "invoice-rounding",
+  "reference_code": "from functools import partial\nfrom django.db import transaction\n\n@transaction.atomic\ndef record(order, queue):\n    order.save()\n    transaction.on_commit(partial(queue.send, order.pk))",
+  "walkthrough": "4 establishes the transaction. 6 assigns the primary key. 7 captures its present value and defers dispatch, assuming a stable order identity.",
+  "mapping": "",
+  "end": 6
+}

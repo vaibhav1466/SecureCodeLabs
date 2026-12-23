@@ -1,0 +1,93 @@
+"""Contracts for inert lessons. Never import a fixture as Python."""
+
+import json
+from hashlib import sha256
+
+STATES = (
+    "DRAFT",
+    "AUTOMATED_VALIDATION_PASSED",
+    "AWAITING_TECHNICAL_REVIEW",
+    "AWAITING_EDUCATIONAL_REVIEW",
+    "APPROVED",
+    "PUBLISHED",
+    "DEPRECATED",
+)
+MODES = (
+    "Guided review",
+    "Regression design",
+    "Control evidence",
+    "Secure implementation",
+    "Pull request",
+    "Repository walkthrough",
+    "Patch study",
+    "Assessment",
+)
+MAPPINGS = {
+    "validation": ("CWE-20", ""),
+    "sql": ("CWE-89", "A05:2025"),
+    "text": ("CWE-79", "A05:2025"),
+    "policy": ("CWE-862", "A01:2025"),
+    "limit": ("CWE-400", "API4:2023"),
+    "projection": ("", "API3:2023"),
+    "": ("", ""),
+}
+
+
+def fingerprint(b):
+    payload = {
+        k: v
+        for k, v in b.items()
+        if k not in {"status", "reviews", "ref", "cwe", "standard"}
+    }
+    return sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def check_lesson(b, need):
+    need(b["mode"] in MODES and b["status"] in STATES)
+    for name in (
+        "concept",
+        "boundary",
+        "effect",
+        "revision",
+        "answer",
+        "reason",
+        "reference_code",
+        "walkthrough",
+    ):
+        need(isinstance(b.get(name), str) and b[name].strip())
+    need(b["mapping"] in MAPPINGS)
+    need(b["related"] != b["id"])
+    need(b["line"] <= b["end"] <= len(next(iter(b["files"].values())).splitlines()))
+    if b["mode"] == "Repository walkthrough":
+        need(len(b["files"]) >= 7)
+    if b["mode"] in ("Pull request", "Patch study"):
+        need(
+            isinstance(b.get("before"), str)
+            and b["before"].strip()
+            and b["before"] != next(iter(b["files"].values()))
+        )
+    stages = {"APPROVED": 2, "PUBLISHED": 2, "AWAITING_EDUCATIONAL_REVIEW": 1}.get(
+        b["status"], 0
+    )
+    reviewers = set()
+    for stage in ("technical", "educational")[:stages]:
+        review = b.get("reviews", {}).get(stage, {})
+        need(
+            review.get("digest") == fingerprint(b)
+            and review.get("decision") == "accept"
+        )
+        identity = review.get("reviewer", "").strip().casefold()
+        need(
+            identity
+            and identity not in reviewers
+            and review.get("record", "").startswith("https://")
+        )
+        reviewers.add(identity)
+    for locale, item in b.get("translations", {}).items():
+        need(
+            locale.isalpha()
+            and item["text"].strip()
+            and item["status"] in ("DRAFT", "APPROVED")
+        )
+        if item["status"] == "APPROVED":
+            need(item.get("reviewer") and item.get("record"))

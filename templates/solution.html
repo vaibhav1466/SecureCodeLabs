@@ -1,0 +1,26 @@
+<section id="feedback">
+<small>Latest score · {{ latest.score }}/100</small>
+<h2>Review your reasoning</h2>
+<p>Only the choice question contributes to progress. Use the rubric below for the written review.</p>
+{% for choice in correct %}<p>✓ {{ choice }}</p>{% endfor %}
+<p>{{ b.explanation }}</p>
+{% for locale,item in languages.items %}<details><summary>{{ locale }} · {{ item.status }}</summary><p lang="{{ locale }}">{{ item.text }}</p></details>{% endfor %}
+<div class="twin"><div><h3>Why it works</h3><p>{{ b.reason }}</p><p><strong>Boundary</strong> · {{ b.boundary }}</p></div><div><h3>What this protects</h3><p>{{ b.effect }}</p><p><strong>Assumptions</strong> · {{ b.guide }}</p></div></div>
+<h3>{{ entry }} · L{{ b.line }}–{{ b.end }}</h3>
+<p>{{ b.requirement }}</p>
+<div class="twin"><div><small>Exercise source</small><pre>{{ original }}</pre></div><div><small>Reference implementation</small><pre>{{ b.reference_code }}</pre></div></div>
+{% if latest.review.proposal and latest.review.proposal != "{}" %}<details><summary>Your submitted changes · self-review required</summary><pre>{{ latest.review.proposal }}</pre></details>{% endif %}
+<p>{{ b.walkthrough }}</p>
+<p><strong>Alternative</strong> · {{ b.alternative }}</p><p><strong>Common mistake</strong> · {{ b.mistake }}</p>
+<h3>Example review note</h3><blockquote>{{ b.topic }} · {{ entry }} L{{ b.line }}. {{ b.reason }} {{ b.effect }} {{ b.test }}</blockquote>
+<a href="{{ b.reference }}">Official reference ↗</a> {% if b.cwe %} · {{ b.cwe }}{% endif %} {{ b.standard }}
+ · <a href="/reports/{{ latest.pk }}.html">View report</a></section>
+<section id="revision"><small>Revision · self-assessment</small><h2>{{ b.revision }}</h2>
+{% if latest.review.self_review %}<p>Your response · {{ latest.review.self_review.revision }}</p><p><strong>Reference answer</strong> · {{ b.answer }}</p><p>Self-assessed {{ latest.review.self_review.total }}/100 · independent of progress</p>
+{% for label,points in latest.review.self_review.marks.items %}<span class="pill">{{ label }} {{ points }}</span> {% endfor %}
+{% else %}
+<form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ b.version }}"><input type="hidden" name="attempt" value="{{ latest.pk }}"><textarea name="revision" aria-label="Revision answer" rows="2" maxlength="1500" required></textarea>
+<p>Compare your report with the example. Give partial credit for incomplete reasoning and zero for missing evidence. Equivalent solutions earn full credit when justified.</p>
+{% for name,limit,description in rubric %}<label class="mark"><span>{{ description }}</span><input type="number" name="{{ name }}" min="0" max="{{ limit }}" required> / {{ limit }}</label>{% endfor %}
+<button class="btn" name="action" value="revision">Save self-assessment</button></form>{% endif %}
+<p><a href="/checklists/#{{ b.id }}">Review checklist</a>{% if related %} · <a href="/labs/{{ related.id }}/">{{ related.title }} →</a>{% endif %}</p></section>

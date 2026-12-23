@@ -1,0 +1,54 @@
+{
+  "id": "dispatch-summary",
+  "title": "Brief the dispatch team",
+  "language": "Python",
+  "framework": "Flask 3.1",
+  "topic": "Authorization",
+  "mode": "Assessment",
+  "files": {
+    "dispatch.py": "from flask import abort, g, jsonify\nfrom .app import app\nfrom .store import totals\n\n@app.get(\"/summary\")\ndef summary():\n    principal = g.principal\n    if principal is None:\n        abort(401)\n    if not principal.can_view_totals:\n        abort(403)\n    count = totals(principal.team_id)\n    return jsonify({\"count\": count})",
+    "store.py": "from .models import Shipment\n\ndef totals(team):\n    return Shipment.query.filter_by(team_id=team).count()",
+    "brief.md": "Meridian Dispatch reports one count for the caller’s team.\nA trusted before_request hook always initializes g.principal.\nThe team ID is assigned by the identity service.\nThe store uses a Flask-SQLAlchemy model. Responses are never cached.\nAn internal reviewer asks whether the endpoint returns shipment records.\nWrite a short recommendation to the release owner. Identify what remains unverified."
+  },
+  "line": 7,
+  "requirement": "Permit authenticated readers with the totals permission to see only a count for their team. Preserve distinct sign-in and permission outcomes. Report on the supplied excerpts only.",
+  "question": "Which facts belong in the release brief?",
+  "choices": [
+    "The storage layer scopes the count to the principal’s team.",
+    "The response contains each shipment record.",
+    "The identity hook must be assessed separately."
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "hints": [
+    "Read brief.md and define your evidence boundary.",
+    "Compare the value returned by totals with its input.",
+    "Check how many fields jsonify receives and where team_id originates."
+  ],
+  "explanation": "The route reads a server-established identity and handles missing identity and insufficient permission separately. The query returns a count for one team. jsonify constructs a one-field response. The assertion about returning individual shipment records is unsupported by these excerpts.",
+  "alternative": "Encapsulate the permission decision in a reviewed decorator while retaining the team-scoped count query.",
+  "mistake": "An aggregate is still sensitive business data. Verify permission even if the response contains no names.",
+  "test": "Use a fixture with two teams of different sizes. Expect 401 without an identity, 403 without permission, and a single count field for each authorized team including an empty team.",
+  "guide": "Assume the Flask 3.1 application initializes g.principal on every request and the model’s query interface is configured. Neither the hook nor identity issuer is included in the review.",
+  "reference": "https://flask.palletsprojects.com/en/stable/api/",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 30,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "A professional review should distinguish direct evidence, assumed dependencies and remaining checks.",
+  "boundary": "A request-scoped identity controls access to an aggregate database result.",
+  "reason": "A permission determines whether the action is allowed. The team predicate determines which records contribute.",
+  "effect": "The team sees its own volume without receiving shipment details.",
+  "revision": "What would you ask the identity team to verify?",
+  "answer": "Confirm the principal comes from a validated session and team membership is current for the request.",
+  "related": "collection-policy",
+  "reference_code": "@app.get(\"/summary\")\ndef summary():\n    reader = g.principal\n    if reader is None:\n        abort(401)\n    if not reader.can_view_totals:\n        abort(403)\n    return jsonify(count=totals(reader.team_id))",
+  "walkthrough": "1–3 use the same registered route and request context. 4–7 preserve both denial responses. 8 calls the scoped service and uses a keyword to name the only response field. Keep the original module imports.",
+  "mapping": "policy",
+  "end": 13
+}

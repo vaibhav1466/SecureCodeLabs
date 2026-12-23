@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:15-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
+    environment:
+      POSTGRES_USER: academy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?generate .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U academy"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    ports: ["127.0.0.1:8180:8000"]
+    command: ["sh","-ec","python manage.py migrate --noinput && exec gunicorn config.wsgi --bind 0.0.0.0:8000 --no-control-socket --workers 2"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+volumes:
+  database:

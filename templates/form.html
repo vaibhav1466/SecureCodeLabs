@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}<section class="card"><h1>{{ title }}</h1>{{ body }}
+{% if form %}<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">{{ title }}</button></form>{% endif %}
+{% if request.path == "/accounts/login/" %}<p>Use your email as username.</p><a href="/accounts/password_reset/">Reset password</a> · <a href="/accounts/signup/">Register</a>{% endif %}
+{% if validlink == False %}This link is invalid or expired.{% endif %}</section>{% endblock %}

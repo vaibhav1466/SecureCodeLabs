@@ -1,0 +1,36 @@
+{
+  "Foundations": [
+    "display-name",
+    "project-export",
+    "scratch-space"
+  ],
+  "Python": [
+    "project-export",
+    "strict-metrics",
+    "scratch-space",
+    "invoice-rounding",
+    "dispatch-receipt"
+  ],
+  "JavaScript and TypeScript": [
+    "display-name",
+    "count-contract",
+    "public-card",
+    "preview-budget"
+  ],
+  "Java": [
+    "snapshot",
+    "expiry"
+  ],
+  "PHP": [
+    "receipt-json",
+    "csv-dialect"
+  ],
+  "Applied controls": [
+    "book-search",
+    "collection-policy",
+    "preview-reader",
+    "form-policy",
+    "reading-journal",
+    "dispatch-summary"
+  ]
+}

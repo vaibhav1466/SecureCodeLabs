@@ -1,0 +1,53 @@
+{
+  "id": "form-policy",
+  "title": "Restore same-origin form submission",
+  "language": "Python",
+  "framework": "Django 5.2",
+  "topic": "CSRF protection",
+  "mode": "Patch study",
+  "files": {
+    "settings.py": "# Teaching recreation of the local preview fix\nSECURE_REFERRER_POLICY = \"same-origin\""
+  },
+  "line": 2,
+  "requirement": "The preview previously rejected a valid browser login. In that run the submitted Origin was null. Preserve Django CSRF checks and limit referrer disclosure to same-origin requests. This is a reconstruction of the academy’s local compatibility fix.",
+  "question": "Which regression checks address the contract?",
+  "choices": [
+    "Submit a valid same-origin form in a real browser.",
+    "Confirm an absent CSRF token is rejected.",
+    "Consider a successful page GET sufficient."
+  ],
+  "key": [
+    0,
+    1
+  ],
+  "hints": [
+    "Differentiate loading a form from submitting it.",
+    "Django checks more than the visible form fields.",
+    "A browser journey and a missing-token test cover distinct properties."
+  ],
+  "explanation": "The original local browser test failed at login. The narrower same-origin referrer policy restored the normal form flow in Chromium. The change leaves CSRF middleware and form tokens in place.",
+  "alternative": "Apply the same response policy at one trusted proxy layer and verify the final browser-visible header.",
+  "mistake": "A unit test using a permissive test client cannot establish actual browser behavior.",
+  "test": "Run the normal browser form journey, confirm missing tokens fail with CSRF checks enabled, and check the final header at the proxy.",
+  "guide": "This recreation assumes Django SecurityMiddleware owns the header, HTTPS in production and a single origin. The academy currently sets the same policy in its own middleware. Other user agents and proxy policies require independent validation.",
+  "reference": "https://docs.djangoproject.com/en/5.2/ref/csrf/",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 20,
+  "before": "SECURE_REFERRER_POLICY = \"no-referrer\"",
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "A form needs both browser-compatible origin information and server-side CSRF enforcement.",
+  "boundary": "A same-origin browser form reaches Django’s request checks.",
+  "reason": "A restrictive browser policy and the origin check disagreed in the recorded Chromium journey.",
+  "effect": "The correction restores sign-in while retaining the CSRF requirement.",
+  "revision": "Does setting a referrer policy replace a CSRF token?",
+  "answer": "No. A response policy affects browser behavior. Django still checks unsafe requests.",
+  "related": "display-name",
+  "reference_code": "SECURE_REFERRER_POLICY = \"same-origin\"",
+  "walkthrough": "1 sets the policy for responses handled by SecurityMiddleware. Retain the template token and request middleware. Confirm that no later proxy rewrites this value.",
+  "mapping": "",
+  "end": 2
+}

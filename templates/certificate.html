@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<section><small>SecureCodeLabs · Educational record</small><h1>{{ record.display }}</h1>Completed {{ record.path }} structured exercises with full marks on {{ record.issued|date:"Y-m-d" }}.<p>{{ record.curriculum|join:", " }}</p><p>{{ record.pk }}</p>Self-paced practice. No accreditation or identity verification.</section>{% endblock %}

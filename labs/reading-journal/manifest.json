@@ -1,0 +1,59 @@
+{
+  "id": "reading-journal",
+  "title": "Trace the Juniper bookshelf",
+  "language": "Python",
+  "framework": "Django 5.2",
+  "topic": "Privacy",
+  "mode": "Repository walkthrough",
+  "files": {
+    "views.py": "from django.contrib.auth.decorators import login_required\nfrom django.http import JsonResponse\nfrom .service import entries\n\n@login_required\ndef shelf(request):\n    return JsonResponse({\"books\": entries(request.user)})",
+    "README.md": "Juniper is a private reading journal. A reader sees only their titles.\nThe account is selected by the server. Internal comments are private.\nTrace the authenticated request to the query and the response.\nThese are static excerpts. Django project boilerplate is omitted.",
+    "service.py": "from .models import Book\n\ndef entries(reader):\n    owned = Book.objects.filter(reader=reader)\n    return list(owned.order_by(\"pk\").values(\"title\"))",
+    "models.py": "from django.conf import settings\nfrom django.db import models\n\nclass Book(models.Model):\n    reader = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)\n    title = models.CharField(max_length=120)\n    comment = models.TextField(blank=True)",
+    "middleware.py": "class PrivateResponses:\n    def __init__(self, get_response):\n        self.get_response = get_response\n\n    def __call__(self, request):\n        response = self.get_response(request)\n        response[\"Cache-Control\"] = \"private, no-store\"\n        return response",
+    "settings.py": "# Relevant portion of the middleware chain\nMIDDLEWARE = [\n    \"journal.middleware.PrivateResponses\",\n    \"django.contrib.sessions.middleware.SessionMiddleware\",\n    \"django.contrib.auth.middleware.AuthenticationMiddleware\",\n]",
+    "urls.py": "from django.urls import path\nfrom .views import shelf\n\nurlpatterns = [path(\"shelf/\", shelf)]",
+    "tests.py": "# Django TestCase excerpt. setUp creates two distinct readers.\ndef test_private_shelf(self):\n    Book.objects.create(reader=self.lee, title=\"Orchids\", comment=\"gift\")\n    Book.objects.create(reader=self.jo, title=\"Plums\")\n    self.client.force_login(self.lee)\n    response = self.client.get(\"/shelf/\")\n    self.assertEqual(response.json(), {\"books\": [{\"title\": \"Orchids\"}]})"
+  },
+  "line": 5,
+  "requirement": "Only the signed-in reader’s book titles belong in the response. Retain stable primary-key order. Explain how the application separates identity, row selection, field selection and caching.",
+  "question": "Which statements describe the full request?",
+  "choices": [
+    "The middleware selects database rows.",
+    "The service restricts the query using the authenticated reader.",
+    "The service projects only title."
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read README.md, then follow urls.py.",
+    "Trace the argument passed from views.py into service.py.",
+    "Compare the filter, values call and exact JSON expectation in tests.py."
+  ],
+  "explanation": "The controller supplies the authenticated reader. In service.py line 4 the filter limits membership. Line 5 projects only titles in primary-key order. The cache policy controls retention separately.",
+  "alternative": "Use a dedicated serializer with explicit fields on the same owner-filtered queryset.",
+  "mistake": "Treating a private cache directive as a database permission.",
+  "test": "Create two readers with distinct titles and comments. Compare the exact payload for each. Check an empty shelf, anonymous redirect, ordering and the final Cache-Control header.",
+  "guide": "Django 5.2 with configured sessions, authentication and a trusted database. These are excerpts of a read-only API. The model has no anonymous reader records.",
+  "reference": "https://docs.djangoproject.com/en/5.2/ref/models/querysets/",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 35,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Trace who is acting, which records they can read and which fields leave the server.",
+  "boundary": "A session principal selects database rows before projection into a JSON response.",
+  "reason": "Authentication, row ownership and response shape have different responsibilities.",
+  "effect": "A reader sees their own titles without exposing comments or another reader’s list.",
+  "revision": "What does an empty shelf prove about field selection?",
+  "answer": "Nothing on its own. Include at least one book with a nonempty internal comment and assert the exact returned keys.",
+  "related": "project-export",
+  "reference_code": "from django.contrib.auth.decorators import login_required\nfrom django.http import JsonResponse\nfrom .service import entries\n\n@login_required\ndef shelf(request):\n    books = entries(request.user)\n    return JsonResponse({\"books\": books})",
+  "walkthrough": "5 requires a session. 7 names the result of the scoped service. 8 keeps the wire format stable. The extra local variable changes readability only.",
+  "mapping": "projection",
+  "end": 7
+}

@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "id": "scratch-space",
+  "title": "Manage temporary files",
+  "topic": "File lifecycle",
+  "language": "Python",
+  "framework": "Python 3.14",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Beginner",
+  "minutes": 8,
+  "requirement": "Prepare a transient import for a synchronous reader. Remove the temporary directory on normal return and Python exceptions.",
+  "files": {
+    "scratch_space.py": "from tempfile import TemporaryDirectory\nfrom pathlib import Path\n\ndef preview(blob, reader):\n    with TemporaryDirectory() as folder:\n        path = Path(folder) / \"preview\"\n        path.write_bytes(blob)\n        return reader(path)"
+  },
+  "line": 5,
+  "question": "Which expectations belong in the test contract?",
+  "choices": [
+    "The reader can reopen the path tomorrow.",
+    "Cleanup runs when the reader raises.",
+    "The reader must finish before leaving the block."
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "explanation": "The context manager owns the directory. Python leaves the context after evaluating the return expression. A lazy reader must consume the file inside that lifetime. This assumes a working filesystem and normal process unwinding.",
+  "test": "Capture the path in a fake reader that raises. Catch the exception and confirm the directory is gone.",
+  "alternative": "Use an in-memory bytes buffer for a reader supporting streams.",
+  "mistake": "Assuming cleanup implies forensic erasure.",
+  "mode": "Regression design",
+  "hints": [
+    "Draw the lifetime of a temporary resource.",
+    "Place the reader call relative to the end of the with block.",
+    "A return expression is evaluated before context exit. Consider how a lazy result changes that timing."
+  ],
+  "reference": "https://docs.python.org/3/library/tempfile.html",
+  "guide": "Use a fixed child filename inside the private temporary directory. Limit input size before writing and plan for storage errors.",
+  "concept": "A context manager ties a resource’s lifetime to a block of code.",
+  "boundary": "A synchronous reader temporarily receives a filesystem path.",
+  "reason": "A path alone cannot keep a directory alive after context exit.",
+  "effect": "Normal completion and handled exceptions release temporary storage.",
+  "revision": "Can a lazy iterator safely read from the path after return?",
+  "answer": "Materialize the result while the directory exists or change the ownership contract.",
+  "related": "csv-dialect",
+  "reference_code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\ndef preview(blob, reader):\n    with TemporaryDirectory() as directory:\n        file = Path(directory) / \"preview\"\n        file.write_bytes(blob)\n        result = reader(file)\n    return result",
+  "walkthrough": "5 assigns ownership to the context. 6–7 use a fixed name. 8 finishes the read inside the block. 9 returns after cleanup.",
+  "mapping": "",
+  "end": 8
+}

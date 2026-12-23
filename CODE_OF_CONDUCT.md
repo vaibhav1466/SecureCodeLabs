@@ -1,0 +1,2 @@
+# Community conduct
+Respect beginners and experienced contributors equally. Critique the implementation with concrete examples. Do not harass, discriminate, reveal private information or send unwanted material. Report conduct concerns privately to the hosting maintainers. They may remove material, restrict participation and assign an uninvolved reviewer to appeals. Contributors choose whether to receive public credit.

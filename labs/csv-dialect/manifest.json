@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "id": "csv-dialect",
+  "title": "Specify the export dialect",
+  "topic": "Data contracts",
+  "language": "PHP",
+  "framework": "PHP 8.4",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Intermediate",
+  "minutes": 8,
+  "requirement": "Write a machine-readable CSV stream using doubled enclosure quotes and explicit CRLF endings. Caller owns the stream.",
+  "files": {
+    "csv_dialect.php": "function appendRow($stream, array $values): void\n{\n    $ok = fputcsv($stream, $values, \",\", '\"', \"\", \"\\r\\n\");\n    if ($ok === false) {\n        throw new RuntimeException(\"Write failed\");\n    }\n}"
+  },
+  "line": 3,
+  "question": "Which details preserve the specified dialect?",
+  "choices": [
+    "The empty escape argument disables the proprietary escape mechanism.",
+    "CRLF is explicitly selected.",
+    "The return check flushes the stream."
+  ],
+  "key": [
+    0,
+    1
+  ],
+  "explanation": "The separator and enclosure specify the field format. Empty escape selects doubled enclosures without a separate escape convention. The caller must handle final stream closure.",
+  "test": "Round-trip commas, double quotes and backslashes through an independent reader and check the final two bytes.",
+  "alternative": "Use a CSV library configured for the receiving system.",
+  "mistake": "Assuming CSV formatting provides spreadsheet evaluation controls.",
+  "mode": "Guided review",
+  "hints": [
+    "Write down the receiver’s separator, quote and line ending.",
+    "Read the arguments in order against the PHP signature.",
+    "The enclosure character and escape convention are separate parameters. Inspect the final two arguments independently."
+  ],
+  "reference": "https://www.php.net/manual/en/function.fputcsv.php",
+  "guide": "For PHP 8.4 specify the escape parameter explicitly. Test the actual consuming parser and check stream closure in the owner.",
+  "concept": "A dialect specifies field separators, quoting and record endings.",
+  "boundary": "PHP writes rows for an independent parser.",
+  "reason": "Implicit escape conventions can disagree across runtimes.",
+  "effect": "Quoted values survive a machine-to-machine round trip.",
+  "revision": "Who checks for a final flush error?",
+  "answer": "The owner of the stream after the row writer returns.",
+  "related": "project-export",
+  "reference_code": "function appendRow($stream, array $values): void\n{\n    $written = fputcsv($stream, $values, escape: \"\", eol: \"\\r\\n\");\n    if ($written === false) throw new RuntimeException(\"Write failed\");\n}",
+  "walkthrough": "3 keeps the default comma and double quote while naming escape and line ending explicitly. 4 checks row failure.",
+  "mapping": "",
+  "end": 3
+}

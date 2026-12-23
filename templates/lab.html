@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block content %}
+<small>{{ b.framework }} · {{ b.level }} · {{ b.minutes }} min · {{ b.status }} v{{ b.version }}</small>
+<h1>{{ b.title }}</h1>
+<section class="lesson"><small>{{ b.mode }} · {{ b.topic }}</small><p>{{ b.concept }}</p>
+<a href="/languages/#{{ b.language|slugify }}">Language basics</a> · <a href="/frameworks/">Framework controls</a> · <a href="/topics/#{{ b.topic|slugify }}">Topic guide</a>
+{% if b.before %}<h2>Proposed change · {{ entry }}</h2><div class="twin"><div><small>Before</small><pre>{{ b.before }}</pre></div><div><small>Proposed</small><pre>{{ original }}</pre></div></div>{% endif %}
+{% if b.mode == "Assessment" %}<p>Read brief.md. Document at least one observation, a decision, limitations and verification criteria for the release owner. Written work requires self-assessment.</p>{% endif %}
+{% if b.mode == "Repository walkthrough" %}<p>Read the README first. Trace the request through each layer. Attach at least one observation to the original source and document the control that supports the requirement.</p>{% endif %}
+{% if b.mode == "Secure implementation" %}<p>Select Edit to complete the starter. Compare your work before submitting. Written changes require self-review.</p>{% endif %}</section>
+<div class="split"><div>
+<section class="editor"><div class="tools"><strong>Source</strong><button id="edit">Edit</button><button id="diff">Compare</button><button id="reset">Reset</button><button id="minus" aria-label="Smaller font">A−</button><button id="plus" aria-label="Larger font">A+</button></div>
+{{ b.files|json_script:"sources" }}{{ changes|json_script:"changes" }}
+<details class="explorer"><summary>Files and search · {{ b.files|length }}</summary><input type="search" id="findAll" aria-label="Search all files" placeholder="Filename or source text"><div id="matches"></div></details><div id="tabs"></div><div id="code" data-lang="{{ b.language }}"></div><div id="compare"></div>
+<div class="tools"><button id="annotate">Attach selected lines</button><button id="observe">Add observation</button><span>Ctrl / Cmd + F to find · Alt + O to annotate</span><button id="discard">Reset all edits</button></div></section>
+<section id="note"><h2>Personal notes</h2><form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ b.version }}"><textarea name="notes" aria-label="Notes" rows="4" maxlength="10000">{{ work.notes }}</textarea><button name="action" value="note">Save notes</button> <button id="save" name="action" value="save">{% if work.saved %}Remove bookmark{% else %}Bookmark{% endif %}</button></form></section>
+</div><div><section><small>Requirement</small><p>{{ b.requirement }}</p>
+<form id="review" method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ b.version }}">
+{{ form.verdict.as_field_group }}<fieldset><legend>{{ b.question }}</legend>{% for choice in b.choices %}<label class="choice"><input type="checkbox" name="choice" value="{{ forloop.counter0 }}" {% if forloop.counter0|stringformat:"s" in selected %}checked{% endif %}>{{ choice }}</label>{% endfor %}</fieldset>
+<div role="alert">{{ error }}{{ obs.non_form_errors }}</div>
+{{ obs.management_form }}<div id="observations">{% for item in obs %}{% include "observation.html" %}{% endfor %}</div>
+<template id="observation-template">{% include "observation.html" with item=obs.empty_form %}</template>{{ form.non_field_errors }}{{ form.proposal }}{{ form.proposal.errors }}<p>{{ form.rationale.as_field_group }}</p><p>{{ form.evidence.as_field_group }}</p><p>{{ form.verification.as_field_group }}</p>{% if form.summary %}{{ form.summary.as_field_group }}{{ form.scope.as_field_group }}{{ form.counterpoint.as_field_group }}{% endif %}<details {% if form.summary or form.errors %}open{% endif %}><summary>Additional report fields</summary>{{ form.boundary.as_field_group }}{{ form.recommendation.as_field_group }}{{ form.retest.as_field_group }}</details><p>Choose all that apply. Add up to eight observations with the editor. Mark Delete to omit a saved draft row on submission. Only choices are scored. Edits and explanations are saved for self-review.</p>
+<button class="btn" name="action" value="submit">Submit review</button></form></section>
+<section id="hint"><h2>Hints · {{ hints|length }}/3</h2>{% for h in hints %}<p>{{ h }}</p>{% endfor %}{% if hints|length < 3 %}<form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ b.version }}"><button name="action" value="hint">Reveal next hint</button></form>{% endif %}</section></div></div>
+{% if latest %}{% include "solution.html" %}{% endif %}
+<div class="tools">{% if prev %}<a href="/labs/{{ prev }}/">← Previous lab</a>{% endif %}<a href="/">All labs</a>{% if next %}<a href="/labs/{{ next }}/">Next lab →</a>{% endif %}</div>
+{% endblock %}

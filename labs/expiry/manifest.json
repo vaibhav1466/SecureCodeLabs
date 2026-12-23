@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "id": "expiry",
+  "title": "Define an expiry boundary",
+  "topic": "Time policy",
+  "language": "Java",
+  "framework": "JDK 21",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Apprentice",
+  "minutes": 8,
+  "requirement": "A reservation remains valid strictly before its deadline. Use a deterministic clock for tests.",
+  "files": {
+    "expiry.java": "import java.time.*;\n\nrecord Hold(Instant end) {\n    boolean active(Clock clock) {\n        return clock.instant().isBefore(end);\n    }\n}"
+  },
+  "line": 5,
+  "question": "Which boundary cases should pass?",
+  "choices": [
+    "At the deadline the hold is active.",
+    "One nanosecond before the deadline it is active.",
+    "At the deadline the hold is inactive."
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "explanation": "The comparison is strict. Passing a Clock separates the decision from the machine clock. Production must supply a trusted time source with documented precision.",
+  "test": "Use Clock.fixed at, before and after the deadline. Assert false, true and false respectively.",
+  "alternative": "Pass a trusted Instant from a transaction coordinator.",
+  "mistake": "Sleeping in tests makes the boundary nondeterministic.",
+  "mode": "Regression design",
+  "hints": [
+    "Draw the exact instant where the rule changes.",
+    "Find the comparison between the injected time and end.",
+    "Use a three-point timeline. Ask what a strict comparison returns when its operands are equal."
+  ],
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html",
+  "guide": "For repeatable tests pass a Clock.fixed instance in UTC. In production align the clock precision with the stored timestamp resolution.",
+  "concept": "A time policy specifies the exact instant at which a permission ends.",
+  "boundary": "A trusted clock supplies the current instant to a reservation.",
+  "reason": "A strict comparison excludes equality, even at very fine precision.",
+  "effect": "No reservation remains active at the expiry instant.",
+  "revision": "What does equality mean here?",
+  "answer": "The hold is already inactive at its exact deadline.",
+  "related": "snapshot",
+  "reference_code": "import java.time.*;\n\nrecord Hold(Instant end) {\n    boolean active(Clock clock) {\n        Instant now = clock.instant();\n        return end.isAfter(now);\n    }\n}",
+  "walkthrough": "5 samples the clock once. 6 reverses both operands and comparison direction, preserving the strict boundary.",
+  "mapping": "",
+  "end": 5
+}

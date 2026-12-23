@@ -1,0 +1,53 @@
+{
+  "id": "book-search",
+  "title": "Complete the library lookup",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Query parameters",
+  "mode": "Secure implementation",
+  "files": {
+    "books.py": "def find_books(connection, author):\n    # Return just the titles for one exact author, sorted by title.\n    raise NotImplementedError(\"Implement a parameterized lookup\")"
+  },
+  "line": 3,
+  "requirement": "The public books table has author and title columns. Return sorted title strings for one exact author. Bind the name as a value, including punctuation. Keep the caller’s connection open.",
+  "question": "Which design choices satisfy the contract?",
+  "choices": [
+    "Keep the column names fixed in SQL.",
+    "Use an independent parameter for the author.",
+    "Return the entire row to simplify the caller."
+  ],
+  "key": [
+    0,
+    1
+  ],
+  "hints": [
+    "Think of a query as a statement plus data.",
+    "The sqlite3 execute method accepts a separate parameters argument.",
+    "For one positional placeholder, supply a sequence with exactly one element."
+  ],
+  "explanation": "The starter deliberately has no implementation. The reference prepares a fixed query and passes the author separately. SQLite treats the supplied name as one value. The comprehension returns strings in database order.",
+  "alternative": "Use a named placeholder with a dictionary of parameters.",
+  "mistake": "Passing a bare string where a one-element tuple is expected changes the number of bindings.",
+  "test": "Seed two titles in reverse order for O’Neil and one for another writer. Check sorted output, an empty result for an absent name and a second read on the same connection.",
+  "guide": "Use Python sqlite3 with default tuple rows. Database collation defines ordering. This example assumes all book titles are public.",
+  "reference": "https://docs.python.org/3/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 20,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "A bound parameter separates a value from the structure of a database statement.",
+  "boundary": "A name supplied by a reader enters the SQLite driver.",
+  "reason": "The required behavior is missing from the starter. Binding delegates value representation to the driver.",
+  "effect": "Readers get matching titles without changing the query structure.",
+  "revision": "Can you bind a sort column in place of an identifier?",
+  "answer": "Parameters represent values. For a selectable sort order map each allowed option to a fixed statement.",
+  "related": "project-export",
+  "reference_code": "def find_books(connection, author):\n    sql = \"SELECT title FROM books WHERE author = ? ORDER BY title\"\n    rows = connection.execute(sql, (author,))\n    return [row[0] for row in rows]",
+  "walkthrough": "2 fixes the projection, predicate and ordering. 3 binds one name using a trailing comma to create a tuple. 4 unwraps the single column and returns an empty list when no rows match.",
+  "mapping": "sql",
+  "end": 3,
+  "snippet_source": "def titles_by_year(db, year):\n    statement = \"SELECT title FROM books WHERE year = :year\"\n    return db.execute(statement, {\"year\": year}).fetchall()"
+}

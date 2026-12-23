@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ page }}</h1>
+{% if page == "Learn" %}
+<section class="lesson"><small>Start here · 01</small><h2>Write down the promise</h2><p>A requirement describes what should happen. For a roster export, decide which columns the recipient needs. A control is the operation enforcing that promise. Evidence is a file and line that show how it works.</p>
+{% if preview %}<details><summary>हिन्दी · Draft</summary><p lang="hi">पहले तय करें कि फ़ाइल में कौन से कॉलम जाने चाहिए। फिर वह पंक्ति खोजें जहाँ कोड इन कॉलम को चुनता है। यही आपके निष्कर्ष का प्रमाण है।</p></details>{% endif %}</section>
+<section><small>02 · Read the code</small><h2>Follow one value</h2><p>Start with the function signature. Circle the input, then follow each assignment up to the output. A trust boundary is a handoff where assumptions change, such as private records becoming a shared file.</p><p>Leave the control in place when it already meets the requirement. If the assignment asks for a change, describe what must stay the same and compare your edit with the reference after submission.</p><a href="/languages/">Read a language primer →</a></section>
+<section><small>03 · Verify</small><h2>Write an observable check</h2><p>Choose an ordinary case and a boundary case. Write the expected result for each. For the roster, add an internal contact field and check that the exported row still has exactly two columns. Save your reasoning, read the solution and complete revision.</p><a class="btn" href="/paths/">Start Foundations →</a></section>
+{% elif page == "Frameworks" %}
+<p>These reading guides include frameworks without dedicated exercises. Linked examples illustrate the concept.</p>
+{% for name,mechanism,limit,url,slug in frameworks %}<section id="{{ name|slugify }}"><h2>{{ name }}</h2><p>{{ mechanism }}</p><p><strong>Scope</strong> · {{ limit }}</p><a href="{{ url }}">Official documentation ↗</a>{% if slug in items %} · <a href="/labs/{{ slug }}/">Related example</a>{% endif %}</section>{% endfor %}
+{% else %}
+{% if page == "Compare" %}<p>Compare the same requirement across different languages. Check each implementation’s assumptions before adapting it.</p>{% endif %}
+<div class="tools">{% for key,intro,rows in sections %}{% if page != "Compare" or rows|length > 1 %}<a href="#{{ key|slugify }}">{{ key }}</a>{% endif %}{% endfor %}</div>
+{% for key,intro,rows in sections %}{% if page != "Compare" or rows|length > 1 %}
+<section id="{{ key|slugify }}"><h2>{{ key }}</h2>{{ intro }}
+{% if page == "Compare" %}<div class="twin">{% endif %}
+{% for b in rows %}<div class="guide-item"><small>{{ b.framework }} · {{ b.mode }}</small><h3>{{ b.title }}</h3><p>{{ b.concept }}</p>
+{% if page == "Compare" %}<pre>{% for code in b.files.values %}{% if forloop.first %}{{ code }}{% endif %}{% endfor %}</pre><p>{{ b.guide }}</p>{% else %}<p>{{ b.requirement }}</p>{% endif %}
+<a href="/labs/{{ b.id }}/">Exercise</a> · <a href="/snippets/#{{ b.id }}">Implementation</a> · <a href="/checklists/#{{ b.id }}">Check</a> · <a href="{{ b.reference }}">Reference ↗</a></div>{% endfor %}
+{% if page == "Compare" %}</div>{% endif %}</section>{% endif %}{% endfor %}{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{$ACADEMY_DOMAIN} {
+    request_body {
+        max_size 256KB
+    }
+    reverse_proxy 127.0.0.1:8180 {
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto https
+    }
+}

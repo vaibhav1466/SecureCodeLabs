@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "id": "snapshot",
+  "title": "Freeze a policy snapshot",
+  "topic": "State integrity",
+  "language": "Java",
+  "framework": "JDK 21",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Apprentice",
+  "minutes": 8,
+  "requirement": "Keep the list of approved labels stable even when a caller later updates their list. Labels are immutable strings.",
+  "files": {
+    "snapshot.java": "import java.util.List;\n\nrecord Policy(List<String> labels) {\n    Policy {\n        labels = List.copyOf(labels);\n    }\n}"
+  },
+  "line": 5,
+  "question": "Which properties follow from copyOf?",
+  "choices": [
+    "Later additions to the original list do not appear.",
+    "All nested mutable objects are recursively copied.",
+    "The resulting list rejects mutation."
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "explanation": "The compact constructor assigns a snapshot to the component. List.copyOf supplies an unmodifiable list whose elements are shared. String immutability makes sharing appropriate here.",
+  "test": "Construct from ArrayList, add a label to the original and compare snapshot size. Assert an attempted add to the snapshot is rejected.",
+  "alternative": "Store an immutable set when order and duplicates have no meaning.",
+  "mistake": "An unmodifiable view of a mutable backing list still reflects changes.",
+  "mode": "Control evidence",
+  "hints": [
+    "Distinguish the list structure from its elements.",
+    "Track which list the record constructor retains.",
+    "Consider a caller adding an item later, then consider an existing item changing internally."
+  ],
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html",
+  "guide": "Use List.copyOf for a trusted list with non-null immutable elements. Decide separately how to handle nulls and whether duplicates have meaning.",
+  "concept": "A snapshot fixes collection membership at a particular instant.",
+  "boundary": "Caller-owned labels become a stable policy record.",
+  "reason": "Copying list membership and copying each object are distinct guarantees.",
+  "effect": "An edit to the source list cannot change the approved labels.",
+  "revision": "Would the same argument apply to mutable elements?",
+  "answer": "No. Copy or freeze each element if its internal state matters.",
+  "related": "expiry",
+  "reference_code": "import java.util.List;\n\nrecord Policy(List<String> labels) {\n    public Policy(List<String> labels) {\n        this.labels = List.copyOf(labels);\n    }\n}",
+  "walkthrough": "4 uses the canonical constructor explicitly. 5 stores the unmodifiable snapshot. Immutable String elements can be shared.",
+  "mapping": "",
+  "end": 5
+}

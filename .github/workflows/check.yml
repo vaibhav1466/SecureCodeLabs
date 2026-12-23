@@ -1,0 +1,40 @@
+name: Academy checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build clean local stack
+        run: |
+          python3 scripts/configure.py
+          docker compose config --quiet
+          docker compose build
+          docker compose up -d --wait db
+          docker compose run --rm web python manage.py validate
+          docker compose run --rm web python manage.py makemigrations --check
+          docker compose run --rm web python manage.py test
+      - name: Browser and source checks
+        run: |
+          set -a
+          source .env
+          set +a
+          python3 -m venv .venv
+          source .venv/bin/activate
+          pip install -r requirements.txt
+          pip check
+          ruff check academy config scripts
+          npm ci --ignore-scripts
+          npm run build
+          node --check e2e/path.spec.js
+          npx playwright install --with-deps chromium
+          python manage.py migrate
+          npm test
+      - name: Stop local stack
+        if: always()
+        run: docker compose down

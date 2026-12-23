@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "id": "public-card",
+  "title": "Project a public profile",
+  "topic": "Privacy",
+  "language": "TypeScript",
+  "framework": "TypeScript 5",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Beginner",
+  "minutes": 8,
+  "requirement": "Publish only a handle. Internal record fields may evolve independently.",
+  "files": {
+    "public_card.ts": "type Card = { handle: string };\n\nexport function card(member: Card): Card {\n  const { handle } = member;\n  return { handle };\n}"
+  },
+  "line": 5,
+  "question": "What actually defines the outgoing fields?",
+  "choices": [
+    "The fresh object literal",
+    "The return annotation alone",
+    "The export keyword"
+  ],
+  "key": [
+    0
+  ],
+  "explanation": "The returned literal constructs a new object with one property. Structural typing permits wider inputs and erases the annotation at runtime. Assume a validated plain string handle.",
+  "test": "Call with a variable containing extra data. Assert exact serialized output keys and the expected handle.",
+  "alternative": "Map through a runtime serializer with explicit field selection.",
+  "mistake": "Assuming a narrower type strips properties.",
+  "mode": "Control evidence",
+  "hints": [
+    "Think about what survives compilation.",
+    "Separate declaration syntax from object creation.",
+    "Follow the object identity across the return statement. How many property names occur there?"
+  ],
+  "reference": "https://www.typescriptlang.org/docs/handbook/2/objects.html",
+  "guide": "Keep public types separate from persistence types. Construct each output explicitly and review nested fields independently.",
+  "concept": "Projection creates a smaller public representation of a private object.",
+  "boundary": "A typed member record becomes a public profile.",
+  "reason": "Structural typing permits wider inputs. A fresh object establishes the output shape.",
+  "effect": "Only a validated handle appears in the public card.",
+  "revision": "Does changing the return type change the runtime keys?",
+  "answer": "No. Inspect the object constructed at runtime.",
+  "related": "project-export",
+  "reference_code": "type Card = { handle: string };\n\nexport function card({handle}: Card): Card {\n  return {handle};\n}",
+  "walkthrough": "3 extracts one property. 4 creates a new object. This preserves the handle and omits unrelated properties.",
+  "mapping": "projection",
+  "end": 5
+}

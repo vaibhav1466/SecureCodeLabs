@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "id": "strict-metrics",
+  "title": "Serialize finite metrics",
+  "topic": "Data contracts",
+  "language": "Python",
+  "framework": "Python 3.14",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Apprentice",
+  "minutes": 8,
+  "requirement": "A telemetry receiver requires interoperable JSON numbers. The caller handles ValueError as a rejected measurement.",
+  "files": {
+    "strict_metrics.py": "import json\n\ndef encode(metric):\n    data = {\"value\": metric}\n    return json.dumps(data, allow_nan=False)"
+  },
+  "line": 5,
+  "question": "Which pair of regression cases exercises the stated boundary?",
+  "choices": [
+    "Finite fraction and positive infinity",
+    "Two different finite integers",
+    "Empty list and empty dictionary"
+  ],
+  "key": [
+    0
+  ],
+  "explanation": "The serializer rejects nonfinite floats. A finite example covers the success path and infinity exercises the strict number policy. The option alone does not enforce the metric schema.",
+  "test": "Round-trip a finite fraction. Expect ValueError on infinity and NaN.",
+  "alternative": "Check math.isfinite before serialization for per-field diagnostics.",
+  "mistake": "Converting a nonfinite reading to zero invents a measurement.",
+  "mode": "Guided review",
+  "hints": [
+    "Distinguish values the language represents from values the receiver accepts.",
+    "Read the keyword passed at the serialization boundary.",
+    "Choose one sample that must serialize and another that has no representation in the agreed number format."
+  ],
+  "reference": "https://docs.python.org/3/library/json.html",
+  "guide": "Define the receiver’s numeric range separately. Apply schema rules before encoding and map serialization errors to a documented domain response.",
+  "concept": "The receiver’s number format is a contract shared across runtimes.",
+  "boundary": "A floating point measurement crosses a JSON interface.",
+  "reason": "The language represents more floating point values than standard JSON permits.",
+  "effect": "The receiver gets an interoperable number or an explicit rejection.",
+  "revision": "Does strict serialization guarantee the measurement is numeric?",
+  "answer": "No. Validate its domain type separately before serialization.",
+  "related": "receipt-json",
+  "reference_code": "import json\n\ndef encode(metric):\n    encoder = json.JSONEncoder(allow_nan=False)\n    return encoder.encode({\"value\": metric})",
+  "walkthrough": "4 configures the encoder once per call. 5 keeps the wire key unchanged and propagates encoding errors.",
+  "mapping": "",
+  "end": 5
+}

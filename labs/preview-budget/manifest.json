@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "id": "preview-budget",
+  "title": "Bound a preview request",
+  "topic": "Resource limits",
+  "language": "JavaScript",
+  "framework": "Web API",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Beginner",
+  "minutes": 8,
+  "requirement": "A learner can cancel a preview. The browser should also stop waiting after five seconds of active time.",
+  "files": {
+    "preview_budget.js": "export async function preview(cancel, load) {\n  const timer = AbortSignal.timeout(5000);\n  const signal = AbortSignal.any([cancel, timer]);\n  return load({signal});\n}"
+  },
+  "line": 3,
+  "question": "Which dependencies must hold?",
+  "choices": [
+    "load must honor the signal.",
+    "A background server always stops when the browser cancels.",
+    "The browser must support both signal helpers."
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "explanation": "The composed signal aborts when either input aborts. The loader must cooperate. The timeout uses active time and cannot guarantee a server deadline.",
+  "test": "Pass a controlled loader. Confirm it observes cancellation before expiry, then test timeout with a fresh signal.",
+  "alternative": "Use an AbortController with explicit timer cleanup on older clients.",
+  "mistake": "Treating a client timeout as a backend resource quota.",
+  "mode": "Guided review",
+  "hints": [
+    "Who owns each reason for ending the wait?",
+    "Follow the composed signal across the loader boundary.",
+    "Consider a loader that accepts an options object but never reads it. What would stop its work?"
+  ],
+  "reference": "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static",
+  "guide": "Use this only with a compatible browser and a cooperative loader. Pair the UI budget with independent server deadlines and distinguish cancellation in the UI.",
+  "concept": "Cancellation is a cooperative agreement between request owner and loader.",
+  "boundary": "UI cancellation and a timer feed a browser loader.",
+  "reason": "A deadline signal only affects operations that observe it.",
+  "effect": "The preview can stop waiting without promising cancellation of separate server work.",
+  "revision": "Can the timer enforce a server processing deadline?",
+  "answer": "No. The server owns its own work budget.",
+  "related": "scratch-space",
+  "reference_code": "export async function preview(cancel, load) {\n  const signal = AbortSignal.any([\n    cancel,\n    AbortSignal.timeout(5000)\n  ]);\n  return load({signal});\n}",
+  "walkthrough": "2 combines inputs. 3 supplies user cancellation. 4 creates the active-time budget. 6 hands the signal to the loader.",
+  "mapping": "",
+  "end": 3
+}

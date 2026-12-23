@@ -1,0 +1,53 @@
+{
+  "id": "preview-reader",
+  "title": "Review the preview reader change",
+  "language": "Go",
+  "framework": "Go 1.22 · net/http",
+  "topic": "Resource limits",
+  "mode": "Pull request",
+  "files": {
+    "preview.go": "func preview(w http.ResponseWriter, r *http.Request) ([]byte, error) {\n    const limit = 4096\n    reader := http.MaxBytesReader(w, r.Body, limit)\n    data, err := io.ReadAll(reader)\n    if err != nil {\n        return nil, err\n    }\n    return data, nil\n}"
+  },
+  "line": 3,
+  "requirement": "Keep the 4 KiB input ceiling. The new contract requires an empty result on every read error. The caller handles error responses. Review the proposed change against both requirements.",
+  "question": "What is preserved or improved by the proposal?",
+  "choices": [
+    "All requests now have a four-second timeout.",
+    "An error discards partial data.",
+    "The maximum remains 4096 bytes."
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Review successful and failed reads separately.",
+    "Inspect both values returned by io.ReadAll.",
+    "Compare the result on the err != nil branch with the previous direct return."
+  ],
+  "explanation": "Both versions bound body reads. ReadAll may supply bytes alongside an error. The new branch substitutes nil for that partial result and keeps the original error.",
+  "alternative": "Use a small read helper returning a domain result only on success.",
+  "mistake": "Testing only a short input misses the partial-result contract.",
+  "test": "Compare an exactly 4096-byte body, a 4097-byte body and a reader returning an early error. Require a complete result only in the first case.",
+  "guide": "The handler excerpt assumes net/http and io imports. The surrounding server owns body cleanup, total deadlines and concurrency budgets.",
+  "reference": "https://pkg.go.dev/net/http#MaxBytesReader",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 20,
+  "before": "func preview(w http.ResponseWriter, r *http.Request) ([]byte, error) {\n    return io.ReadAll(http.MaxBytesReader(w, r.Body, 4096))\n}",
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "A read can produce both data and an error. Define whether partial input is usable.",
+  "boundary": "HTTP body bytes become a preview for another component.",
+  "reason": "The previous helper propagated partial bytes. The new API promises all-or-nothing output.",
+  "effect": "Downstream code receives either a complete preview or a clear failure.",
+  "revision": "Does the limit apply after a later decompression step?",
+  "answer": "No. Apply a separate bound where expanded bytes are consumed.",
+  "related": "preview-budget",
+  "reference_code": "func preview(w http.ResponseWriter, r *http.Request) ([]byte, error) {\n    const limit = 4 << 10\n    data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, limit))\n    if err != nil {\n        return nil, err\n    }\n    return data, nil\n}",
+  "walkthrough": "2 expresses four KiB. 3 limits the actual stream before reading. 4–6 discard bytes on any error. 7 returns only complete data.",
+  "mapping": "limit",
+  "end": 8
+}

@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "id": "invoice-rounding",
+  "title": "Round invoice totals",
+  "topic": "Business rules",
+  "language": "Python",
+  "framework": "Python 3.14",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Beginner",
+  "minutes": 8,
+  "requirement": "Round the final amount once to cents using ties-to-even. Inputs are validated short fixed-point strings within decimal context precision.",
+  "files": {
+    "invoice_rounding.py": "from decimal import Decimal, ROUND_HALF_EVEN\n\ndef total(parts):\n    amount = sum(map(Decimal, parts), Decimal(0))\n    return amount.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_EVEN)"
+  },
+  "line": 5,
+  "question": "Which invoice examples check this contract?",
+  "choices": [
+    "Two parts of 0.005 total 0.01.",
+    "A single 0.025 totals 0.03.",
+    "A single 0.035 totals 0.04."
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "explanation": "The computation accumulates decimal inputs before rounding. At a tie the last retained digit must be even. This distinguishes total-level rounding from rounding each part.",
+  "test": "Check both tie directions and an empty invoice with an expected total of 0.00.",
+  "alternative": "Represent subunits as scaled integers with a single final rounding policy.",
+  "mistake": "Rounding each line before aggregation changes totals.",
+  "mode": "Guided review",
+  "hints": [
+    "Mark the point at which precision may be discarded.",
+    "Compare the sum with the later quantize operation.",
+    "For a midpoint, inspect the last retained digit on either side and identify which is even."
+  ],
+  "reference": "https://docs.python.org/3/library/decimal.html",
+  "guide": "Use decimal strings from a validated monetary interface. Set precision for the largest permitted aggregate and test the currency’s rounding rules.",
+  "concept": "A financial rule needs both a rounding direction and an exact point at which to round.",
+  "boundary": "Validated price strings become the final invoice amount.",
+  "reason": "Rounding and addition do not commute for fractional cents.",
+  "effect": "The billed total matches the agreed decimal policy.",
+  "revision": "Which even neighbor is nearest to the midpoint 0.025?",
+  "answer": "At cent precision 0.02 has the even retained digit.",
+  "related": "expiry",
+  "reference_code": "from decimal import Decimal, ROUND_HALF_EVEN\n\ndef total(parts):\n    subtotal = Decimal(0)\n    for part in parts:\n        subtotal += Decimal(part)\n    return subtotal.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_EVEN)",
+  "walkthrough": "4 defines the empty total. 5–6 accumulate without cent rounding. 7 applies the invoice policy once.",
+  "mapping": "",
+  "end": 5
+}

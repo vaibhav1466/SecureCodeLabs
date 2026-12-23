@@ -1,0 +1,57 @@
+{
+  "schema": 2,
+  "id": "project-export",
+  "title": "Limit a roster export",
+  "topic": "Privacy",
+  "language": "Python",
+  "framework": "Python 3.14",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Apprentice",
+  "minutes": 8,
+  "requirement": "A classroom integration needs only an alias and cohort. Records also carry private contact details.",
+  "files": {
+    "project_export.py": "import csv\n\ndef export(records, stream):\n    rows = csv.writer(stream)\n    for record in records:\n        rows.writerow([record.alias, record.cohort])"
+  },
+  "line": 6,
+  "question": "Which change preserves this data contract?",
+  "choices": [
+    "Include every new record field automatically.",
+    "Keep the two explicit columns and add a schema test.",
+    "Use the display label as an extra column."
+  ],
+  "key": [
+    1
+  ],
+  "explanation": "The writer receives only the two approved values. CSV quoting preserves column structure while field selection defines the privacy boundary. Assume a machine reader, without spreadsheet evaluation.",
+  "test": "Add a synthetic contact field, parse the export as CSV and assert exactly two approved values per row.",
+  "alternative": "Use a dedicated export object with two fields.",
+  "mistake": "Treating delimiter quoting as a privacy control.",
+  "mode": "Guided review",
+  "hints": [
+    "List what the recipient needs before looking at the writer.",
+    "Compare the shape of a record with the sequence sent to writerow.",
+    "Imagine adding a new private attribute. Trace whether that changes the column count."
+  ],
+  "reference": "https://docs.python.org/3/library/csv.html",
+  "guide": "Open a text stream with newline handling appropriate for csv.writer. Keep exported columns in a documented order and agree on that order with the consumer.",
+  "concept": "Data minimization means selecting only fields that the recipient needs.",
+  "boundary": "A private roster becomes a two-column machine feed.",
+  "reason": "CSV quoting and permission to release a field are separate decisions.",
+  "effect": "Private contact details remain outside the exported roster.",
+  "revision": "What happens if a new contact field is added?",
+  "answer": "An explicit projection stays two columns. Parse the output and assert that shape.",
+  "related": "public-card",
+  "reference_code": "import csv\n\ndef export(records, stream):\n    writer = csv.writer(stream)\n    pairs = ((r.alias, r.cohort) for r in records)\n    writer.writerows(pairs)",
+  "walkthrough": "4 chooses the CSV serializer. 5 projects exactly two fields lazily. 6 consumes those pairs in order.",
+  "mapping": "projection",
+  "end": 6,
+  "translations": {
+    "hi": {
+      "text": "केवल दो स्वीकृत फ़ील्ड बाहर जाती हैं। CSV की कोटिंग कॉलम अलग रखती है।",
+      "status": "DRAFT"
+    }
+  }
+}

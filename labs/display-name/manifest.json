@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "id": "display-name",
+  "title": "Render a profile name",
+  "topic": "Output encoding",
+  "language": "JavaScript",
+  "framework": "Web API",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Apprentice",
+  "minutes": 8,
+  "requirement": "Show a member’s name as literal text. The destination is an ordinary HTML span reserved for this name.",
+  "files": {
+    "display_name.js": "export function renderName(span, member) {\n  const label = member.name.trim();\n  const display = label || \"Guest\";\n\n  span.textContent = display;\n}"
+  },
+  "line": 5,
+  "question": "Which statements explain the behavior?",
+  "choices": [
+    "The browser inserts text into the span.",
+    "Trimming establishes the rendering context.",
+    "An empty name displays Guest."
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "explanation": "The span receives a text node. Assignment replaces the children without invoking the HTML parser. Trimming helps choose the fallback label. It does not define how the browser renders the string.",
+  "test": "Render a name containing an ampersand and angle brackets. Expect identical text and zero child elements. Check whitespace alone separately.",
+  "alternative": "Create a Text node and pass it to replaceChildren.",
+  "mistake": "Pre-encoding entities here changes the visible name.",
+  "mode": "Guided review",
+  "hints": [
+    "Separate choosing a label from drawing it.",
+    "Which statement crosses from JavaScript into the DOM?",
+    "Follow a whitespace-only string through trim and the fallback, then consider which DOM property receives it."
+  ],
+  "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent",
+  "guide": "Reserve an ordinary text container for the display name. Write the original string once. Test the rendered text and child count separately.",
+  "concept": "A browser can display a string as text. Its destination determines how the string is interpreted.",
+  "boundary": "Member data enters a reserved HTML span.",
+  "reason": "Whitespace cleanup only chooses the label. The DOM operation controls interpretation.",
+  "effect": "The member name remains a literal label, including punctuation.",
+  "revision": "How would you preserve punctuation when replacing all children?",
+  "answer": "Construct a text node with the original string. Entity encoding here changes the label.",
+  "related": "public-card",
+  "reference_code": "export function renderName(span, member) {\n  const label = member.name.trim() || \"Guest\";\n  const node = document.createTextNode(label);\n  span.replaceChildren(node);\n}",
+  "walkthrough": "2 chooses the fallback. 3 creates a literal node. 4 replaces all old children, so rendering twice does not append duplicate text.",
+  "mapping": "text",
+  "end": 5,
+  "translations": {
+    "hi": {
+      "text": "नाम को साधारण टेक्स्ट की तरह दिखाया जाता है। खाली नाम की जगह Guest दिखता है।",
+      "status": "DRAFT"
+    }
+  }
+}

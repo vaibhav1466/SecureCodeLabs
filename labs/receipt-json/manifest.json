@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "id": "receipt-json",
+  "title": "Make encoding errors explicit",
+  "topic": "Error handling",
+  "language": "PHP",
+  "framework": "PHP 8.4",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "status": "DRAFT",
+  "level": "Apprentice",
+  "minutes": 8,
+  "requirement": "Emit a complete JSON receipt or propagate an encoding exception to the application error handler.",
+  "files": {
+    "receipt_json.php": "function receipt(array $fields): string\n{\n    return json_encode(\n        $fields, JSON_THROW_ON_ERROR\n    );\n}"
+  },
+  "line": 4,
+  "question": "Which outcomes match this interface?",
+  "choices": [
+    "An encoding error becomes a JsonException.",
+    "Failure silently emits an empty receipt.",
+    "A valid array produces JSON text."
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "explanation": "The flag converts encoding errors into exceptions. The caller can distinguish failure from valid content and return a generic error. No partial-output flag is set.",
+  "test": "Encode a small receipt and then a recursive array. Expect a JsonException for the latter.",
+  "alternative": "Explicitly check json_encode for false and map errors to domain exceptions.",
+  "mistake": "Combining partial output with the throwing policy changes its behavior.",
+  "mode": "Guided review",
+  "hints": [
+    "Decide how the caller distinguishes success from failure.",
+    "Locate the policy argument at the encoding call.",
+    "Consider whether an encoding problem produces a string or takes a separate control-flow path."
+  ],
+  "reference": "https://www.php.net/manual/en/function.json-encode.php",
+  "guide": "Use an exception boundary before response output begins. Keep the original field data out of public error messages.",
+  "concept": "A serializer needs an explicit success and failure contract.",
+  "boundary": "A receipt array becomes JSON at the application boundary.",
+  "reason": "The caller needs to distinguish encoding failure from valid empty content.",
+  "effect": "The error handler can withhold a partial receipt.",
+  "revision": "Where should an encoding exception be handled?",
+  "answer": "Before sending the response, at the application’s error boundary.",
+  "related": "strict-metrics",
+  "reference_code": "function receipt(array $fields): string\n{\n    $json = json_encode($fields, JSON_THROW_ON_ERROR);\n    return $json;\n}",
+  "walkthrough": "3 raises on encoding failure. 4 returns only after a successful conversion.",
+  "mapping": "",
+  "end": 4
+}
