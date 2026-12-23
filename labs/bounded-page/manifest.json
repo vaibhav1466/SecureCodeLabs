@@ -1,0 +1,54 @@
+{
+  "id": "bounded-page",
+  "title": "Bound a catalog page",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Secure implementation",
+  "files": {
+    "bounded_page.py": "def page(db, size, offset):\n    raise NotImplementedError(\"Complete the contract\")"
+  },
+  "line": 2,
+  "end": 2,
+  "requirement": "Accept native integers only. Allow size 1–50 and offset 0–5000. Raise ValueError otherwise. Return SKU tuples in ascending order.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "A unique order makes static pages reproducible",
+    "Binding alone limits page size",
+    "Both fields need explicit limits"
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "hints": [
+    "Write out the limits before building a query.",
+    "Check Python's relationship between bool and int.",
+    "Why check exact types?"
+  ],
+  "explanation": "The starter raises before it can meet the contract. A unique order makes static pages reproducible.",
+  "alternative": "Use a cursor based on the last SKU for deep browsing.",
+  "mistake": "A size limit alone leaves deep offset work unbounded.",
+  "test": "Check both endpoints of each range, True and a negative offset. Reject invalid calls before issuing SQL.",
+  "guide": "SKU is unique. Concurrent catalog changes can still shift pages.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 17,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Enforce page size and offset budgets before reading.",
+  "boundary": "Parsed paging fields enter the storage layer.",
+  "reason": "Rejecting an invalid page before constructing the cursor prevents a malformed value from selecting SQLite’s special limit behavior. Ordering also gives a repeatable slice of an unchanged catalog.",
+  "effect": "A single response contains at most fifty rows.",
+  "revision": "Why check exact types?",
+  "answer": "Python booleans behave like integers in numeric comparisons. The contract excludes them.",
+  "related": "playlist-order",
+  "reference_code": "def page(db, size, offset):\n    if type(size) is not int or not 1 <= size <= 50:\n        raise ValueError(\"size\")\n    if type(offset) is not int or not 0 <= offset <= 5000:\n        raise ValueError(\"offset\")\n    sql = \"SELECT sku FROM stock ORDER BY sku LIMIT ? OFFSET ?\"\n    return db.execute(sql, (size, offset)).fetchall()",
+  "walkthrough": "Lines 2–5 reject booleans and out-of-range integers. Line 6 orders by a unique key. Line 7 binds both validated values in SQL order.",
+  "mapping": "",
+  "alternatives": []
+}

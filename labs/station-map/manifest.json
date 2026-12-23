@@ -1,0 +1,55 @@
+{
+  "id": "station-map",
+  "title": "Reuse a named station parameter",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Control evidence",
+  "files": {
+    "station_map.py": "def links(db, station):\n    sql = \"SELECT id FROM tracks WHERE origin=:stop OR terminal=:stop\"\n    return db.execute(sql, {\"stop\": station}).fetchall()"
+  },
+  "line": 2,
+  "end": 3,
+  "requirement": "List incident track IDs, including loops once per stored row.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "Both comparisons read the same key",
+    "A loop matches one row",
+    "Two copies of the key are required"
+  ],
+  "key": [
+    0,
+    1
+  ],
+  "hints": [
+    "Underline the two station comparisons.",
+    "Compare the placeholder spelling to the dictionary key.",
+    "Why is a loop returned once?"
+  ],
+  "explanation": "Keep this control within its documented scope. Both comparisons read the same key.",
+  "alternative": "Bind two positional values in predicate order.",
+  "mistake": "A colon inside the dictionary key changes its name.",
+  "test": "Include an inbound, outbound, loop and unrelated track. Compare ID sets and counts.",
+  "guide": "Tracks contains one record per connection.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 9,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Track one value through repeated named placeholders.",
+  "boundary": "One public station code feeds two comparisons.",
+  "reason": "The same parameter name denotes the same station on both sides of OR. Track identity belongs to the stored row, so no UNION or deduplication step is needed.",
+  "effect": "Connections at either end are included.",
+  "revision": "Why is a loop returned once?",
+  "answer": "OR filters each existing row once. It does not concatenate result sets.",
+  "related": "parcel-label",
+  "reference_code": "def links(db, station):\n    sql = \"SELECT id FROM tracks WHERE origin=:stop OR terminal=:stop\"\n    return db.execute(sql, {\"stop\": station}).fetchall()",
+  "walkthrough": "Line 2 combines two endpoint conditions on the same row. Line 3 uses the key without the colon and materializes the rows.",
+  "mapping": "sql",
+  "alternatives": [],
+  "api": "sqlite3 named parameters"
+}

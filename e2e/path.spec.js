@@ -41,7 +41,7 @@ test('complete foundations and export',async({page})=>{
    await click("Compare")
    await expect(page.locator(".cm-mergeView")).toBeVisible()
   }
-  for(const a of answers)await page.locator('[name=choice]').nth(a).check()
+  for(const a of answers)await page.getByLabel(require('../labs/'+slug+'/manifest.json').choices[a],{exact:true}).check()
   await click("Submit review")
   await expect(page.locator('#feedback')).toContainText("100/100")
  }

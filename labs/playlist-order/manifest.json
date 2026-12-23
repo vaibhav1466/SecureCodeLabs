@@ -1,0 +1,54 @@
+{
+  "id": "playlist-order",
+  "title": "Choose a fixed sort expression",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Control evidence",
+  "files": {
+    "playlist_order.py": "def playlist(db, sort):\n    order = {\"recent\": \"added DESC, id\", \"name\": \"title, id\"}[sort]\n    return db.execute(f\"SELECT title FROM tracks ORDER BY {order}\").fetchall()"
+  },
+  "line": 2,
+  "end": 3,
+  "requirement": "Allow recent and name only. Reject unsupported keys before database access.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "The secondary key resolves ties",
+    "The mapping owns every possible fragment",
+    "A bound string acts as a column identifier"
+  ],
+  "key": [
+    0,
+    1
+  ],
+  "hints": [
+    "List the legal sorting preferences.",
+    "Trace the value returned by the mapping for an unknown preference.",
+    "Which value reaches ORDER BY?"
+  ],
+  "explanation": "Keep this control within its documented scope. The mapping owns every possible fragment.",
+  "alternative": "Keep two complete query constants.",
+  "mistake": "Using the input as a default abandons the fixed vocabulary.",
+  "test": "Check duplicate titles, equal dates and an unknown key. The last case raises KeyError before a query.",
+  "guide": "The dictionary is local and id is unique.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 15,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Separate a user preference from database identifiers.",
+  "boundary": "An interface option selects server-owned SQL fragments.",
+  "reason": "The request chooses a dictionary key. Only code controls the SQL vocabulary. This property depends on maintaining a closed mapping when new preferences are added.",
+  "effect": "Listeners get stable ordering with a fixed projection.",
+  "revision": "Which value reaches ORDER BY?",
+  "answer": "Only a literal from the two-entry mapping reaches the statement. A bound value alone cannot select a column.",
+  "related": "book-search",
+  "reference_code": "def playlist(db, sort):\n    order = {\"recent\": \"added DESC, id\", \"name\": \"title, id\"}[sort]\n    return db.execute(f\"SELECT title FROM tracks ORDER BY {order}\").fetchall()",
+  "walkthrough": "Line 2 performs a closed lookup with no fallback. Line 3 inserts only the selected constant. Both options resolve ties by id.",
+  "mapping": "sql",
+  "alternatives": []
+}

@@ -3,22 +3,35 @@
 <aside><a class="brand" href="/"><i data-lucide="square-code"></i>SecureCodeLabs</a>
 <nav>
 <small>Learn</small>
-<a href="/learn/"><i data-lucide="route"></i>Start here</a>
+<a href="/learn/"><i data-lucide="route"></i>Overview</a>
+<a href="/paths/"><i data-lucide="layers"></i>Learning Paths</a>
 <a href="/languages/"><i data-lucide="braces"></i>Languages</a>
-<a href="/frameworks/"><i data-lucide="layers"></i>Frameworks</a>
-<a href="/topics/"><i data-lucide="boxes"></i>Security topics</a>
-<a href="/"><i data-lucide="flask-conical"></i>Lab catalog</a>
-<a href="/paths/"><i data-lucide="route"></i>Learning paths</a>
-<a href="/snippets/"><i data-lucide="code-xml"></i>Code snippets</a>
+<a href="/frameworks/"><i data-lucide="boxes"></i>Frameworks</a>
+<a href="/topics/"><i data-lucide="folder-lock"></i>Security topics</a>
+<a href="/coverage/"><i data-lucide="panels-top-left"></i>Coverage matrix</a>
+<small>Practice</small>
+<a href="/"><i data-lucide="flask-conical"></i>All labs</a>
+<a href="/paths/#courses"><i data-lucide="route"></i>Curated paths</a>
+<a href="/evidence/"><i data-lucide="list-checks"></i>Control evidence</a>
+<a href="/false-positives/"><i data-lucide="list-checks"></i>False positives</a>
+<a href="/repository/"><i data-lucide="files"></i>Repository reviews</a>
+<a href="/pull-requests/"><i data-lucide="code-xml"></i>Pull requests</a>
+<a href="/patches/"><i data-lucide="layers"></i>Patch reviews</a>
+<a href="/assessments/"><i data-lucide="award"></i>Assessments</a>
+<small>Knowledge base</small>
+<a href="/snippets/"><i data-lucide="code-xml"></i>Secure snippets</a>
+<a href="/apis/"><i data-lucide="database"></i>API reference</a>
+<a href="/compare/"><i data-lucide="panels-top-left"></i>Compare languages</a>
 <a href="/checklists/"><i data-lucide="list-checks"></i>Checklists</a>
-<details class="practice"><summary>Practice formats</summary><a href="/evidence/">Control evidence</a><a href="/repository/">Repository study</a><a href="/pull-requests/">Pull requests</a><a href="/assessments/">Assessments</a><a href="/patches/">Patch academy</a></details>
-<small>Workspace</small>
+<small>My learning</small>
 <a href="/dashboard/"><i data-lucide="layout-dashboard"></i>Dashboard</a>
 <a href="/bookmarks/"><i data-lucide="bookmark"></i>Bookmarks</a>
-<a href="/notebook/"><i data-lucide="notebook-pen"></i>Notebook</a>
+<a href="/notebook/"><i data-lucide="notebook-pen"></i>Notes</a>
 <a href="/reports/"><i data-lucide="files"></i>Reports</a>
 <a href="/certificates/"><i data-lucide="award"></i>Certificates</a>
-</nav><a class="about" href="/about/"><i data-lucide="info"></i>About the academy</a></aside>
-<div class="shell"><header><button id="menu" aria-label="Toggle navigation"><i data-lucide="menu"></i></button><span>Academy</span> / <strong>{% firstof page b.title title "Account" %}</strong><div class="spacer"></div><button id="theme" aria-label="Change theme"><i data-lucide="sun-moon"></i></button>
+<small>Community</small>
+<a href="/about/"><i data-lucide="info"></i>About the academy</a>
+</nav></aside>
+<div class="shell"><header><button id="menu" aria-label="Toggle navigation"><i data-lucide="menu"></i></button><form class="global" action="/paths/"><i data-lucide="search"></i><input name="q" type="search" placeholder="Search labs, APIs and topics…" aria-label="Global search"><kbd>/</kbd></form><div class="spacer"></div>{% if user.is_authenticated %}<a class="continue" href="/continue/">Continue learning →</a>{% endif %}<button id="theme" aria-label="Change theme"><i data-lucide="sun-moon"></i></button>
 {% if user.is_authenticated %}<a class="avatar" href="/accounts/profile/" title="Account settings">{{ user.username|first|upper }}</a><form action="/accounts/logout/" method="post">{% csrf_token %}<button>Sign out</button></form>{% else %}<a href="/accounts/login/">Sign in</a><a class="btn" href="/accounts/signup/">Get started</a>{% endif %}</header>
 <main id="main">{% block content %}{% endblock %}</main></div></body></html>

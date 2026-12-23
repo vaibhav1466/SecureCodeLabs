@@ -32,5 +32,27 @@
     "form-policy",
     "reading-journal",
     "dispatch-summary"
+  ],
+  "Python database security": [
+    "parcel-label",
+    "station-map",
+    "ledger-window",
+    "book-search",
+    "playlist-order",
+    "bounded-page",
+    "literal-search",
+    "optional-status",
+    "batch-names",
+    "atomic-catalog",
+    "orm-projection",
+    "cursor-total",
+    "core-feed",
+    "report-template",
+    "calendar-plan",
+    "archive-store",
+    "team-join",
+    "region-summary",
+    "reading-room",
+    "settlement-pack"
   ]
 }

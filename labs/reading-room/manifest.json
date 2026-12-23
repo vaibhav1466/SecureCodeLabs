@@ -1,0 +1,68 @@
+{
+  "id": "reading-room",
+  "title": "Trace a reading-room repository",
+  "language": "Python",
+  "framework": "Django 5.2",
+  "topic": "Database security",
+  "mode": "Repository walkthrough",
+  "files": {
+    "reading_room.py": "from .policy import shelf_for\nfrom .store import inventory\n\ndef export(user):\n    shelf = shelf_for(user)\n    return {\"books\": list(inventory(shelf))}",
+    "README.md": "Personal shelf export. Each user owns a shelf whose numeric identifier matches the account primary key.",
+    "views.py": "from django.contrib.auth.decorators import login_required\nfrom django.http import JsonResponse\nfrom .reading_room import export\n\n@login_required\ndef download(request):\n    return JsonResponse(export(request.user))",
+    "policy.py": "def shelf_for(user):\n    if not user.is_authenticated:\n        raise PermissionError\n    return user.pk",
+    "store.py": "from .models import Book\n\ndef inventory(shelf):\n    return Book.objects.filter(shelf=shelf).order_by(\"pk\").values(\"title\", \"author\")",
+    "models.py": "from django.db import models\n\nclass Book(models.Model):\n    shelf = models.IntegerField()\n    title = models.TextField()\n    author = models.TextField()\n    notes = models.TextField()",
+    "urls.py": "from django.urls import path\nfrom .views import download\nurlpatterns = [path(\"shelf/\", download)]",
+    "tests.py": "def check_export(response):\n    assert all(set(row) == {\"title\", \"author\"} for row in response.json()[\"books\"])"
+  },
+  "line": 5,
+  "end": 6,
+  "requirement": "Review a personal library download. Trace authentication, membership, projection, ordering and materialization. Record evidence across files.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "The store owns the field projection",
+    "The view gates anonymous access",
+    "The service builds a list of model instances"
+  ],
+  "key": [
+    0,
+    1
+  ],
+  "hints": [
+    "Open urls.py and follow the download function.",
+    "Locate the two independent decisions about rows and fields.",
+    "Why inspect the store before approving?"
+  ],
+  "explanation": "Keep this control within its documented scope. The view gates anonymous access.",
+  "alternative": "Use a typed export record assembled from a scoped queryset.",
+  "mistake": "Looking only at the outer dictionary misses the actual field selection.",
+  "test": "Create two shelves with overlapping titles and distinct private notes. Check exact JSON keys, order and anonymous redirect.",
+  "guide": "The default Django identity middleware is enabled. Shelf IDs equal user primary keys. Exports are bounded by product quota.",
+  "reference": "https://docs.djangoproject.com/en/5.2/ref/models/querysets/",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 43,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Follow an identity from Django’s route to an evaluated export.",
+  "boundary": "Django resolves the user, policy picks the shelf and the store supplies rows.",
+  "reason": "The policy supplies one shelf identifier and the repository uses it before values() projects fields. The service materializes only these dictionaries, so serialization has no model instance from which to read notes.",
+  "effect": "The export contains the reader’s titles and authors without private notes.",
+  "revision": "Why inspect the store before approving?",
+  "answer": "The controller establishes the user but only the query determines membership and serialized fields.",
+  "related": "region-summary",
+  "reference_code": "from .policy import shelf_for\nfrom .store import inventory\n\ndef export(user):\n    shelf = shelf_for(user)\n    return {\"books\": list(inventory(shelf))}",
+  "walkthrough": "Line 5 delegates to policy.py which uses the authenticated primary key. Line 6 materializes store.py’s scoped values query. views.py serializes the resulting dictionary.",
+  "mapping": "",
+  "alternatives": [],
+  "api": "Django ORM QuerySet.values",
+  "citation": {
+    "prompt": "Which line selects the two export fields?",
+    "file": "store.py",
+    "line": 4,
+    "reason": "The values call names the only fields returned by the queryset."
+  }
+}

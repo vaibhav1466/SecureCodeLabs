@@ -1,4 +1,5 @@
 import json
+from difflib import ndiff
 
 from django import forms
 from django.conf import settings
@@ -9,47 +10,29 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .content import catalog, grade
+from .discovery import organize, stats
+from .discovery import resume as suggested
 from .models import Attempt, Certificate, Workspace
 from .pedagogy import MODES
-from .review import RUBRIC, changed_files, observations, self_review
-
-
-def index(user):
-    items, paths = catalog()
-    passed = (
-        set(Attempt.objects.filter(user=user, score=100).values_list("lab", flat=True))
-        if user.is_authenticated
-        else set()
-    )
-    labs = {k: dict(b, done=b["ref"] in passed) for k, b in items.items()}
-    courses = []
-    for name, ids in paths.items():
-        steps = [labs[k] for k in ids]
-        count = sum(x["done"] for x in steps)
-        courses.append(
-            dict(
-                name=name,
-                steps=steps,
-                count=count,
-                complete=count == len(ids),
-                percent=int(count * 100 / len(ids)),
-            )
-        )
-    return labs, courses
+from .progress import index
+from .review import RUBRIC, changed_files, observations, options, self_review
 
 
 def library(request, page="Labs"):
     labs, courses = index(request.user)
+    series = organize(labs.values())
     rows = list(labs.values())
     if (
         page in ("Dashboard", "Notebook", "Reports", "Certificates", "Bookmarks")
         and not request.user.is_authenticated
     ):
         return redirect("login")
+    if page == "API reference":
+        rows = [b for b in rows if b.get("api")]
     if page in MODES:
         rows = [b for b in rows if b["mode"] == page]
     for b in rows:
-        b["snippet_code"] = b.get("snippet_source", next(iter(b["files"].values())))
+        b["snippet_code"] = b.get("snippet_source", b["reference_code"])
     personal = {}
     if request.user.is_authenticated:
         work = {w.lab: w for w in Workspace.objects.filter(user=request.user)}
@@ -88,8 +71,31 @@ def library(request, page="Labs"):
             languages=sorted({b["language"] for b in rows}),
             done=len(done),
             xp=100 * len(done),
+            breakdown=[
+                (
+                    field,
+                    [
+                        (
+                            value,
+                            sum(b["done"] for b in rows if b[field] == value),
+                            sum(b[field] == value for b in rows),
+                        )
+                        for value in sorted({b[field] for b in rows})
+                    ],
+                )
+                for field in ("language", "level")
+            ]
+            if page == "Dashboard"
+            else [],
             badges=sorted({b["language"] for b in done}),
-            resume=next((b for b in rows if not b["done"]), None),
+            resume=suggested(request.user, rows) if page == "Dashboard" else None,
+            active=[
+                stats(group)
+                for group in series.values()
+                if any(b["done"] for b in group)
+            ]
+            if page == "Dashboard"
+            else [],
             **personal,
         ),
     )
@@ -145,7 +151,10 @@ def lab(request, slug):
     labs, courses = index(request.user)
     if slug not in labs:
         raise Http404
+    series = organize(labs.values())
     b = labs[slug]
+    entry = next(iter(b["files"]))
+    offered = options(b, request.user.pk)
     owner = dict(user=request.user, lab=b["ref"])
     work = Workspace.objects.filter(**owner).first()
     form = Review(request.POST if request.POST.get("action") == "submit" else None)
@@ -164,6 +173,16 @@ def lab(request, slug):
         form.fields["verification"].label = "Expected normal and boundary outcomes"
         form.fields["verification"].required = True
 
+    if b.get("position"):
+        form.fields["verification"].required = True
+    if citation := b.get("citation"):
+        form.fields["source_file"] = forms.ChoiceField(
+            label="Original file",
+            choices=[("", "Select a file"), *((name, name) for name in b["files"])],
+        )
+        form.fields["source_line"] = forms.IntegerField(
+            label="Original line", min_value=1
+        )
     obs = observations(request, b)
     choices = []
     changes = {}
@@ -174,7 +193,8 @@ def lab(request, slug):
             return HttpResponse("Reload this updated exercise.", status=409)
         action = request.POST.get("action")
         if action == "submit":
-            choices = request.POST.getlist("choice")
+            submitted = request.POST.getlist("choice")
+            choices = [offered.get(token, "invalid") for token in submitted]
             try:
                 score = grade(b, choices)
             except ValueError:
@@ -190,6 +210,7 @@ def lab(request, slug):
                 "Pull request",
                 "Repository walkthrough",
                 "Patch study",
+                "False-positive review",
                 "Control evidence",
                 "Secure implementation",
             ) and not form.cleaned_data.get("verdict"):
@@ -207,6 +228,21 @@ def lab(request, slug):
             if b["mode"] in ("Repository walkthrough", "Assessment") and not entries:
                 error = "Record at least one observation about a control."
             if form.is_valid() and valid and not error:
+                form.cleaned_data["rubric_version"] = "2"
+                if b["mode"] == "Secure implementation":
+                    matches = set(changes) == {entry} and changes[entry].strip() in [
+                        v.strip()
+                        for v in [b["reference_code"], *b.get("alternatives", [])]
+                    ]
+                    form.cleaned_data["static_match"] = matches
+                    score = round(score * 0.75) + 25 * matches
+                if citation:
+                    matches = (
+                        form.cleaned_data["source_file"] == citation["file"]
+                        and form.cleaned_data["source_line"] == citation["line"]
+                    )
+                    form.cleaned_data["citation_match"] = matches
+                    score = round(score * 0.85) + 15 * matches
                 form.cleaned_data.update(
                     observations=entries,
                     requirement=b["requirement"],
@@ -245,9 +281,8 @@ def lab(request, slug):
             if latest.review.get("proposal", "").startswith("{")
             else {}
         )
-    entry = next(iter(b["files"]))
     related = labs.get(b["related"])
-    ordered = list(labs)
+    ordered = [step["id"] for step in series[b["url"]]]
     pos = ordered.index(slug)
     return render(
         request,
@@ -255,7 +290,20 @@ def lab(request, slug):
         dict(
             b=b,
             obs=obs,
-            selected=choices,
+            options=[
+                (token, b["choices"][int(i)], i in choices)
+                for token, i in offered.items()
+            ],
+            diff=[
+                (line[0], line[2:])
+                for line in ndiff(
+                    b["files"][entry].splitlines(), b["reference_code"].splitlines()
+                )
+                if line[0] != "?"
+            ]
+            if latest
+            else [],
+            total=len(ordered),
             changes=changes,
             entry=entry,
             original=b["files"][entry],
@@ -296,14 +344,18 @@ def report(request, pk, fmt):
         "Maintenance recommendation": obj.review.get("recommendation", ""),
         "Verification status": obj.review.get("retest") or "Unspecified",
         "Location": obj.review["evidence"],
+        "Citation file": obj.review.get("source_file", ""),
+        "Citation line": obj.review.get("source_line", ""),
         "Verification": obj.review["verification"],
         "Proposed text": obj.review["proposal"],
         "Conclusion": obj.review.get("verdict", ""),
         "Observations": obj.review.get("observations", []),
         "Learner self-assessment": obj.review.get("self_review", {}),
         "Structured score": obj.score,
+        "Rubric version": obj.review.get("rubric_version", "1"),
+        "Static reference match": obj.review.get("static_match", "Not assessed"),
         "Recorded UTC": obj.created.isoformat(),
-        "Limitations": "Educational assessment only. Free text and code have not been evaluated. No independent audit.",
+        "Limitations": "Educational assessment only. Written work requires review. Code was never executed. No independent audit.",
     }
     if fmt == "json":
         return download(JsonResponse(data), pk, fmt)

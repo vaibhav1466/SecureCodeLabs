@@ -1,0 +1,62 @@
+{
+  "id": "core-feed",
+  "title": "Build a scoped Core expression",
+  "language": "Python",
+  "framework": "SQLAlchemy 2.0",
+  "topic": "Database security",
+  "mode": "Control evidence",
+  "files": {
+    "core_feed.py": "from sqlalchemy import select\n\ndef feed(conn, orders, account, state):\n    base = select(orders.c.number).where(orders.c.account == account)\n    stmt = base.where(orders.c.state == state)\n    return conn.execute(stmt).scalars().all()",
+    "service.py": "from .core_feed import feed\n\ndef dashboard(ctx, state):\n    return feed(ctx.conn, ctx.orders, ctx.account_id, state)"
+  },
+  "line": 4,
+  "end": 6,
+  "requirement": "Return order numbers for the current account and exact state. Keep both predicates.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "Chained conditions combine with AND",
+    "Calling where mutates base in place",
+    "The executed statement must include the second expression"
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "hints": [
+    "List every version of the statement object.",
+    "Compare which clauses are present on base and stmt.",
+    "How are Python strings represented?"
+  ],
+  "explanation": "Keep this control within its documented scope. Chained conditions combine with AND.",
+  "alternative": "Pass both comparisons to a single where call.",
+  "mistake": "Discarding the return of where leaves the base expression unchanged.",
+  "test": "Use two accounts and two states. Assert exact scalar membership and an empty list for an unknown state.",
+  "guide": "Orders is a trusted Table and state is a non-null string.",
+  "reference": "https://docs.sqlalchemy.org/en/20/tutorial/data_select.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 31,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Compose immutable SQLAlchemy statement objects across layers.",
+  "boundary": "The service combines an account from context with a state from a form.",
+  "reason": "The account constraint persists because the second expression is derived from the first. Selecting a single field also makes scalars() appropriate for the return type.",
+  "effect": "Each customer sees a filtered list of their order numbers.",
+  "revision": "How are Python strings represented?",
+  "answer": "SQLAlchemy Core converts ordinary literal operands in these equality expressions into bound values.",
+  "related": "cursor-total",
+  "reference_code": "from sqlalchemy import select\n\ndef feed(conn, orders, account, state):\n    base = select(orders.c.number).where(orders.c.account == account)\n    stmt = base.where(orders.c.state == state)\n    return conn.execute(stmt).scalars().all()",
+  "walkthrough": "Line 4 projects a single column and applies account scope. Line 5 retains the new expression returned by where. Line 6 executes that expression and unwraps scalar values.",
+  "mapping": "sql",
+  "alternatives": [],
+  "api": "SQLAlchemy Core Select.where",
+  "citation": {
+    "prompt": "Where does the account predicate enter the base statement?",
+    "file": "core_feed.py",
+    "line": 4,
+    "reason": "The first where expression attaches the account to the selected order numbers."
+  }
+}

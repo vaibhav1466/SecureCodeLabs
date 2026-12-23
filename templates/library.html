@@ -1,18 +1,21 @@
 {% extends "base.html" %}{% block content %}
 {% if page == "Labs" %}
-<section class="hero"><div><small><b></b> Code review academy</small><h1>Lab catalog</h1><p>Read synthetic examples, reason about controls,<br> and test your understanding.</p><a class="lime btn" href="/learn/">Start learning <i data-lucide="arrow-right"></i></a></div>
+<section class="hero"><div><small><b></b> Code review academy</small><h1>Lab catalog</h1><p>Read synthetic examples, reason about controls,<br> and test your understanding.</p><a class="lime btn" href="/paths/">Learning Paths <i data-lucide="arrow-right"></i></a></div>
 <svg class="art" viewBox="0 0 380 240" aria-hidden="true">
-<defs><pattern id="grid" width="38" height="22" patternUnits="userSpaceOnUse"><path d="M0 0L38 22M38 0L0 22" stroke="#8bdcbe" stroke-opacity=".17" fill="none"/></pattern>
-<g id="tile"><path d="M0 0 110 60 220 0v13L110 74 0 13Z" fill="#1c4c43"/><path d="M0 0 110 -60 220 0 110 60Z" fill="#245b50"/><path d="M110 60v14"/></g></defs>
+<defs><pattern id="grid" width="38" height="22" patternUnits="userSpaceOnUse"><path d="M0 0L38 22M38 0L0 22" stroke="#8bb3dc" stroke-opacity=".17" fill="none"/></pattern>
+<g id="tile"><path d="M0 0 110 60 220 0v13L110 74 0 13Z" fill="#193b7b"/><path d="M0 0 110 -60 220 0 110 60Z" fill="#2959bc"/><path d="M110 60v14"/></g></defs>
 <rect width="380" height="240" fill="url(#grid)"/>
-<g stroke="#8ad8b1" stroke-linejoin="round"><use href="#tile" x="80" y="146"/><use href="#tile" x="80" y="115"/><use href="#tile" x="80" y="84"/>
-<path d="M80 84 190 24 300 84 190 144Z" fill="#bbf590"/>
+<g stroke="#84bfff" stroke-linejoin="round"><use href="#tile" x="80" y="146"/><use href="#tile" x="80" y="115"/><use href="#tile" x="80" y="84"/>
+<path d="M80 84 190 24 300 84 190 144Z" fill="#acd6ff"/>
 <path d="M160 66 128 84 160 101M220 66 252 84 220 101M202 57 178 111" stroke="#14382e" stroke-width="8" fill="none"/>
 <path d="M80 84 32 111v40M300 115l46-26V49M300 160l30 18" fill="none" stroke-dasharray="4 4"/>
-<g fill="#c4ff90"><circle cx="32" cy="151" r="4"/><circle cx="346" cy="49" r="4"/><circle cx="330" cy="178" r="4"/></g></g></svg></section>
+<g fill="#9ccfff"><circle cx="32" cy="151" r="4"/><circle cx="346" cy="49" r="4"/><circle cx="330" cy="178" r="4"/></g></g></svg></section>
 {% else %}<h1>{{ page }}</h1>{% endif %}
 {% if page == "Dashboard" %}
 {% if revise %}<section><small>Next review</small><h2>Revisit {{ revise|length }} completed exercise{{ revise|length|pluralize }}</h2><p>Complete the revision question and assess your written evidence.</p>{% for b in revise %}<a href="/labs/{{ b.id }}/#revision">{{ b.title }} →</a><br>{% endfor %}</section>{% endif %}
+<section><h2>Series activity</h2>{% for t in active %}<p><a href="{{ t.first.url }}">{{ t.first.language }} · {{ t.first.subject }}</a> {{ t.done }}/{{ t.items|length }}{% if t.done == t.items|length %} ✓ Complete{% endif %}</p>{% empty %}Complete a level to track its series.{% endfor %}<p>Progress reflects structured scores. Written reasoning is self-assessed.</p><a href="/paths/">Browse paths →</a></section>
+<div class="twin">{% for field,entries in breakdown %}<section><h2>Completion by {{ field }}</h2>{% for label,n,total in entries %}<div class="tools">{{ label }} <div class="spacer"></div>{{ n }}/{{ total }}</div><progress aria-label="{{ label }}" value="{{ n }}" max="{{ total }}"></progress>{% endfor %}</section>{% endfor %}</div>
+<section><h2>Recent reviews</h2>{% for r in reports|slice:":4" %}<p><a href="/reports/{{ r.pk }}.html">{{ r.lab }} · {{ r.score }}/100</a> · {{ r.created }}</p>{% empty %}Your submitted reviews will appear here.{% endfor %}<div class="tools"><a href="/bookmarks/">Bookmarks</a><a href="/notebook/">Notes</a></div></section>
 <section><small>Learning progress</small><h2>{{ done }} completed · {{ xp }} XP</h2>Language badges earned for a perfect structured score · {{ badges|join:", "|default:"None yet" }}<p>{% if resume %}<a class="btn" href="/labs/{{ resume.id }}/">Continue with {{ resume.title }}</a>{% endif %}</p></section>
 {% endif %}
 {% if page == "Paths" or page == "Dashboard" or page == "Certificates" %}
@@ -22,22 +25,22 @@
 {% if page == "Certificates" %}{% for c in certificates %}<section><a href="/verify/{{ c.pk }}/">{{ c.display }} · {{ c.path }}</a><form action="/revoke/{{ c.pk }}/" method="post">{% csrf_token %}<button>Revoke link</button></form></section>{% endfor %}{% endif %}
 {% elif page == "Reports" %}{% for r in reports %}<section><a href="/reports/{{ r.pk }}.html">{{ r.lab }} · {{ r.score }}% →</a> {{ r.created }}</section>{% empty %}Submit a lab review to create a report.{% endfor %}
 {% elif page == "Notebook" %}{% for b in labs %}{% if b.work.notes %}<section><a href="/labs/{{ b.id }}/">{{ b.title }}</a><pre>{{ b.work.notes }}</pre></section>{% endif %}{% endfor %}
-{% elif page == "About" %}<section><h2>SecureCodeLabs</h2><p>Practice secure implementation decisions with synthetic code. Sign in to save private notes and submit a review. Exercises are untimed. A perfect selection completes the structured portion. Evaluate your written work against the explanation.</p><p>Draft material is for local evaluation. Completion records have no accreditation. Use synthetic data only. Accounts store email, sessions, progress, notes and attempts on this server. Contact your host to request deletion or privately report a security concern.</p></section>
+{% elif page == "About" %}<section><h2>SecureCodeLabs</h2><p>Practice secure implementation decisions with synthetic code. Sign in to save private notes and submit a review. Exercises are untimed. A perfect structured score completes the exercise. Implementation scores include static text comparison. Evaluate your written work against the explanation.</p><p>Draft material is for local evaluation. Completion records have no accreditation. Use synthetic data only. Accounts store email, sessions, progress, notes and attempts on this server. Contact your host to request deletion or privately report a security concern.</p></section>
 {% else %}
 {% if page == "Checklists" and user.is_authenticated %}<a href="/checklists/export/">Export completed checks</a>{% endif %}<div class="toolbar"><h2>{% if page == "Labs" %}All labs{% else %}Browse{% endif %} <span id="count">{{ labs|length }}</span></h2><div class="spacer"></div><label class="search"><i data-lucide="search"></i><input type="search" id="query" aria-label="Search catalog" placeholder="Search labs, topics..."></label>
 <select id="language" aria-label="Language"><option value="">All languages</option>{% for l in languages %}<option>{{ l }}</option>{% endfor %}</select>
-<select id="level" aria-label="Difficulty"><option value="">All levels</option><option>Apprentice</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+<select id="level" aria-label="Difficulty"><option value="">All levels</option><option>Apprentice</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Expert</option><option>Professional</option></select>
 <select id="mode" aria-label="Mode"><option value="">All modes</option>{% for m in modes %}<option>{{ m }}</option>{% endfor %}</select>
-{% if page == "Snippets" or page == "Checklists" %}<select id="framework" aria-label="Runtime"><option value="">All runtimes</option>{% for f in frameworks %}<option>{{ f }}</option>{% endfor %}</select><select id="topic" aria-label="Topic"><option value="">All topics</option>{% for t in topics %}<option>{{ t }}</option>{% endfor %}</select><a href="/compare/">Compare languages →</a>{% endif %}</div>
+{% if page == "Snippets" or page == "Checklists" or page == "API reference" %}<select id="framework" aria-label="Runtime"><option value="">All runtimes</option>{% for f in frameworks %}<option>{{ f }}</option>{% endfor %}</select><select id="topic" aria-label="Topic"><option value="">All topics</option>{% for t in topics %}<option>{{ t }}</option>{% endfor %}</select><a href="/compare/">Compare languages →</a>{% endif %}</div>
 <div class="table">
 {% if page == "Labs" or page == "Bookmarks" %}<div class="row labels"><span>Lab name</span><span>Language</span><span>Difficulty</span><span>Time</span></div>{% endif %}
-{% for b in labs %}<article id="{{ b.id }}" data-mode="{{ b.mode }}" data-framework="{{ b.framework }}" data-topic="{{ b.topic }}" data-language="{{ b.language }}" data-level="{{ b.level }}" data-text="{{ b.title }} {{ b.topic }} {{ b.framework }} {{ b.mode }} {{ b.standard }} {{ b.cwe }} {{ b.language }}">
-{% if page == "Snippets" or page == "Checklists" %}
-<details {% if b.work.checked and page == "Checklists" or b.work.snippet and page == "Snippets" %}open{% endif %}><summary>{{ b.title }} · {{ b.framework }}</summary><p>{{ b.concept }}</p><p>{{ b.requirement }}</p>{% if b.cwe or b.standard %}<small>Related prevention topics · {{ b.cwe }} {{ b.standard }}</small>{% endif %}
-{% if page == "Snippets" %}<pre>{{ b.snippet_code }}</pre><button class="copy">Copy code</button><p>{{ b.guide }}</p><p>Common mistake · {{ b.mistake }}</p><a href="/checklists/#{{ b.id }}">Review checklist</a>
+{% for b in labs %}<article id="{{ b.id }}" data-mode="{{ b.mode }}" data-framework="{{ b.framework }}" data-topic="{{ b.topic }}" data-language="{{ b.language }}" data-level="{{ b.level }}" data-text="{{ b.api }} {{ b.title }} {{ b.topic }} {{ b.framework }} {{ b.mode }} {{ b.standard }} {{ b.cwe }} {{ b.language }}">
+{% if page == "Snippets" or page == "Checklists" or page == "API reference" %}
+<details {% if b.work.checked and page == "Checklists" or b.work.snippet and page == "Snippets" %}open{% endif %}><summary>{% if page == "API reference" %}{{ b.api }}{% else %}{{ b.title }}{% endif %} · {{ b.framework }} · {{ b.status }}</summary><p>{{ b.concept }}</p><p>{{ b.requirement }}</p>{% if b.cwe or b.standard %}<small>Related prevention topics · {{ b.cwe }} {{ b.standard }}</small>{% endif %}
+{% if page == "Snippets" or page == "API reference" %}<pre>{{ b.snippet_code }}</pre><button class="copy">Copy code</button><p>{{ b.guide }}</p>{% if page == "API reference" %}<p>{{ b.effect }}</p>{% endif %}<p>Verification · {{ b.test }}</p><p>Common mistake · {{ b.mistake }}</p><a href="/checklists/#{{ b.id }}">Review checklist</a>
 {% else %}<p>{{ b.boundary }}</p><p>{{ b.test }}</p><p>Watch for · {{ b.mistake }}</p>{% endif %}
 {% if user.is_authenticated %}
-{% if page == "Snippets" %}
+{% if page == "Snippets" or page == "API reference" %}
 <form method="post" action="/mark/{{ b.id }}/snippet/">{% csrf_token %}<input type="hidden" name="version" value="{{ b.version }}"><button name="enabled" value="{% if b.work.snippet %}0{% else %}1{% endif %}">{% if b.work.snippet %}Unsave snippet{% else %}Save snippet{% endif %}</button></form>
 {% else %}
 <form method="post" action="/mark/{{ b.id }}/checked/">{% csrf_token %}<input type="hidden" name="version" value="{{ b.version }}"><button name="enabled" value="{% if b.work.checked %}0{% else %}1{% endif %}">{% if b.work.checked %}Completed · undo{% else %}Mark complete{% endif %}</button></form>

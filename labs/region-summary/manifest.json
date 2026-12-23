@@ -1,0 +1,63 @@
+{
+  "id": "region-summary",
+  "title": "Review a reporting threshold",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Pull request",
+  "files": {
+    "region_summary.py": "from .access import region_for\n\ndef summary(ctx):\n    region = region_for(ctx)\n    sql = \"\"\"SELECT department, COUNT(DISTINCT employee)\n             FROM training WHERE region = ?\n             GROUP BY department HAVING COUNT(DISTINCT employee) >= ?\"\"\"\n    return ctx.db.execute(sql, (region, 5)).fetchall()",
+    "access.py": "def region_for(ctx):\n    if not ctx.is_manager or ctx.region is None:\n        raise PermissionError\n    return ctx.region",
+    "report.md": "Nightly export. Each manager is assigned exactly one region. Department names are local to a region."
+  },
+  "line": 4,
+  "end": 8,
+  "requirement": "Review the proposed regional training report. Only managers receive summaries. Show departments with at least five distinct participants in their assigned region.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "Repeated participation counts once",
+    "Five sessions always qualify",
+    "Regional filtering precedes grouping"
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "hints": [
+    "Count people and attendance records separately.",
+    "Compare the sets processed by WHERE and HAVING.",
+    "What further release policy needs a decision?"
+  ],
+  "explanation": "Keep this control within its documented scope. Regional filtering precedes grouping.",
+  "alternative": "Use a curated regional reporting view with an enforced release schedule.",
+  "mistake": "Counting training sessions inflates the participant total for repeat attendees.",
+  "test": "Compare four people with repeated sessions against five distinct people. Repeat with equal department names across regions and a non-manager.",
+  "guide": "Employee IDs are stable and non-null. The threshold alone offers no guarantee against inference across repeated releases.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 41,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Evaluate scope, grouping and small-group suppression together.",
+  "boundary": "Verified management context determines region before aggregation.",
+  "reason": "Applying the region condition before grouping prevents other regions from contributing to the release threshold. DISTINCT then removes the effect of repeat participation.",
+  "effect": "Small departments stay outside this summary.",
+  "revision": "What further release policy needs a decision?",
+  "answer": "Changes across reporting periods can reveal small differences. The release owner must define timing and permitted comparisons.",
+  "related": "team-join",
+  "reference_code": "from .access import region_for\n\ndef summary(ctx):\n    region = region_for(ctx)\n    sql = \"\"\"SELECT department, COUNT(DISTINCT employee)\n             FROM training WHERE region = ?\n             GROUP BY department HAVING COUNT(DISTINCT employee) >= ?\"\"\"\n    return ctx.db.execute(sql, (region, 5)).fetchall()",
+  "walkthrough": "Line 4 gates access. Line 6 filters source rows before line 7 groups departments and checks unique employee counts. Line 8 keeps the minimum server-owned.",
+  "mapping": "",
+  "alternatives": [],
+  "before": "def summary(ctx):\n    # Reporting disabled until privacy review\n    return []",
+  "citation": {
+    "prompt": "Which line suppresses groups below the threshold?",
+    "file": "region_summary.py",
+    "line": 7,
+    "reason": "HAVING applies after grouping, counting each employee once."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "ledger-window",
+  "title": "Keep interval boundaries independent",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Control evidence",
+  "files": {
+    "ledger_window.py": "def entries(db, begin, end):\n    sql = \"SELECT id FROM journal WHERE tick >= ? AND tick < ?\"\n    return db.execute(sql, (begin, end)).fetchall()"
+  },
+  "line": 2,
+  "end": 3,
+  "requirement": "Read integer ticks from begin inclusive to end exclusive.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "The end tick is included",
+    "Equal endpoints return nothing",
+    "The first value binds the lower limit"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Draw adjacent windows on a time axis.",
+    "Label the first and second question marks in reading order.",
+    "Does binding enforce interval policy?"
+  ],
+  "explanation": "Keep this control within its documented scope. The first value binds the lower limit.",
+  "alternative": "Use distinct named parameters for clarity.",
+  "mistake": "Inclusive upper bounds double count adjoining windows.",
+  "test": "Place entries before, on and after both endpoints. Compare adjacent and empty windows.",
+  "guide": "The scheduler checks begin <= end.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 11,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Translate a half-open time interval into ordered parameters.",
+  "boundary": "The scheduler supplies UTC ticks to a report.",
+  "reason": "A tick equal to the end fails the upper comparison here and satisfies the lower comparison in the next window. Reversing the tuple would describe a different interval.",
+  "effect": "Adjacent reports count each entry once.",
+  "revision": "Does binding enforce interval policy?",
+  "answer": "The driver separates values. Comparison operators and argument order give those values their business meaning.",
+  "related": "station-map",
+  "reference_code": "def entries(db, begin, end):\n    sql = \"SELECT id FROM journal WHERE tick >= ? AND tick < ?\"\n    return db.execute(sql, (begin, end)).fetchall()",
+  "walkthrough": "Line 2 uses different comparison operators for the lower and upper limits. Line 3 preserves their order.",
+  "mapping": "sql",
+  "alternatives": [],
+  "api": "sqlite3 positional parameters"
+}

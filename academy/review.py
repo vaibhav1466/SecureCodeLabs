@@ -100,3 +100,23 @@ def self_review(data):
     if not 1 <= len(revision) <= 1500:
         raise forms.ValidationError("Write a short revision answer.")
     return {"marks": marks, "total": sum(marks.values()), "revision": revision}
+
+
+def options(lesson, user_id):
+    """Keep versioned indices in storage and expose only learner-specific tokens."""
+    from django.utils.crypto import salted_hmac
+
+    def token(domain, i):
+        return salted_hmac(
+            domain, f"{lesson['ref']}:{user_id}:{i}", algorithm="sha256"
+        ).hexdigest()[:24]
+
+    return {
+        token("option", i): str(i)
+        for i in sorted(range(len(lesson["choices"])), key=lambda i: token("order", i))
+    }
+
+
+def selections(b, user, indices=None):
+    wanted = set(map(str, b["key"] if indices is None else indices))
+    return [t for t, i in options(b, user.pk).items() if i in wanted]

@@ -1,0 +1,53 @@
+{
+  "id": "parcel-label",
+  "title": "Bind a parcel label",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Control evidence",
+  "files": {
+    "parcel_label.py": "def locate(db, label):\n    sql = \"SELECT bay FROM parcels WHERE label = ?\"\n    return db.execute(sql, (label,)).fetchone()"
+  },
+  "line": 2,
+  "end": 3,
+  "requirement": "Find one bay by exact label. Keep punctuation intact. Return a tuple or None.",
+  "question": "Select the supported conclusion.",
+  "single": true,
+  "choices": [
+    "Each character gets a separate placeholder",
+    "The comma creates a single binding"
+  ],
+  "key": [
+    1
+  ],
+  "hints": [
+    "Count the data slots in the statement.",
+    "Check the type of the expression passed as the second argument.",
+    "What determines the binding count?"
+  ],
+  "explanation": "Keep this control within its documented scope. The comma creates a single binding.",
+  "alternative": "Supply a one-element list.",
+  "mistake": "Parentheses alone leave a string unchanged.",
+  "test": "Compare a multi-character label, a label with an apostrophe and a missing label.",
+  "guide": "Labels are unique text and rows use the default tuple format.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 7,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Separate SQL structure from a single lookup value.",
+  "boundary": "The scanner hands a label to sqlite3.",
+  "reason": "The driver receives one statement and a separate tuple. A failed lookup produces None, which the caller must handle before unpacking a bay.",
+  "effect": "A scanned label retains its exact spelling.",
+  "revision": "What determines the binding count?",
+  "answer": "One question mark consumes one sequence element, independent of the length of the text.",
+  "related": "station-map",
+  "reference_code": "def locate(db, label):\n    sql = \"SELECT bay FROM parcels WHERE label = ?\"\n    return db.execute(sql, (label,)).fetchone()",
+  "walkthrough": "Line 2 fixes the only column and predicate. Line 3 wraps the entire label in a tuple and reads at most one row.",
+  "mapping": "sql",
+  "alternatives": [],
+  "api": "sqlite3.Connection.execute"
+}

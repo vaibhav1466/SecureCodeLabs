@@ -1,0 +1,63 @@
+{
+  "id": "orm-projection",
+  "title": "Project an owner’s notebook",
+  "language": "Python",
+  "framework": "Django 5.2",
+  "topic": "Database security",
+  "mode": "Control evidence",
+  "files": {
+    "orm_projection.py": "from .models import Note\n\ndef headings(user):\n    owned = Note.objects.filter(owner=user)\n    return list(owned.order_by(\"pk\").values_list(\"heading\", flat=True))",
+    "views.py": "from django.contrib.auth.decorators import login_required\nfrom django.http import JsonResponse\nfrom .orm_projection import headings\n\n@login_required\ndef index(request):\n    return JsonResponse({\"titles\": headings(request.user)})",
+    "models.py": "from django.db import models\nfrom django.conf import settings\n\nclass Note(models.Model):\n    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)\n    heading = models.TextField()\n    body = models.TextField()"
+  },
+  "line": 4,
+  "end": 5,
+  "requirement": "Return only the authenticated owner’s headings in primary-key order.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "Projection limits columns",
+    "Filtering decides membership",
+    "Ordering establishes ownership"
+  ],
+  "key": [
+    0,
+    1
+  ],
+  "hints": [
+    "Follow request.user through both modules.",
+    "Compare the field passed to filter with the field passed to values_list.",
+    "Why materialize inside the service?"
+  ],
+  "explanation": "Keep this control within its documented scope. Filtering decides membership.",
+  "alternative": "Use a scoped custom queryset method and an explicit serializer.",
+  "mistake": "A projection alone says nothing about which records qualify.",
+  "test": "Compare two owners with overlapping headings. Assert stable order and a flat list with no bodies.",
+  "guide": "The default manager is trusted. The view is the only caller.",
+  "reference": "https://docs.djangoproject.com/en/5.2/ref/models/querysets/",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 27,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Distinguish queryset membership from returned fields.",
+  "boundary": "The view passes the authenticated user into the query service.",
+  "reason": "The lazy queryset carries its owner predicate through ordering and projection. Converting it to a list evaluates only that constrained query and gives the caller plain headings.",
+  "effect": "Body text stays out of the response.",
+  "revision": "Why materialize inside the service?",
+  "answer": "Evaluation fixes the response shape before the view serializes the list and keeps query construction in one layer.",
+  "related": "atomic-catalog",
+  "reference_code": "from .models import Note\n\ndef headings(user):\n    owned = Note.objects.filter(owner=user)\n    return list(owned.order_by(\"pk\").values_list(\"heading\", flat=True))",
+  "walkthrough": "Line 4 restricts membership using the owner relation. Line 5 orders the restricted set, selects one field and materializes strings before returning.",
+  "mapping": "sql",
+  "alternatives": [],
+  "api": "Django ORM QuerySet.filter and values_list",
+  "citation": {
+    "prompt": "Which line restricts notebook membership?",
+    "file": "orm_projection.py",
+    "line": 4,
+    "reason": "The owner predicate constrains the queryset before projection."
+  }
+}

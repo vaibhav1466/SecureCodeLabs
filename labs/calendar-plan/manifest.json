@@ -1,0 +1,61 @@
+{
+  "id": "calendar-plan",
+  "title": "Evaluate a dynamic calendar expression",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "False-positive review",
+  "files": {
+    "calendar_plan.py": "from .policy import period\n\ndef totals(db, option):\n    unit = period(option)\n    sql = f\"SELECT {unit}, COUNT(*) FROM visits GROUP BY 1\"\n    return db.execute(sql).fetchall()",
+    "policy.py": "def period(option):\n    return {\"month\": \"substr(day,1,7)\", \"year\": \"substr(day,1,4)\"}[option]"
+  },
+  "line": 4,
+  "end": 6,
+  "requirement": "A reviewer questions the formatted expression. Decide whether the available choices are closed. Reject unknown options.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "The expression comes from fixed application code",
+    "An unknown key stops the lookup",
+    "The option itself is inserted into SQL"
+  ],
+  "key": [
+    0,
+    1
+  ],
+  "hints": [
+    "Inspect policy.py before judging the formatted string.",
+    "Trace which party supplied the expression text.",
+    "What change would require a new review?"
+  ],
+  "explanation": "Keep this control within its documented scope. The expression comes from fixed application code.",
+  "alternative": "Define two complete statement constants and select by key.",
+  "mistake": "Treating every formatted expression as equivalent ignores provenance.",
+  "test": "Compare a month across two years, two adjacent months and an unsupported key. Confirm rejection before execution.",
+  "guide": "Policy code ships with the application. Dates use ISO text.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 35,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Explain a false positive by tracing a formatted SQL fragment.",
+  "boundary": "A request option crosses a policy function before query construction.",
+  "reason": "Formatting here combines trusted program fragments. The only request-dependent operation is selection from a closed set. The expression is never synthesized from the spelling of the option.",
+  "effect": "Analytics remain limited to the two approved periods.",
+  "revision": "What change would require a new review?",
+  "answer": "Moving the expression definitions into user-editable settings changes who controls the SQL structure.",
+  "related": "report-template",
+  "reference_code": "from .policy import period\n\ndef totals(db, option):\n    unit = period(option)\n    sql = f\"SELECT {unit}, COUNT(*) FROM visits GROUP BY 1\"\n    return db.execute(sql).fetchall()",
+  "walkthrough": "Line 4 resolves the key in policy.py. Line 5 uses the returned literal expression twice in effect, with GROUP BY 1 referring to the first output column. Line 6 receives no other input.",
+  "mapping": "sql",
+  "alternatives": [],
+  "citation": {
+    "prompt": "Which line defines the closed vocabulary of date expressions?",
+    "file": "policy.py",
+    "line": 2,
+    "reason": "Both month and year map to constants, with no caller-provided default."
+  }
+}

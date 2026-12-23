@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ page }}</h1>
+<p class="lede">{% if page == "Learning Paths" %}Master secure coding and source code review, one level at a time.{% else %}Visible levels by language and review state. A dash means no matching material.{% endif %}</p>
+<form class="filters" method="get">
+<label class="search"><i data-lucide="search"></i><input name="q" type="search" value="{{ query }}" placeholder="Search curriculum" aria-label="Search curriculum"></label>
+{% for name,label,options,selected in fields %}<select name="{{ name }}" aria-label="{{ label }}"><option value="">{{ label }}</option>{% for option in options %}<option {% if selected == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select>{% endfor %}
+<button class="btn">Apply</button>{% if searching %}<a href="{{ request.path }}">Clear</a>{% endif %}</form>
+{% if page == "Coverage matrix" %}
+<div class="matrix" tabindex="0"><table><thead><tr><th>Topic</th>{% for card in cards %}<th>{{ card.name }}</th>{% endfor %}</tr></thead><tbody>
+{% for name,row in matrix %}<tr><th scope="row">{{ name }}</th>{% for cell in row %}<td>{% if cell %}<a href="{{ cell.first.url }}">{% for state,n in cell.states.items %}{{ n }} {{ state|lower }}{% endfor %}</a>{% else %}—{% endif %}</td>{% endfor %}</tr>{% empty %}<tr><td>No matches</td></tr>{% endfor %}</tbody></table></div>
+{% elif searching %}
+<h2>{{ results|length }} matching exercise{{ results|length|pluralize }}</h2>
+{% for b in results %}<section class="result"><div><small>{{ b.language }} · {{ b.framework }} · {{ b.status }}</small><h3><a href="/labs/{{ b.id }}/">{{ b.title }}</a></h3>{{ b.concept }}</div><div class="tools">{% if b.api %}<a href="/apis/#{{ b.id }}">API</a>{% endif %}<a href="{{ b.url }}">Series</a><a href="/snippets/#{{ b.id }}">Snippet</a><a href="/checklists/#{{ b.id }}">Checklist</a></div></section>{% empty %}Try another language, topic or framework.{% endfor %}
+{% else %}
+{% if featured %}<section class="spot"><div class="emblem"><i data-lucide="database"></i></div><div><small>Recommended series · {{ featured|length }} levels</small><h2>{{ featured.0.language }} · {{ featured.0.subject }}</h2>{{ featured.0.concept }}</div><a href="{{ featured.0.url }}" class="btn">Explore series <i data-lucide="arrow-right"></i></a></section>{% endif %}
+{% if user.is_authenticated and resume %}<p><a href="/labs/{{ resume.id }}/">Continue learning → {{ resume.title }}</a></p>{% endif %}
+<div class="toolbar"><h2>Programming languages <span id="count">{{ cards|length }}</span></h2><div class="spacer"></div><a href="/coverage/">View coverage →</a></div>
+<div class="grid">{% for c in cards %}<section class="pathcard">
+<div class="tools"><img width="42" height="42" src="/static/{{ c.first.lang }}.svg" alt=""><h2>{{ c.name }}</h2></div>
+<p>{{ c.frameworks|join:" · " }}</p>
+<strong>{{ c.items|length }} exercise{{ c.items|length|pluralize }} · {{ c.total }} topic{{ c.total|pluralize }}</strong>
+<p>{{ c.difficulty }}<br>{{ c.complete }} of {{ c.total }} series completed</p>
+<div class="tools">{% for state,n in c.states.items %}<small>{{ n }} {{ state }}</small>{% endfor %}<div class="spacer"></div>{{ c.done }}/{{ c.items|length }}</div>
+<progress aria-label="{{ c.name }} progress" value="{{ c.done }}" max="{{ c.items|length }}"></progress>
+<a href="/learn/{{ c.first.lang }}/">Explore {{ c.name }} →</a></section>{% empty %}No exercises are available in this release.{% endfor %}</div>
+<h2 id="courses">Curated paths</h2>{% for c in courses %}<section><details><summary>{{ c.name }} · {{ c.count }}/{{ c.steps|length }}</summary><ol>{% for b in c.steps %}<li><a href="/labs/{{ b.id }}/">{{ b.title }}</a> · {{ b.status }} {% if b.done %}✓{% endif %}</li>{% endfor %}</ol></details></section>{% endfor %}
+{% endif %}{% endblock %}

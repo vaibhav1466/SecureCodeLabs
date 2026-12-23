@@ -1,0 +1,56 @@
+{
+  "id": "report-template",
+  "title": "Reuse a textual statement safely",
+  "language": "Python",
+  "framework": "SQLAlchemy 2.0",
+  "topic": "Database security",
+  "mode": "Secure implementation",
+  "files": {
+    "report_template.py": "from sqlalchemy import text\n\nTOTAL = text(\"SELECT COUNT(*) FROM events WHERE team=:team AND kind=:kind\")\n\ndef count(conn, team, kind):\n    raise NotImplementedError(\"Complete the contract\")",
+    "reports.py": "from .report_template import count\n\ndef render(ctx, kind):\n    return count(ctx.db, ctx.team_id, kind)"
+  },
+  "line": 6,
+  "end": 6,
+  "requirement": "Reuse TOTAL without shared mutable parameters. Return one integer per team and event type.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "Each call needs its own parameter values",
+    "Template reuse implies shared parameter state",
+    "The template is reusable"
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "hints": [
+    "Separate the lifetime of the SQL text and the input values.",
+    "Match dictionary names to both colon-prefixed parameters.",
+    "What guarantees one result row?"
+  ],
+  "explanation": "The starter raises before it can meet the contract. Each call needs its own parameter values.",
+  "alternative": "Construct a Core select with two comparisons and func.count.",
+  "mistake": "Reusing a mutable parameter dictionary across calls risks stale state.",
+  "test": "Interleave different teams and event types on separate connections. Include a category with zero matches.",
+  "guide": "The statement has no GROUP BY. The service checks membership before this call.",
+  "reference": "https://docs.sqlalchemy.org/en/20/tutorial/dbapi_transactions.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 33,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Keep a reusable SQL template independent of per-call values.",
+  "boundary": "A service supplies a verified team and an event category on each call.",
+  "reason": "Named bindings make the two dimensions explicit. The statement can be shared because no request-specific value is retained on the module-level object.",
+  "effect": "Independent reports retain their own team scope.",
+  "revision": "What guarantees one result row?",
+  "answer": "COUNT without grouping yields one row even for zero matches. scalar_one checks row cardinality.",
+  "related": "core-feed",
+  "reference_code": "from sqlalchemy import text\n\nTOTAL = text(\"SELECT COUNT(*) FROM events WHERE team=:team AND kind=:kind\")\n\ndef count(conn, team, kind):\n    params = {\"team\": team, \"kind\": kind}\n    return conn.execute(TOTAL, params).scalar_one()",
+  "walkthrough": "Line 3 builds fixed SQL. Line 6 creates fresh bindings. Line 7 checks the scalar result shape using scalar_one.",
+  "mapping": "sql",
+  "alternatives": [],
+  "api": "SQLAlchemy text and scalar_one"
+}

@@ -4,6 +4,8 @@ import json
 from hashlib import sha256
 
 STATES = (
+    "VALIDATED",
+    "AWAITING_INDEPENDENT_REVIEW",
     "DRAFT",
     "AUTOMATED_VALIDATION_PASSED",
     "AWAITING_TECHNICAL_REVIEW",
@@ -13,6 +15,7 @@ STATES = (
     "DEPRECATED",
 )
 MODES = (
+    "False-positive review",
     "Guided review",
     "Regression design",
     "Control evidence",
@@ -44,6 +47,16 @@ def fingerprint(b):
 
 def check_lesson(b, need):
     need(b["mode"] in MODES and b["status"] in STATES)
+    if citation := b.get("citation"):
+        need(b["mode"] != "Secure implementation")
+        need(citation["file"] in b["files"])
+        need(1 <= citation["line"] <= len(b["files"][citation["file"]].splitlines()))
+        need(citation["reason"].strip() and citation["prompt"].strip())
+    if b.get("single"):
+        need(len(b["key"]) == 1)
+    if b["mode"] == "Secure implementation":
+        need(next(iter(b["files"].values())).strip() != b["reference_code"].strip())
+        need(all(isinstance(v, str) and v.strip() for v in b.get("alternatives", [])))
     for name in (
         "concept",
         "boundary",

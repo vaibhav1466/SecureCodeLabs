@@ -1,0 +1,54 @@
+{
+  "id": "optional-status",
+  "title": "Preserve mandatory filters",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Regression design",
+  "files": {
+    "optional_status.py": "def posts(db, status=None):\n    sql = \"SELECT id FROM posts WHERE visible = 1\"\n    args = []\n    if status is not None:\n        sql += \" AND status = ?\"\n        args.append(status)\n    return db.execute(sql, args).fetchall()"
+  },
+  "line": 2,
+  "end": 7,
+  "requirement": "Only visible posts qualify. None omits status. An empty string is a real status.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "Omitted status skips visibility",
+    "Visibility applies on both paths",
+    "Empty text adds a parameter"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Separate unconditional and optional clauses.",
+    "Compare the branches for None and empty text.",
+    "What stays invariant across branches?"
+  ],
+  "explanation": "Keep this control within its documented scope. Visibility applies on both paths.",
+  "alternative": "Maintain separate fixed queries for the two cases.",
+  "mistake": "A truth test silently treats empty text as omission.",
+  "test": "Mix visible and hidden records for empty, absent and ordinary status values.",
+  "guide": "Visibility is the entire public access policy.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 21,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Compose optional status selection around a required visibility rule.",
+  "boundary": "An optional UI field narrows a server-defined set.",
+  "reason": "Adding the condition and its argument in the same branch keeps the SQL shape aligned with the tuple. Neither branch can remove the initial visibility constraint.",
+  "effect": "Changing filters preserves publication rules.",
+  "revision": "What stays invariant across branches?",
+  "answer": "Both statements begin with the same visibility predicate and the number of parameters tracks the optional clause.",
+  "related": "literal-search",
+  "reference_code": "def posts(db, status=None):\n    sql = \"SELECT id FROM posts WHERE visible = 1\"\n    args = []\n    if status is not None:\n        sql += \" AND status = ?\"\n        args.append(status)\n    return db.execute(sql, args).fetchall()",
+  "walkthrough": "Line 2 makes visibility unconditional. Lines 4–6 append a fixed clause and its parameter together. Line 7 executes the resulting pair.",
+  "mapping": "sql",
+  "alternatives": []
+}

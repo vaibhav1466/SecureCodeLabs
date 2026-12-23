@@ -6,6 +6,7 @@ from django.test import Client, TestCase, override_settings
 
 from .content import catalog, grade, validate
 from .models import Attempt, Certificate, Workspace
+from .review import selections
 
 
 class Journey(TestCase):
@@ -18,7 +19,7 @@ class Journey(TestCase):
         self.post = {
             "action": "submit",
             "version": "1.0.0",
-            "choice": ["0", "2"],
+            "choice": selections(self.b, self.u),
             "rationale": "literal text",
         }
 
@@ -65,7 +66,11 @@ class Journey(TestCase):
             b = self.items[slug]
             self.client.post(
                 f"/labs/{slug}/",
-                dict(self.post, choice=b["key"], verification="Boundary case"),
+                dict(
+                    self.post,
+                    choice=selections(b, self.u),
+                    verification="Boundary case",
+                ),
             )
         self.assertEqual(self.client.post("/issue/", form).status_code, 302)
         pk = Certificate.objects.get().pk
@@ -167,15 +172,20 @@ class Journey(TestCase):
             path = f"/labs/{key}/"
             self.assertContains(self.client.get(path), b["title"])
             submission = dict(
-                self.post, version=b["version"], choice=b["key"], verdict="satisfies"
+                self.post,
+                version=b["version"],
+                choice=selections(b, self.u),
+                verdict="satisfies",
             )
+            if c := b.get("citation"):
+                submission.update(source_file=c["file"], source_line=c["line"])
             if b["mode"] == "Secure implementation":
                 import json
 
                 submission["proposal"] = json.dumps(
                     {next(iter(b["files"])): b["reference_code"]}
                 )
-            if b["mode"] == "Regression design":
+            if b["mode"] == "Regression design" or b.get("position"):
                 submission["verification"] = "Normal and boundary outcomes"
             if b["mode"] == "Assessment":
                 submission.update(

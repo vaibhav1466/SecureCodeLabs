@@ -1,0 +1,55 @@
+{
+  "id": "atomic-catalog",
+  "title": "Coordinate a change with its journal",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Regression design",
+  "files": {
+    "atomic_catalog.py": "def rename(db, sku, title):\n    with db:\n        row = db.execute(\"UPDATE stock SET title=? WHERE sku=?\", (title, sku))\n        if row.rowcount != 1:\n            raise LookupError(sku)\n        db.execute(\"INSERT INTO changes(sku) VALUES (?)\", (sku,))"
+  },
+  "line": 2,
+  "end": 6,
+  "requirement": "Commit exactly one rename and its journal entry together. Reject missing records.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "The caller still owns connection cleanup",
+    "The context manager closes the connection",
+    "An escaping journal exception triggers rollback"
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "hints": [
+    "Find the first operation that changes storage.",
+    "Follow an exception out of the with block.",
+    "Why require a dedicated transaction?"
+  ],
+  "explanation": "Keep this control within its documented scope. An escaping journal exception triggers rollback.",
+  "alternative": "Make the service caller responsible for both operations in one transaction.",
+  "mistake": "Catching journal errors inside the block can allow normal exit.",
+  "test": "Use a controlled journal constraint failure. After rollback, read the old title and unchanged journal from a second connection.",
+  "guide": "The connection starts with no unrelated work. The tables share a database. Exceptions propagate.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 25,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Distinguish value binding from transaction ownership.",
+  "boundary": "A catalog worker owns a dedicated sqlite3 connection with autocommit=False.",
+  "reason": "If the update matches no row, LookupError leaves the connection context before a journal entry can be created. If journaling fails, the same transaction still contains the rename.",
+  "effect": "Catalog changes and history stay consistent.",
+  "revision": "Why require a dedicated transaction?",
+  "answer": "The connection context commits or rolls back pending work as a unit, including earlier writes on the same connection.",
+  "related": "batch-names",
+  "reference_code": "def rename(db, sku, title):\n    with db:\n        row = db.execute(\"UPDATE stock SET title=? WHERE sku=?\", (title, sku))\n        if row.rowcount != 1:\n            raise LookupError(sku)\n        db.execute(\"INSERT INTO changes(sku) VALUES (?)\", (sku,))",
+  "walkthrough": "Line 2 establishes exit handling for the current transaction. Lines 3–5 require one matched row. Line 6 writes the journal before leaving the block.",
+  "mapping": "",
+  "alternatives": [],
+  "api": "sqlite3.Connection context manager"
+}

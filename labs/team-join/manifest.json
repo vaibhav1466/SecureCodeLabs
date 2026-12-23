@@ -1,0 +1,58 @@
+{
+  "id": "team-join",
+  "title": "Join on tenant and local key",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Secure implementation",
+  "files": {
+    "team_join.py": "def lines(db, team, number):\n    raise NotImplementedError(\"Complete the contract\")",
+    "routes.py": "from .service import view\n\ndef detail(request, number):\n    return view(request.context, int(number))",
+    "service.py": "from .team_join import lines\nfrom .policy import team_for\n\ndef view(ctx, number):\n    return lines(ctx.db, team_for(ctx), number)",
+    "policy.py": "def team_for(ctx):\n    if not ctx.can_read_orders:\n        raise PermissionError\n    return ctx.team_id",
+    "schema.md": "orders(team, number) is the parent of lines(team, number, position, item)."
+  },
+  "line": 2,
+  "end": 2,
+  "requirement": "Complete the repository for an order viewer. Return item tuples in position order. Order numbers are unique only within a team.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "The team comes from policy",
+    "The join must carry both key components",
+    "The local number is globally unique"
+  ],
+  "key": [
+    0,
+    1
+  ],
+  "hints": [
+    "Write down the complete key of an order.",
+    "Compare each part of the parent key to the child table.",
+    "Is parameter binding enough for this join?"
+  ],
+  "explanation": "The starter raises before it can meet the contract. The team comes from policy.",
+  "alternative": "Select from lines using both keys directly when parent existence is enforced by a foreign key.",
+  "mistake": "Joining by number alone drops part of the record identity.",
+  "test": "Give two teams order 8 with different items at position 1. Check both contexts and a missing order.",
+  "guide": "The policy context is server-owned. Positions are unique within an order.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 39,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Carry composite identity through a service and repository.",
+  "boundary": "Policy resolves an authenticated team. A route supplies a team-local number.",
+  "reason": "The pair of equalities on the join preserves the same identity that was established at the parent. The team is supplied by policy, independently of the requested number.",
+  "effect": "Teams can reuse order numbers without mixing line items.",
+  "revision": "Is parameter binding enough for this join?",
+  "answer": "Binding preserves values. The composite equality defines which child records belong to the selected parent.",
+  "related": "archive-store",
+  "reference_code": "def lines(db, team, number):\n    sql = \"\"\"SELECT l.item FROM orders o\n             JOIN lines l ON l.team=o.team AND l.number=o.number\n             WHERE o.team=? AND o.number=?\n             ORDER BY l.position\"\"\"\n    return db.execute(sql, (team, number)).fetchall()",
+  "walkthrough": "Lines 2–3 join both identity components. Line 4 selects the intended parent using two independent bindings. Lines 5–6 order and materialize only the requested column.",
+  "mapping": "",
+  "alternatives": []
+}

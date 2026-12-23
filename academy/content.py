@@ -7,6 +7,8 @@ from django.conf import settings
 
 from .pedagogy import MAPPINGS, STATES, check_lesson
 
+SERIES = {"Python database security": "Database security"}
+
 
 def validate(b):
     def need(ok):
@@ -88,6 +90,14 @@ def catalog():
     for name, ids in paths.items():
         if not ids or len(ids) != len(set(ids)) or not set(ids) <= items.keys():
             raise ValueError(name)
+    for name, subject in SERIES.items():
+        levels = paths[name]
+        if len({items[k]["language"] for k in levels}) != 1:
+            raise ValueError(name)
+        for number, k in enumerate(levels, 1):
+            if "position" in items[k]:
+                raise ValueError(k)
+            items[k].update(position=number, series=subject)
     order = list(dict.fromkeys(k for ids in paths.values() for k in ids))
     items = {k: items[k] for k in order + sorted(items.keys() - set(order))}
     if not settings.PREVIEW:
@@ -99,6 +109,8 @@ def catalog():
 def grade(b, answers):
     correct = set(map(str, b["key"]))
     selected = set(answers)
+    if b.get("single") and len(answers) != 1:
+        raise ValueError
     if not selected or not selected <= set(map(str, range(len(b["choices"])))):
         raise ValueError
     return round(100 * len(correct & selected) / len(correct | selected))

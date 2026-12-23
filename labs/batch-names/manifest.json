@@ -1,0 +1,55 @@
+{
+  "id": "batch-names",
+  "title": "Build a bounded list helper",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Secure implementation",
+  "files": {
+    "batch_names.py": "def names(db, ids):\n    raise NotImplementedError(\"Complete the contract\")"
+  },
+  "line": 2,
+  "end": 2,
+  "requirement": "Read public team names for up to 30 IDs. Empty tuples skip the database. Reject larger batches with ValueError.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "Only the placeholder count varies",
+    "Duplicate IDs need no extra output rows",
+    "IN preserves input order"
+  ],
+  "key": [
+    0,
+    1
+  ],
+  "hints": [
+    "Sketch the SQL shape for a pair of IDs.",
+    "Construct slots from the number of elements and keep values separate.",
+    "What changes with duplicate inputs?"
+  ],
+  "explanation": "The starter raises before it can meet the contract. Only the placeholder count varies.",
+  "alternative": "Issue a fixed prepared lookup per distinct ID for very small batches.",
+  "mistake": "Joining the values themselves confuses structure with data.",
+  "test": "Compare 0, 1, 30 and 31 IDs, including repeated and missing IDs.",
+  "guide": "Team IDs are unique. Results have set membership semantics and no promised order.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 23,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Reason about placeholder count and empty collections.",
+  "boundary": "An immutable tuple of integer IDs enters a shared helper.",
+  "reason": "The generator emits identical placeholders for each slot. The driver receives the entire ID tuple separately. Capping the tuple before generation limits both statement length and work.",
+  "effect": "Batch requests stay within a predictable parameter budget.",
+  "revision": "What changes with duplicate inputs?",
+  "answer": "Membership selects matching database rows. Duplicate parameters do not duplicate those rows.",
+  "related": "optional-status",
+  "reference_code": "def names(db, ids):\n    if not ids:\n        return []\n    if len(ids) > 30:\n        raise ValueError(\"batch\")\n    slots = \", \".join(\"?\" for _ in ids)\n    return db.execute(f\"SELECT name FROM teams WHERE id IN ({slots})\", ids).fetchall()",
+  "walkthrough": "Lines 2–5 handle the two boundaries. Line 6 emits punctuation determined only by length. Line 7 sends the tuple separately.",
+  "mapping": "sql",
+  "alternatives": [],
+  "api": "sqlite3 IN parameters"
+}

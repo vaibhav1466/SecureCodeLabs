@@ -15,7 +15,18 @@ createIcons({icons:{SquareCode,FlaskConical,Route,CodeXml,ListChecks,LayoutDashb
 const el=id=>document.getElementById(id)
 const body=document.body
 document.querySelector('nav a[href="'+(location.pathname.startsWith('/labs/')?'/':location.pathname)+'"]')?.setAttribute("aria-current","page")
-el("menu").onclick=()=>body.classList.toggle("open")
+body.classList.toggle("compact",localStorage.nav==="collapsed")
+el("menu").onclick=()=>{
+ if(matchMedia("(max-width:1100px)").matches)body.classList.toggle("open")
+ else localStorage.nav=body.classList.toggle("compact")?"collapsed":"expanded"
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")body.classList.remove("open")
+ if(e.key==="/"&&!e.target.closest("input,textarea,select,[contenteditable]")){
+  e.preventDefault()
+  document.querySelector(".global input").focus()
+ }
+})
 body.classList.toggle("dark",localStorage.theme==="dark")
 el("theme").onclick=()=>{
  localStorage.theme=body.classList.toggle("dark")?"dark":"light"
@@ -107,7 +118,7 @@ if(el("code")){
  }
  el("observe").onclick=addObservation
  document.addEventListener("keydown",e=>{
-   if(e.altKey&&e.key.toLowerCase()==="o"){e.preventDefault();addObservation()}
+   if(e.altKey&&e.key.toLowerCase()==="o"){e.preventDefault();el("observe").click()}
  })
  el("discard").onclick=()=>{
    if(!confirm("Reset every source file? Your notes and review fields will stay."))return
@@ -146,6 +157,10 @@ if(el("code")){
  search()
  el("annotate").onclick=()=>{
   const {from,to}=view.state.selection.main,doc=view.state.doc
+  if(el("id_source_file")){
+   el("id_source_file").value=file
+   el("id_source_line").value=doc.lineAt(from).number
+  }
   el("id_evidence").value=file+" L"+doc.lineAt(from).number+"–"+doc.lineAt(Math.max(from,to-1)).number
   el("id_rationale").focus()
  }
@@ -173,3 +188,19 @@ function showTarget(){
 }
 window.addEventListener("hashchange",showTarget)
 showTarget()
+if(el("folder")){
+ const desk=document.querySelector(".desk")
+ const selectPanel=name=>{
+  desk.dataset.current=name
+  for(const b of document.querySelectorAll("[data-panel]"))b.setAttribute("aria-pressed",String(b.dataset.panel===name))
+ }
+ el("folder").onclick=()=>desk.classList.toggle("closed")
+ for(const b of document.querySelectorAll("[data-panel]"))b.onclick=()=>selectPanel(b.dataset.panel)
+ el("matches").addEventListener("click",()=>selectPanel("source"),true)
+ for(const link of document.querySelectorAll(".jump a"))link.onclick=()=>{
+  if(["#review","#hint"].includes(link.hash))selectPanel("findings")
+  if(link.hash==="#note")selectPanel("source")
+ }
+ selectPanel(document.querySelector(".errorlist,[role=alert]:not(:empty)")?"findings":"source")
+ desk.addEventListener("click",e=>{if(e.target.closest("#observe,#annotate"))selectPanel("findings")},true)
+}

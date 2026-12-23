@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth
 from django.urls import include, path
 
-from academy import accounts, guides, privacy, views
+from academy import accounts, discovery, guides, privacy, views
 
 urlpatterns = [
     path("accounts/profile/", privacy.account),
@@ -20,6 +20,13 @@ urlpatterns = [
     ),
     path("accounts/", include("django.contrib.auth.urls")),
     path("", views.library),
+    path("false-positives/", views.library, {"page": "False-positive review"}),
+    path("apis/", views.library, {"page": "API reference"}),
+    path("paths/", discovery.discover),
+    path("coverage/", discovery.discover, {"page": "Coverage matrix"}),
+    path("continue/", discovery.discover, {"page": "Continue"}),
+    path("learn/<slug:lang>/", discovery.discover),
+    path("learn/<slug:lang>/<slug:topic>/", discovery.discover),
     path("labs/<slug:slug>/", views.lab, name="lab"),
     path("reports/<int:pk>.<str:fmt>", views.report),
     path("issue/", views.issue),
@@ -30,7 +37,6 @@ urlpatterns = [
 ] + [
     path(page.lower() + "/", views.library, {"page": page})
     for page in (
-        "Paths",
         "Snippets",
         "Checklists",
         "Dashboard",

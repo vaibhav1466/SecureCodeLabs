@@ -5,7 +5,7 @@ from django.test import TestCase, override_settings
 
 from .content import catalog, validate
 from .models import Attempt
-from .review import RUBRIC
+from .review import RUBRIC, selections
 from .tests import observation_data
 
 
@@ -21,7 +21,7 @@ class PhaseTwo(TestCase):
             "action": "submit",
             "rationale": "Scoping",
             "verdict": "satisfies",
-            "choice": self.b["key"],
+            "choice": selections(self.b, self.user),
             **observation_data(self.b),
         }
 
@@ -42,7 +42,9 @@ class PhaseTwo(TestCase):
         self.assertNotContains(self.client.get("/api/v1/labs/"), "reference_code")
 
     def test_marks_cannot_replace_progress(self):
-        self.client.post(self.url, dict(self.payload, choice=["0"]))
+        self.client.post(
+            self.url, dict(self.payload, choice=selections(self.b, self.user, [0]))
+        )
         a = Attempt.objects.get()
         data = {k: cap for k, cap, _ in RUBRIC}
         data.update(
@@ -140,7 +142,10 @@ class PhaseTwo(TestCase):
         self.client.post(
             path,
             dict(
-                action="submit", version=b["version"], choice=b["key"], rationale="Done"
+                action="submit",
+                version=b["version"],
+                choice=selections(b, self.user),
+                rationale="Done",
             ),
         )
         self.assertContains(self.client.get(path), b["translations"]["hi"]["text"])

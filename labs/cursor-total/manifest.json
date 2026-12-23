@@ -1,0 +1,58 @@
+{
+  "id": "cursor-total",
+  "title": "Port a count to Django’s cursor",
+  "language": "Python",
+  "framework": "Django 5.2",
+  "topic": "Database security",
+  "mode": "Secure implementation",
+  "files": {
+    "cursor_total.py": "from django.db import connection\n\ndef total(owner_id):\n    raise NotImplementedError(\"Complete the contract\")",
+    "dashboard.py": "from .cursor_total import total\n\ndef widget(request):\n    return {\"count\": total(request.user.pk)}"
+  },
+  "line": 4,
+  "end": 4,
+  "requirement": "Return the number of folders for the signed-in owner as an integer. Use the Django default connection and close the cursor.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "COUNT returns one aggregate row",
+    "The cursor receives data separately",
+    "The template must quote the placeholder"
+  ],
+  "key": [
+    0,
+    1
+  ],
+  "hints": [
+    "Locate the interface between Django and the driver.",
+    "Check the cursor documentation for the positional placeholder convention.",
+    "Who chooses the driver placeholder?"
+  ],
+  "explanation": "The starter raises before it can meet the contract. COUNT returns one aggregate row.",
+  "alternative": "Use a filtered queryset count on a mapped Folder model.",
+  "mistake": "Copying sqlite3 question marks into Django cursor code couples layers incorrectly.",
+  "test": "Verify zero and multiple matching folders on both configured backends with a second owner present.",
+  "guide": "The folders table uses owner_id. The adapter runs after authentication.",
+  "reference": "https://docs.djangoproject.com/en/5.2/topics/db/sql/",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 29,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Use Django’s cursor contract across database backends.",
+  "boundary": "The dashboard adapter derives the ID from the authenticated principal.",
+  "reason": "The adapter takes responsibility for representing the owner ID. The scalar extraction keeps a database result tuple from becoming part of the public response contract.",
+  "effect": "The widget discloses only a scoped count.",
+  "revision": "Who chooses the driver placeholder?",
+  "answer": "The Django adapter translates its positional convention for the configured database driver.",
+  "related": "orm-projection",
+  "reference_code": "from django.db import connection\n\ndef total(owner_id):\n    with connection.cursor() as cursor:\n        sql = \"SELECT COUNT(*) FROM folders WHERE owner_id = %s\"\n        cursor.execute(sql, [owner_id])\n        return cursor.fetchone()[0]",
+  "walkthrough": "Line 4 scopes cursor lifetime. Lines 5–6 use one unquoted Django placeholder and a list. Line 7 extracts the aggregate while the cursor is open.",
+  "mapping": "sql",
+  "alternatives": [
+    "from django.db import connection\n\ndef total(owner_id):\n    with connection.cursor() as cursor:\n        sql = \"SELECT COUNT(*) FROM folders WHERE owner_id = %s\"\n        cursor.execute(sql, (owner_id,))\n        return cursor.fetchone()[0]"
+  ],
+  "api": "Django connection.cursor"
+}

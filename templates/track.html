@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<div class="crumb"><a href="/paths/">Learning Paths</a> / {% if topic %}<a href="/learn/{{ first.lang }}/">{{ first.language }}</a> / {{ first.subject }}{% else %}{{ first.language }}{% endif %}</div>
+<h1 class="tools"><img src="/static/{{ first.lang }}.svg" width="46" height="46" alt=""> {{ first.language }} {% if topic %}· {{ first.subject }}{% else %}Secure Code Review{% endif %}</h1>
+<p class="lede">{% if topic %}{{ first.concept }}{% else %}{{ intro }}{% endif %}</p>
+<section class="spot"><div><small>{{ frameworks|join:" · " }}</small><h2>{{ done }}/{{ items|length }} completed · {{ minutes }} min</h2><progress aria-label="Progress" value="{{ done }}" max="{{ items|length }}"></progress>{% if topic %}Prerequisites · {{ first.language }} basics and familiarity with {{ first.subject|lower }}.{% endif %}</div>
+<a class="btn" href="/labs/{{ start.id }}/">{% if done %}Continue{% else %}Start here{% endif %} →</a></section>
+{% if topic %}
+{% regroup items by group as groups %}
+{% for group in groups %}<h2 class="stage">{{ group.grouper }}</h2>
+{% for b in group.list %}<section class="result"><div class="tools"><span class="num">{{ b.number|stringformat:"02d" }}</span><div><small>{{ b.framework }} · {{ b.mode }} · {{ b.cwe }} {{ b.standard }}</small><h3>{{ b.title }}</h3>
+{{ b.level }} · {{ b.minutes }} min · {{ b.status }} · {% if b.done %}✓ Completed{% else %}Incomplete{% endif %} · <a href="/snippets/#{{ b.id }}">Snippet</a></div></div><a class="btn" href="/labs/{{ b.id }}/">{% if b.done %}Review{% else %}Start{% endif %} →</a></section>{% endfor %}{% endfor %}
+<h2 class="stage">Other {{ first.language }} topics</h2>{% else %}<h2>Security topics</h2>{% endif %}
+<div class="grid">{% for t in tracks %}{% if not topic or first.url != t.first.url %}<section class="pathcard"><small>{{ t.items|length }} level{{ t.items|length|pluralize }} · {{ t.minutes }} min</small><h2><a href="{{ t.first.url }}">{{ t.first.subject }}</a></h2><p>{{ t.frameworks|join:" · " }}</p>{{ t.done }}/{{ t.items|length }} completed<progress aria-label="{{ t.first.subject }}" value="{{ t.done }}" max="{{ t.items|length }}"></progress><a href="{{ t.first.url }}">View levels →</a></section>{% endif %}{% endfor %}</div>
+{% if not topic %}<h2>Practice &amp; reference</h2>{% for b in items %}<section class="result"><div><small>{{ b.framework }} · {{ b.mode }}</small><h3><a href="/labs/{{ b.id }}/">{{ b.title }}</a></h3></div><a href="/snippets/#{{ b.id }}">Secure snippet →</a></section>{% endfor %}{% endif %}
+{% endblock %}

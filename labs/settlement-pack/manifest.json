@@ -1,0 +1,66 @@
+{
+  "id": "settlement-pack",
+  "title": "Sign off a settlement release",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Assessment",
+  "files": {
+    "settlement_pack.py": "from .access import account_for\nfrom .store import totals\nfrom .audit import record\n\ndef release(ctx, day):\n    account = account_for(ctx)\n    with ctx.db:\n        rows = totals(ctx.db, account, day)\n        record(ctx.db, account, day, len(rows))\n    return rows",
+    "brief.md": "Finance requests a daily settlement. A reviewer claims the audit proves receipt. Limit the decision to evidence in the supplied module.",
+    "access.py": "def account_for(ctx):\n    if not ctx.finance or ctx.account is None:\n        raise PermissionError\n    return ctx.account",
+    "store.py": "def totals(db, account, day):\n    sql = \"\"\"SELECT currency, SUM(minor) FROM ledger\n             WHERE account=? AND day=? GROUP BY currency ORDER BY currency\"\"\"\n    return db.execute(sql, (account, day)).fetchall()",
+    "audit.py": "def record(db, account, day, count):\n    db.execute(\"INSERT INTO prepared(account, day, groups_count) VALUES (?, ?, ?)\", (account, day, count))",
+    "handler.py": "from .settlement_pack import release\n\ndef respond(ctx, day):\n    return {\"totals\": release(ctx, day)}",
+    "schema.md": "Ledger amounts are non-null integer minor units. Currency is a non-null ISO code. The prepared table records one event per preparation."
+  },
+  "line": 6,
+  "end": 10,
+  "requirement": "Document the release decision. Require a finance role, account-scoped totals by currency and a committed audit record before returning. Evaluate the claim that an audit row proves client delivery.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "A committed audit row proves network delivery",
+    "Context exit precedes the return",
+    "Currency grouping preserves monetary units"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Make a timeline of database and response events.",
+    "Mark the last event recorded by the application.",
+    "What evidence would support a delivery claim?"
+  ],
+  "explanation": "Keep this control within its documented scope. Currency grouping preserves monetary units.",
+  "alternative": "Persist an immutable report and a delivery job together, then track delivery acknowledgments separately.",
+  "mistake": "Equating a committed audit row with confirmed client receipt overstates the evidence.",
+  "test": "Compare accounts sharing dates, mixed currencies, denied roles and no data. Simulate an audit failure in an isolated fixture and require no result. Distinguish a later delivery failure.",
+  "guide": "Dedicated sqlite3 connection, autocommit=False, no pending work. Amount totals fit signed 64-bit integers. Day is a validated ISO date.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 45,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Write an evidence-based release decision for a scoped, audited report.",
+  "boundary": "An authenticated service context authorizes a ledger read. Committing the audit and delivering the response cross separate boundaries.",
+  "reason": "Computing totals before recording the group count gives the audit a precise meaning. A failure on context exit propagates before release can return. The transport is outside that sequence.",
+  "effect": "A successful report leaves an audit of preparation with no raw transaction data.",
+  "revision": "What evidence would support a delivery claim?",
+  "answer": "Delivery needs an independent acknowledgement correlated to a report ID. The current audit counts prepared groups and has no recipient confirmation.",
+  "related": "reading-room",
+  "reference_code": "from .access import account_for\nfrom .store import totals\nfrom .audit import record\n\ndef release(ctx, day):\n    account = account_for(ctx)\n    with ctx.db:\n        rows = totals(ctx.db, account, day)\n        record(ctx.db, account, day, len(rows))\n    return rows",
+  "walkthrough": "Line 6 checks finance permissions. Lines 7–9 read and log on the same connection. The store binds both selectors and groups integer minor units by currency. Line 10 follows successful context exit.",
+  "mapping": "",
+  "alternatives": [],
+  "citation": {
+    "prompt": "Which line invokes the audit writer before the transaction exits?",
+    "file": "settlement_pack.py",
+    "line": 9,
+    "reason": "The record call runs inside the connection context. The result leaves only on successful exit."
+  }
+}

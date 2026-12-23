@@ -1,0 +1,62 @@
+{
+  "id": "archive-store",
+  "title": "Verify a repository correction",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Patch study",
+  "files": {
+    "archive_store.py": "class Archive:\n    def __init__(self, db, owner):\n        self.db, self.owner = db, owner\n\n    def active(self):\n        return \" WHERE owner = ? AND archived = 0\", (self.owner,)\n\n    def count(self):\n        clause, args = self.active()\n        return self.db.execute(\"SELECT COUNT(*) FROM docs\" + clause, args).fetchone()[0]\n\n    def titles(self):\n        clause, args = self.active()\n        return self.db.execute(\"SELECT title FROM docs\" + clause, args).fetchall()",
+    "widget.py": "from .archive_store import Archive\n\ndef panel(ctx):\n    repo = Archive(ctx.db, ctx.owner_id)\n    return repo.count(), repo.titles()"
+  },
+  "line": 5,
+  "end": 14,
+  "requirement": "Review the proposed replacement for an unfinished archive widget. Count and list must use identical membership rules.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "Snapshot consistency is a separate obligation",
+    "Sharing the clause automatically starts a transaction",
+    "Both methods use the same scope"
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "hints": [
+    "Compare both repository methods side by side.",
+    "Imagine the data changing between calls.",
+    "Why keep arguments with the clause?"
+  ],
+  "explanation": "Keep this control within its documented scope. Both methods use the same scope.",
+  "alternative": "Use one projected query and count its rows for small bounded collections.",
+  "mistake": "Identical predicates alone do not guarantee a consistent snapshot across writes.",
+  "test": "Seed active and archived records for two owners. Compare count and length in one read snapshot.",
+  "guide": "For matching snapshots the caller uses a single read transaction. Instances are request-local.",
+  "reference": "https://docs.python.org/3.14/library/sqlite3.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 37,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Evaluate whether a shared scope applies to both listing and count.",
+  "boundary": "An authenticated handler constructs a request-local repository.",
+  "reason": "One helper defines membership for both methods. Changing a scope rule in that helper updates both queries. A common snapshot is still the caller’s responsibility.",
+  "effect": "The badge and list refer to the same active set.",
+  "revision": "Why keep arguments with the clause?",
+  "answer": "The tuple couples the placeholder count and order to the same implementation that creates the predicate.",
+  "related": "calendar-plan",
+  "reference_code": "class Archive:\n    def __init__(self, db, owner):\n        self.db, self.owner = db, owner\n\n    def active(self):\n        return \" WHERE owner = ? AND archived = 0\", (self.owner,)\n\n    def count(self):\n        clause, args = self.active()\n        return self.db.execute(\"SELECT COUNT(*) FROM docs\" + clause, args).fetchone()[0]\n\n    def titles(self):\n        clause, args = self.active()\n        return self.db.execute(\"SELECT title FROM docs\" + clause, args).fetchall()",
+  "walkthrough": "Lines 5–6 return structure and values together. Lines 9–10 count and lines 13–14 list using that same pair. Neither caller accepts a custom clause.",
+  "mapping": "",
+  "alternatives": [],
+  "before": "class Archive:\n    def count(self):\n        raise NotImplementedError\n\n    def titles(self):\n        raise NotImplementedError",
+  "citation": {
+    "prompt": "Where is the shared membership predicate defined?",
+    "file": "archive_store.py",
+    "line": 6,
+    "reason": "Both repository operations receive the same clause and bindings."
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "literal-search",
+  "title": "Search for literal catalog text",
+  "language": "Python",
+  "framework": "Python 3.14 · sqlite3",
+  "topic": "Database security",
+  "mode": "Secure implementation",
+  "files": {
+    "literal_search.py": "def search(db, term):\n    raise NotImplementedError(\"Complete the contract\")"
+  },
+  "line": 2,
+  "end": 2,
+  "requirement": "Return matching title tuples containing case-sensitive literal text. Empty input returns an empty list.",
+  "question": "Which statements support this contract?",
+  "single": false,
+  "choices": [
+    "Empty input needs a defined policy",
+    "Binding changes a pattern search into a literal one",
+    "The term belongs in the parameter sequence"
+  ],
+  "key": [
+    0,
+    2
+  ],
+  "hints": [
+    "Decide how empty text should behave.",
+    "SQLite’s instr reports the position of a literal substring.",
+    "Why specify case behavior?"
+  ],
+  "explanation": "The starter raises before it can meet the contract. Empty input needs a defined policy.",
+  "alternative": "Filter a small in-memory public index with Python substring membership.",
+  "mistake": "Pattern matching and literal matching have different semantics even with binding.",
+  "test": "Compare empty input, percent signs, underscores and a case-only difference.",
+  "guide": "SQLite text columns are non-null. The catalog is small and bounded.",
+  "reference": "https://www.sqlite.org/lang_corefunc.html#instr",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 19,
+  "schema": 2,
+  "status": "DRAFT",
+  "concept": "Preserve literal substring semantics for punctuation.",
+  "boundary": "A reader supplies a text term for the public catalog.",
+  "reason": "A positive position means the literal sequence occurs in the title. Unlike a pattern operator, the search function gives percent and underscore no special matching role.",
+  "effect": "Punctuation remains searchable without expanding the result set.",
+  "revision": "Why specify case behavior?",
+  "answer": "A change in search function can change matching rules independently of parameter binding.",
+  "related": "bounded-page",
+  "reference_code": "def search(db, term):\n    if not term:\n        return []\n    sql = \"SELECT title FROM catalog WHERE instr(title, ?) > 0\"\n    return db.execute(sql, (term,)).fetchall()",
+  "walkthrough": "Lines 2–3 short-circuit empty input. Line 4 uses the positive position of a literal substring. Line 5 passes one term as data.",
+  "mapping": "sql",
+  "alternatives": [
+    "def search(db, term):\n    if not term:\n        return []\n    sql = \"SELECT title FROM catalog WHERE instr(title, ?) > 0\"\n    return db.execute(sql, [term]).fetchall()"
+  ],
+  "api": "SQLite instr"
+}

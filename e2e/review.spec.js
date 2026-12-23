@@ -18,13 +18,14 @@ test("study changes, reason across files and complete revision",async({page})=>{
  await page.goto("/compare/")
  await expect(page.getByText("Limit a roster export")).toBeVisible()
  await page.goto("/snippets/")
- await page.fill("#query","CWE-89")
+ await page.fill("#query","Complete the library lookup")
  await expect(page.locator("article:visible")).toHaveCount(1)
  for(const [id,answers] of [['book-search',[0,1]],['collection-policy',[0,2]],['preview-reader',[1,2]],['form-policy',[0,1]],['dispatch-summary',[0,2]],['reading-journal',[1,2]]]){
    await page.goto('/labs/'+id+'/')
    await expect(page.locator('#feedback')).toHaveCount(0)
    await page.selectOption('#id_verdict',id==='book-search'?'change':'satisfies')
    await page.fill('#id_rationale',"The response contract matches the documented boundary.")
+   await page.fill("#id_verification","Check normal and empty results.")
    if(id==='book-search'){
      await click("Edit")
      await page.keyboard.press("Control+a")
@@ -32,6 +33,9 @@ test("study changes, reason across files and complete revision",async({page})=>{
      await click("Submit review")
      await expect(page.locator('#code')).toContainText("SELECT title")
      await expect(page.locator('#id_rationale')).toHaveValue(/contract/)
+     await click('Edit')
+     await page.keyboard.press('Control+a')
+     await page.keyboard.insertText(require('../labs/book-search/manifest.json').reference_code)
    }
    if(id==='preview-reader'){
      await expect(page.getByText('Before',{exact:true})).toBeVisible()
@@ -46,13 +50,13 @@ test("study changes, reason across files and complete revision",async({page})=>{
    }
    if(id==='reading-journal'){
      await page.fill('[name=notes]',"Record selection matters.")
-     await page.click(".explorer summary")
+     await page.locator(".explorer").evaluate(e=>e.open=true)
      await page.fill("#findAll","filter(reader")
      await page.locator("#matches button").first().click()
      await click("Add observation")
      await expect(page.locator('#id_obs-0-start')).toHaveValue("4")
      await expect(page.locator('#id_obs-0-file')).toHaveValue("service.py")
-     await click("tests.py")
+     await page.locator("#tabs").getByText("tests.py").click()
      await expect(page.locator('[name=notes]')).toHaveValue("Record selection matters.")
      await click("Add observation")
      for(const i of [0,1]){
@@ -63,9 +67,10 @@ test("study changes, reason across files and complete revision",async({page})=>{
      await page.evaluate(()=>window.scrollTo(0,0))
      await page.screenshot({path:'docs/images/repository.png'})
    }
-   for(const a of answers)await page.locator('[name=choice]').nth(a).check()
+   for(const a of answers)await page.getByLabel(require('../labs/'+id+'/manifest.json').choices[a],{exact:true}).check()
    await click("Submit review")
    await expect(page.locator("#feedback")).toContainText("100/100")
+   if(id==="book-search"){await page.locator("#secure").evaluate(el=>el.scrollIntoView());await page.screenshot({path:"docs/images/difference.png"})}
    await page.fill('[name=revision]',"Recheck the contract with a boundary case.")
    for(const input of await page.locator(".mark input").all())await input.fill("5")
    await click("Save self-assessment")
