@@ -1,0 +1,25 @@
+const {test, expect} = require('@playwright/test')
+
+test('public course previews and coverage filters', async ({page}) => {
+  await page.goto('/paths/#courses')
+  const card = page.locator('.courses section').filter({hasText: 'Go database security'})
+  await expect(card).toContainText('6 modules')
+  await expect(card).toContainText('0%')
+  await card.getByText('View curriculum').click()
+  await expect(page.locator('section.result')).toHaveCount(15)
+  await expect(page.locator('h1')).toHaveText('Go database security')
+  await page.goto('/paths/')
+  await page.selectOption('select[name=language]', 'C#')
+  await page.selectOption('select[name=subject]', 'Database security')
+  await page.selectOption('select[name=level]', 'Professional')
+  await page.getByText('Apply', {exact:true}).click()
+  await expect(page.locator('section.result')).toHaveCount(2)
+  await page.goto('/coverage/?subject=Database+security')
+  await expect(page.locator('td')).toHaveCount(7)
+  await expect(page.locator('td').filter({hasText:'15 draft'})).toHaveCount(6)
+  await page.setViewportSize({width: 375, height: 800})
+  for (const path of ['/paths/#courses','/coverage/','/paths/?browse=framework','/learn/csharp/sql-injection/']) {
+    await page.goto(path)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth),path).toBeLessThanOrEqual(375)
+  }
+})

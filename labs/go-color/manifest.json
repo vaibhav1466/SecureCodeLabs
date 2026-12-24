@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "go-color",
+  "title": "Recognize a single paint finish",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Go",
+  "framework": "Go 1.26 · net/http",
+  "topic": "Input validation",
+  "mode": "Concept explanation",
+  "level": "Apprentice",
+  "minutes": 8,
+  "prerequisites": "Go values and function calls",
+  "files": {
+    "example.go": "func finish(r *http.Request) (string, bool) {\n    q, err := url.ParseQuery(r.URL.RawQuery)\n    v := q[\"finish\"]\n    if err != nil || len(v) != 1 { return \"\", false }\n    if v[0] != \"gloss\" && v[0] != \"matt\" { return \"\", false }\n    return v[0], true\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "concept": "Inspect all values instead of relying on the first one.",
+  "requirement": "An order requires exactly one finish query value, either gloss or matt. Reject malformed query syntax and duplicates.",
+  "guide": "Go HTTP handler excerpt with standard library imports. Validation finishes before sending a success response.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "A missing finish defaults to matt",
+    "Two identical values fail",
+    "A parse error blocks acceptance"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Count the values.",
+    "Check the parse error first.",
+    "Trace short-circuit evaluation"
+  ],
+  "explanation": "ParseQuery can return partial data with an error. Ignoring that error would accept a fragment. A slice length check distinguishes a single value from a repeated key.",
+  "walkthrough": "The function parses the raw query and rejects malformed data. The length guard protects indexing. Only the two fixed names succeed.",
+  "reason": "The function parses the raw query and rejects malformed data. The length guard protects indexing. Only the two fixed names succeed.",
+  "boundary": "An order requires exactly one finish query value, either gloss or matt. Reject malformed query syntax and duplicates.",
+  "effect": "Inspect all values instead of relying on the first one.",
+  "test": "Try gloss, matt, no field, repeated gloss and an invalid percent escape elsewhere in the query. Accept only the two single valid forms.",
+  "revision": "Why avoid Values.Get alone?",
+  "answer": "It returns one value without proving uniqueness.",
+  "alternative": "Reject duplicate keys in a shared query decoder.",
+  "mistake": "Assuming that a missing finish defaults to matt.",
+  "reference_code": "func finish(r *http.Request) (string, bool) {\n    q, err := url.ParseQuery(r.URL.RawQuery)\n    v := q[\"finish\"]\n    if err != nil || len(v) != 1 { return \"\", false }\n    if v[0] != \"gloss\" && v[0] != \"matt\" { return \"\", false }\n    return v[0], true\n}",
+  "reference": "https://pkg.go.dev/net/url#ParseQuery",
+  "mapping": "validation",
+  "related": "gin-flag"
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "jdk-text-budget",
+  "title": "Enforce an exact UTF-8 storage budget",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Java",
+  "framework": "JDK 21",
+  "topic": "Input validation",
+  "mode": "Architecture review",
+  "level": "Professional",
+  "minutes": 34,
+  "prerequisites": "Java service boundaries and regression testing",
+  "files": {
+    "example.java": "String subject(String raw) throws java.nio.charset.CharacterCodingException {\n    if (raw == null || raw.isEmpty()) throw new IllegalArgumentException();\n    var text = java.text.Normalizer.normalize(raw, java.text.Normalizer.Form.NFC);\n    var encoder = java.nio.charset.StandardCharsets.UTF_8.newEncoder();\n    var bytes = encoder.encode(java.nio.CharBuffer.wrap(text));\n    if (bytes.remaining() > 80) throw new IllegalArgumentException();\n    return text;\n}"
+  },
+  "line": 1,
+  "end": 8,
+  "concept": "Normalize once, use a reporting encoder and persist the measured representation.",
+  "requirement": "A message gateway accepts a nonempty normalized subject occupying at most 80 UTF-8 bytes. Reject malformed UTF-16 instead of silently replacing it. The upstream decoder limits the raw field to 256 code units.",
+  "guide": "Method inside a Java 21 service. Inputs may be absent. Use the indicated standard library types.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "String.length alone measures UTF-8 bytes",
+    "Strict encoding rejects an isolated surrogate",
+    "The byte test uses the normalized form",
+    "The caller receives the measured text"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Compare code units with bytes.",
+    "Locate the encoder error policy.",
+    "Read the return value"
+  ],
+  "explanation": "A Java string stores UTF-16 code units. UTF-8 storage cost varies and convenience encoding may replace malformed input. A fresh CharsetEncoder reports malformed input by default. NFC ensures the measured form is also the stored form.",
+  "walkthrough": "The method rejects empty text, normalizes to NFC and encodes into a buffer. remaining reports the encoded bytes available to read. Oversized results never reach persistence.",
+  "reason": "The method rejects empty text, normalizes to NFC and encodes into a buffer. remaining reports the encoded bytes available to read. Oversized results never reach persistence.",
+  "boundary": "A message gateway accepts a nonempty normalized subject occupying at most 80 UTF-8 bytes. Reject malformed UTF-16 instead of silently replacing it. The upstream decoder limits the raw field to 256 code units.",
+  "effect": "Normalize once, use a reporting encoder and persist the measured representation.",
+  "test": "Check 80 ASCII letters, 81 letters, twenty four-byte symbols and an isolated surrogate. Compare precomposed and decomposed accented text after normalization.",
+  "revision": "Why avoid a shared encoder across requests?",
+  "answer": "CharsetEncoder maintains mutable state and is not safe for concurrent use.",
+  "alternative": "Accept bounded valid UTF-8 bytes and decode strictly at entry.",
+  "mistake": "Assuming that string.length alone measures UTF-8 bytes.",
+  "reference_code": "String subject(String raw) throws java.nio.charset.CharacterCodingException {\n    if (raw == null || raw.isEmpty()) throw new IllegalArgumentException();\n    var text = java.text.Normalizer.normalize(raw, java.text.Normalizer.Form.NFC);\n    var encoder = java.nio.charset.StandardCharsets.UTF_8.newEncoder();\n    var bytes = encoder.encode(java.nio.CharBuffer.wrap(text));\n    if (bytes.remaining() > 80) throw new IllegalArgumentException();\n    return text;\n}",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/charset/CharsetEncoder.html",
+  "mapping": "validation",
+  "related": "jak-window"
+}

@@ -197,3 +197,33 @@ progress::-moz-progress-bar{background:#21976a}
 .pathcard>a{margin-top:0}
 .pathcard progress{height:7px}
 @media(min-width:1280px){.filters select{flex:1;max-width:140px}.filters .search{min-width:180px}.filters select[name=subject]{flex:1.35}}
+.pathcard ol{margin:0;padding-left:20px}
+.pathcard li+li{margin-top:10px}
+#enterprise{scroll-margin-top:12px}
+.browse{margin-bottom:18px;gap:18px}
+#courses{scroll-margin-top:90px}
+.courses .pathcard{padding:19px;gap:6px}
+.courses .tools{gap:10px;font-size:13px}
+.courses .pathcard h2{font-size:19px;line-height:1.25;margin:8px 0 0}
+.courses .pathcard p{margin:0 0 8px}
+.courses .pathcard p:last-of-type{font-size:13px}
+.courses .btn{padding:9px 13px}
+.courses progress{margin:0 0 10px}
+.matrix{max-height:68vh}
+.matrix th,.matrix td{white-space:normal;vertical-align:top;min-width:180px;padding:12px}
+.matrix th{background:var(--bg);position:sticky;left:0;z-index:1}
+.matrix thead th{top:0;left:auto;z-index:2}
+.matrix thead th:first-child{left:0;z-index:3}
+.matrix small{display:block;line-height:1.45;margin-top:4px;letter-spacing:normal;text-transform:none}
+.matrix td strong{font-weight:500;color:var(--muted)}
+@media(max-width:760px){.matrix th,.matrix td{min-width:145px;font-size:13px;padding:9px}.filters select{max-width:47%}}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));align-items:stretch}
+.filters .search{grid-column:span 2;min-width:0}
+.filters select{max-width:none;width:100%;padding:10px}
+.filters .btn{justify-content:center}
+.filters>a{align-self:center}
+@media(min-width:1280px){.filters{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:760px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.matrix td:has(a){background:color-mix(in srgb,var(--accent) 48%,var(--paper))}
+.matrix th:first-child{overflow-wrap:anywhere}
+@media(min-width:1280px){.matrix table{table-layout:fixed}.matrix th,.matrix td{min-width:0;padding:10px 8px;font-size:13px}.matrix th:first-child{width:15%}}

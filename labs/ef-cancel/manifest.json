@@ -1,0 +1,53 @@
+{
+  "id": "ef-cancel",
+  "title": "Propagate cancellation through an archive read",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Asynchronous queries",
+  "mode": "Guided review",
+  "files": {
+    "Review.cs": "Task<List<long>> Archive(CancellationToken request) =>\n    db.Entries.OrderByDescending(e => e.Id)\n        .Select(e => e.Id).Take(40).ToListAsync(request);"
+  },
+  "line": 1,
+  "end": 3,
+  "requirement": "A request can end while the archive page is loading. Limit the page to forty ids and pass the request token to the database provider.",
+  "concept": "Locate the execution boundary of an IQueryable.",
+  "question": "Which conclusions follow from the implementation?",
+  "choices": [
+    "Passing a token guarantees immediate database termination",
+    "Take limits returned ids",
+    "The terminal operation receives cancellation"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Look for the call returning a Task.",
+    "Check the argument to ToListAsync.",
+    "Distinguish signaling from provider enforcement."
+  ],
+  "explanation": "Building a query expression does not retrieve rows. Materialization is the point where cancellation matters. A provider determines how promptly it can honor the request.",
+  "walkthrough": "The query orders unique ids before capping the page. ToListAsync passes the token down and any cancellation exception propagates.",
+  "test": "With 60 records verify 40 ordered ids. Use a cancellation-aware test provider and confirm a cancelled request does not return a successful page.",
+  "revision": "Does cancellation replace a command timeout?",
+  "answer": "A client may stay connected indefinitely. Configure a separate command budget.",
+  "alternative": "Combine a linked timeout token with request cancellation.",
+  "mistake": "Assuming that passing a token guarantees immediate database termination.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/miscellaneous/async",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 15,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and SQL predicates",
+  "boundary": "A request can end while the archive page is loading. Limit the page to forty ids and pass the request token to the database provider.",
+  "reason": "The query orders unique ids before capping the page. ToListAsync passes the token down and any cancellation exception propagates.",
+  "effect": "Locate the execution boundary of an IQueryable.",
+  "reference_code": "Task<List<long>> Archive(CancellationToken request) =>\n    db.Entries.OrderByDescending(e => e.Id)\n        .Select(e => e.Id).Take(40).ToListAsync(request);",
+  "mapping": "limit",
+  "related": "ef-first"
+}

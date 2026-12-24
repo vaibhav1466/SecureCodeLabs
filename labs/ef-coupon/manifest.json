@@ -1,0 +1,57 @@
+{
+  "id": "ef-coupon",
+  "title": "Approve a limited voucher redemption",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Redemption capstone",
+  "mode": "Assessment",
+  "files": {
+    "Review.cs": "async Task Redeem(Guid store, int id, Guid customer, CancellationToken ct)\n{\n    await using var tx = await db.Database.BeginTransactionAsync(ct);\n    var n = await db.Vouchers\n        .Where(v => v.StoreId == store && v.Id == id && v.Active && v.Remaining > 0)\n        .ExecuteUpdateAsync(s => s.SetProperty(v => v.Remaining, v => v.Remaining - 1), ct);\n    if (n != 1) throw new InvalidOperationException(\"unavailable\");\n    db.Redemptions.Add(new Redemption { StoreId = store, VoucherId = id, CustomerId = customer });\n    await db.SaveChangesAsync(ct);\n    await tx.CommitAsync(ct);\n}",
+    "contract.md": "Store and customer are verified. Voucher key is (StoreId,Id). Redemptions enforce a unique (StoreId,VoucherId,CustomerId) index. A fresh context is disposed on failure. No automatic retry strategy or ambient transaction.",
+    "brief.md": "A store may redeem an active voucher while uses remain. Each customer may redeem it once. Review concurrent use, duplicate rejection and error recovery.\nReview assumption: the store may retry immediately after losing its connection.\nExplain the decision, identify the owning component and specify a regression check."
+  },
+  "line": 1,
+  "end": 11,
+  "requirement": "A store may redeem an active voucher while uses remain. Each customer may redeem it once. Review concurrent use, duplicate rejection and error recovery.",
+  "concept": "Combine a scoped decrement with a unique redemption record under one explicit transaction.",
+  "question": "Which release conclusions can you defend?",
+  "choices": [
+    "A duplicate prevents the first command from running",
+    "The update guards remaining uses",
+    "A failed unique insert must undo the decrement",
+    "A lost acknowledgment needs reconciliation"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Read the unique index contract.",
+    "Trace a duplicate when uses remain.",
+    "Follow disposal without commit."
+  ],
+  "explanation": "The conditional arithmetic executes where the remaining count is stored. The unique redemption constraint independently protects the customer rule. A shared transaction makes the first command reversible when the second rule fails.",
+  "walkthrough": "The service begins a transaction and scopes the update to an active store voucher. It requires one match, adds a redemption, saves and commits. An exception must leave the scope so uncommitted changes roll back.",
+  "test": "Try simultaneous customers for a final use and a duplicate customer when two uses remain. Verify remaining count and redemption rows from a fresh context. A foreign store must remain unchanged.",
+  "revision": "What should a client do after a lost confirmation?",
+  "answer": "Check the scoped redemption record before retrying. Never infer rollback from a network failure.",
+  "alternative": "Allocate individual voucher-use rows with constrained assignments.",
+  "mistake": "Assuming that a duplicate prevents the first command from running.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/saving/execute-insert-update-delete",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 55,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and database error handling and consistency",
+  "boundary": "A store may redeem an active voucher while uses remain. Each customer may redeem it once. Review concurrent use, duplicate rejection and error recovery.",
+  "reason": "The service begins a transaction and scopes the update to an active store voucher. It requires one match, adds a redemption, saves and commits. An exception must leave the scope so uncommitted changes roll back.",
+  "effect": "Combine a scoped decrement with a unique redemption record under one explicit transaction.",
+  "reference_code": "async Task Redeem(Guid store, int id, Guid customer, CancellationToken ct)\n{\n    await using var tx = await db.Database.BeginTransactionAsync(ct);\n    var n = await db.Vouchers\n        .Where(v => v.StoreId == store && v.Id == id && v.Active && v.Remaining > 0)\n        .ExecuteUpdateAsync(s => s.SetProperty(v => v.Remaining, v => v.Remaining - 1), ct);\n    if (n != 1) throw new InvalidOperationException(\"unavailable\");\n    db.Redemptions.Add(new Redemption { StoreId = store, VoucherId = id, CustomerId = customer });\n    await db.SaveChangesAsync(ct);\n    await tx.CommitAsync(ct);\n}",
+  "mapping": "",
+  "related": "ef-page"
+}

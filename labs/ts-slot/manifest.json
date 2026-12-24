@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "ts-slot",
+  "title": "Narrow a time-slot choice",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9",
+  "topic": "Input validation",
+  "mode": "Knowledge assessment",
+  "level": "Beginner",
+  "minutes": 12,
+  "prerequisites": "TypeScript conditionals and collections",
+  "files": {
+    "example.ts": "export function slot(value: unknown): \"morning\" | \"evening\" {\n  if (value === \"morning\" || value === \"evening\") return value;\n  throw new TypeError(\"unknown slot\");\n}"
+  },
+  "line": 1,
+  "end": 4,
+  "concept": "Use literal comparisons to narrow unknown input into a finite union.",
+  "requirement": "A clinic offers morning or evening appointments. Reject every other decoded value before scheduling.",
+  "guide": "Strict TypeScript. API bodies are decoded JSON and enter the module as unknown. Ordinary JSON objects have no custom methods.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "The return type checks JSON automatically",
+    "Only two literal strings return normally",
+    "A differently cased value fails"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the parameter type.",
+    "Check both equality tests.",
+    "Trace the remaining branch."
+  ],
+  "explanation": "Type annotations are erased during compilation. The runtime comparisons establish the value that TypeScript can safely narrow to the two alternatives.",
+  "walkthrough": "The successful branch returns the original known string. The fallback throws without coercion or defaulting.",
+  "reason": "The successful branch returns the original known string. The fallback throws without coercion or defaulting.",
+  "boundary": "A clinic offers morning or evening appointments. Reject every other decoded value before scheduling.",
+  "effect": "Use literal comparisons to narrow unknown input into a finite union.",
+  "test": "Check both supported values, Morning, null and an array containing morning. Accept only the two exact strings.",
+  "revision": "Why avoid a cast at the boundary?",
+  "answer": "A cast can suppress a compiler error without inspecting runtime data.",
+  "alternative": "Use a schema enum that returns the same union.",
+  "mistake": "Assuming that the return type checks JSON automatically.",
+  "reference_code": "export function slot(value: unknown): \"morning\" | \"evening\" {\n  if (value === \"morning\" || value === \"evening\") return value;\n  throw new TypeError(\"unknown slot\");\n}",
+  "reference": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+  "mapping": "validation",
+  "related": "ts-pair"
+}

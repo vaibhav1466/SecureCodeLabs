@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "jak-bounds",
+  "title": "Keep missing ticket counts distinct from zero",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Java",
+  "framework": "Jakarta EE 11 · Validation 3.1",
+  "topic": "Input validation",
+  "mode": "Guided review",
+  "level": "Beginner",
+  "minutes": 12,
+  "prerequisites": "Java conditionals and collections",
+  "files": {
+    "example.java": "class Reservation {\n    @jakarta.validation.constraints.NotNull\n    @jakarta.validation.constraints.Min(1)\n    @jakarta.validation.constraints.Max(8)\n    Integer tickets;\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "concept": "Combine presence and range constraints on a boxed number.",
+  "requirement": "An event reservation requires an explicitly supplied count from one to eight. Missing JSON values become null.",
+  "guide": "A Jakarta Validation provider checks the Default group. The service stops before persistence if violations are present.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Min alone rejects null",
+    "NotNull covers absence",
+    "The upper bound includes eight"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Inspect the boxed type.",
+    "Separate null from zero.",
+    "Read both numerical endpoints."
+  ],
+  "explanation": "Min and Max allow null so that optional properties can reuse numeric constraints. A boxed Integer retains absence and NotNull makes it an error.",
+  "walkthrough": "A supplied number faces both bound checks. A missing field instead fails the required-value constraint.",
+  "reason": "A supplied number faces both bound checks. A missing field instead fails the required-value constraint.",
+  "boundary": "An event reservation requires an explicitly supplied count from one to eight. Missing JSON values become null.",
+  "effect": "Combine presence and range constraints on a boxed number.",
+  "test": "Test missing, zero, one, eight and nine. Verify the correct constraint type for each rejected input.",
+  "revision": "Would int retain a missing value as null?",
+  "answer": "A primitive cannot represent null, and mapping may supply a default.",
+  "alternative": "Use an explicit required constructor argument with range checks.",
+  "mistake": "Relying on Min alone to reject a missing boxed value.",
+  "reference_code": "class Reservation {\n    @jakarta.validation.constraints.NotNull\n    @jakarta.validation.constraints.Min(1)\n    @jakarta.validation.constraints.Max(8)\n    Integer tickets;\n}",
+  "reference": "https://jakarta.ee/specifications/bean-validation/3.1/",
+  "mapping": "validation",
+  "related": "jak-title"
+}

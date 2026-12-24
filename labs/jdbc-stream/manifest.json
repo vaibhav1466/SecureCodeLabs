@@ -1,0 +1,55 @@
+{
+  "id": "jdbc-stream",
+  "title": "Reject oversized binary attachments while reading",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Streaming limits",
+  "mode": "Regression design",
+  "files": {
+    "Review.java": "byte[] preview(ResultSet row) throws SQLException, java.io.IOException {\n    try (var in = row.getBinaryStream(\"preview\")) {\n        if (in == null) throw new java.io.IOException(\"missing preview\");\n        byte[] data = in.readNBytes(65537);\n        if (data.length > 65536) throw new java.io.IOException(\"oversize preview\");\n        return data;\n    }\n}",
+    "contract.md": "An authorized query positions the cursor on the correct document. The service closes it on success and failure. The response starts only after preview returns."
+  },
+  "line": 1,
+  "end": 8,
+  "requirement": "A document service accepts binary previews up to 64 KiB. Never return a truncated preview as complete. The caller owns the result cursor.",
+  "concept": "Read a single sentinel byte beyond a cap to distinguish exact fit from overflow.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "Reading only 65536 bytes proves the preview fits",
+    "A 65537th byte triggers rejection",
+    "The stream closes before the cursor advances",
+    "The method caps the driver’s internal buffering"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Compare the two constants.",
+    "Read the absent-stream branch.",
+    "Identify the owner of the cursor."
+  ],
+  "explanation": "The extra byte distinguishes exact fit from a longer stream without collecting the entire value in the application. A driver might buffer the value internally, so enforce a storage limit separately.",
+  "walkthrough": "The current column stream is consumed within its try scope. Null and overflow fail explicitly. The outer cursor remains caller-owned.",
+  "test": "Test null, empty, 65536 and 65537 bytes. Simulate an I/O error and verify stream cleanup and no prefix returned.",
+  "revision": "Why consume before another getter?",
+  "answer": "A later JDBC getter can close the active column stream.",
+  "alternative": "Store bounded previews separately from full documents.",
+  "mistake": "Assuming that reading only 65536 bytes proves the preview fits.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStream.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 40,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and database error handling and consistency",
+  "boundary": "A document service accepts binary previews up to 64 KiB. Never return a truncated preview as complete. The caller owns the result cursor.",
+  "reason": "The current column stream is consumed within its try scope. Null and overflow fail explicitly. The outer cursor remains caller-owned.",
+  "effect": "Read a single sentinel byte beyond a cap to distinguish exact fit from overflow.",
+  "reference_code": "byte[] preview(ResultSet row) throws SQLException, java.io.IOException {\n    try (var in = row.getBinaryStream(\"preview\")) {\n        if (in == null) throw new java.io.IOException(\"missing preview\");\n        byte[] data = in.readNBytes(65537);\n        if (data.length > 65536) throw new java.io.IOException(\"oversize preview\");\n        return data;\n    }\n}",
+  "mapping": "limit",
+  "related": "jdbc-savepoint"
+}

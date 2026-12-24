@@ -1,0 +1,53 @@
+{
+  "id": "ef-any",
+  "title": "Check team membership without loading profiles",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Membership queries",
+  "mode": "Control evidence",
+  "files": {
+    "Review.cs": "Task<bool> MayRead(Guid user, Guid team, CancellationToken ct) =>\n    db.Memberships.AnyAsync(m =>\n        m.UserId == user && m.TeamId == team && m.RevokedAt == null, ct);"
+  },
+  "line": 1,
+  "end": 3,
+  "requirement": "An internal service must confirm active membership of a verified user in a selected team. A membership in another team is insufficient.",
+  "concept": "Express all required facts in a single existence check.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "Any active membership for the user suffices",
+    "One row must satisfy both identifiers",
+    "A revoked membership cannot grant access"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "List both identifiers.",
+    "Check the joining operators.",
+    "Trace a revoked row for the correct team."
+  ],
+  "explanation": "A combined predicate requires one record to establish the entire relationship. Separate checks for user and team might be satisfied by different records. The result exposes only a boolean.",
+  "walkthrough": "AnyAsync tests the conjunction, including the active state. The cancellation token travels to the provider.",
+  "test": "Use a revoked membership in A and an active one in B. Verify false for A, true for B and false for a stranger.",
+  "revision": "Does this reserve access for a later write?",
+  "answer": "No. Recheck the condition at mutation time if revocation must take immediate effect.",
+  "alternative": "Include the active membership predicate directly in the resource query.",
+  "mistake": "Assuming that any active membership for the user suffices.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/querying/",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 12,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and SQL predicates",
+  "boundary": "An internal service must confirm active membership of a verified user in a selected team. A membership in another team is insufficient.",
+  "reason": "AnyAsync tests the conjunction, including the active state. The cancellation token travels to the provider.",
+  "effect": "Express all required facts in a single existence check.",
+  "reference_code": "Task<bool> MayRead(Guid user, Guid team, CancellationToken ct) =>\n    db.Memberships.AnyAsync(m =>\n        m.UserId == user && m.TeamId == team && m.RevokedAt == null, ct);",
+  "mapping": "policy",
+  "related": "ef-bind"
+}

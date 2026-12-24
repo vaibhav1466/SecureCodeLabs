@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "next-data",
+  "title": "Keep public profile data inside React’s text boundary",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "TypeScript",
+  "framework": "Next.js 16 · React 19",
+  "topic": "Output encoding",
+  "mode": "False-positive review",
+  "level": "Expert",
+  "minutes": 28,
+  "prerequisites": "TypeScript framework configuration and testing",
+  "files": {
+    "example.tsx": "type Profile = { alias: string; biography: string; email: string };\ndeclare function loadOnServer(): Promise<Profile>;\nexport default async function ProfilePage() {\n  const { alias, biography } = await loadOnServer();\n  return <article><h1>{alias}</h1><p>{biography}</p></article>;\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "concept": "Trace an explicit server component projection and its ordinary React children.",
+  "requirement": "A reviewer sees punctuation in server-rendered profile HTML. Only the public alias and biography may appear. The account email stays on the server.",
+  "guide": "A server component in the Next.js App Router. All data fields are strings from an upstream service.",
+  "question": "Which facts resolve the review concern?",
+  "choices": [
+    "The whole profile is spread into DOM attributes",
+    "The email is omitted from the returned tree",
+    "The biography is a string child",
+    "TypeScript automatically redacts the email"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the destructuring.",
+    "List JSX expressions.",
+    "Check the server-only assumption."
+  ],
+  "explanation": "The server component chooses two strings and renders ordinary React text children. React handles HTML text encoding. A type annotation cannot remove runtime fields, so limiting actual values crossing the boundary matters.",
+  "walkthrough": "The server-only loader returns a full internal object. Destructuring selects two fields and neither a raw HTML property nor a client component receives the object.",
+  "reason": "The server-only loader returns a full internal object. Destructuring selects two fields and neither a raw HTML property nor a client component receives the object.",
+  "boundary": "A reviewer sees punctuation in server-rendered profile HTML. Only the public alias and biography may appear. The account email stays on the server.",
+  "effect": "Trace an explicit server component projection and its ordinary React children.",
+  "test": "Render a profile with a unique synthetic email and punctuation in the biography. Check the rendered response and serialized page data for absence of that email and preserved visible text.",
+  "revision": "What if the parent passes the full object to a client component?",
+  "answer": "That serialization boundary needs its own minimal projection even if the component never displays the email.",
+  "alternative": "Return only public fields from the server loader.",
+  "mistake": "Assuming that the whole profile is spread into DOM attributes.",
+  "reference_code": "type Profile = { alias: string; biography: string; email: string };\ndeclare function loadOnServer(): Promise<Profile>;\nexport default async function ProfilePage() {\n  const { alias, biography } = await loadOnServer();\n  return <article><h1>{alias}</h1><p>{biography}</p></article>;\n}",
+  "reference": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+  "mapping": "text",
+  "related": "ts-receipt"
+}

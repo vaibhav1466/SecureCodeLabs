@@ -1,17 +1,7 @@
-# Phase 2 acceptance plan
+# Continuation plan
 
-|Stage|Acceptance and evidence|
-|---|---|
-|1|Inspect existing implementation and run both database suites plus a browser journey. Preserve baseline in GAP-ANALYSIS.md.|
-|2|Validate schema, related packages, review checks and original line ranges. Preserve progress for unchanged exercises.|
-|3|Differentiate control evidence, implementation, regression, change, patch, repository and assessment workflows. Keep all code inert.|
-|4|Gate solutions by attempt and revision answers by response. Compare source with a justified alternative.|
-|5|Validate multiple observations and human rubric bounds server-side. Keep self-assessment separate from XP.|
-|6|Add original examples in small batches. Validate manifests and references before inventory changes.|
-|7|Connect snippets, checklists and language comparisons with lesson navigation.|
-|8|Review an eight-file example and an actual before/proposed pair in Chromium.|
-|9|Check learner entry points, framework primers, filtered pages and dashboard revision links.|
-|10|Run QA on SQLite, PostgreSQL and Chromium. Verify staff permissions, isolation, output escaping, configuration and backup mechanics.|
-|11|Update inventory and source archive. Hold publication pending independent review and release rehearsal.|
-
-The current outcomes and remaining priorities are in PROJECT-STATUS.md. The complete long-term goal remains open.
+1. Reproduce this build with README.md. Start with the 20-level sequence in paths.json. Review the authored requirements and exact answers against the framework documentation. Collect technical and educational approvals independently before changing status. Preserve book-search@1.0.0 and all historical attempts.
+2. Improve implementation feedback with reviewed static alternatives. Record which scoring contract was used. Make draft restoration across navigation an explicit opt-in private feature with ownership and erasure tests.
+3. Move URL aliases and the planned labels into a validated subject registry. Define applicability and stable IDs before expanding the matrix. Preserve existing links. Add per-framework navigation and indexed search with bounded results.
+4. Build the planned Java database sequence first. Add one complete small batch per technology and validate each with native syntax checks, reference review, permission tests and browser journeys. Run the duplicate review script before requesting independent assessment.
+5. Extend the skills page only when there is a distinct measure for a new skill. Benchmark catalog performance on generated metadata outside published content. Complete deployment and accessibility gates before considering any hosted release.

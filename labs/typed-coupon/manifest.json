@@ -1,0 +1,53 @@
+{
+  "id": "typed-coupon",
+  "title": "Narrow a coupon code at the repository edge",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Runtime narrowing",
+  "mode": "Concept explanation",
+  "files": {
+    "review.ts": "import type { DatabaseSync } from \"node:sqlite\";\nexport function coupon(db: DatabaseSync, value: unknown) {\n  if (typeof value !== \"string\" || !/^[A-Z]{6}$/.test(value)) throw TypeError();\n  return db.prepare(\"SELECT discount FROM coupons WHERE code = ?\").get(value);\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "A checkout adapter accepts unknown JSON. Only six uppercase ASCII letters may reach the discount lookup.",
+  "concept": "Narrow an unknown value to a validated string before binding.",
+  "question": "Which statements explain this behavior?",
+  "choices": [
+    "A type assertion alone enforces the format",
+    "The type check runs before the pattern",
+    "The validated value occupies one parameter"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Start at unknown.",
+    "Look for a short-circuit condition.",
+    "Follow the narrowed value into get."
+  ],
+  "explanation": "TypeScript narrows the value along the successful path. The runtime checks reject nonstrings and malformed codes without coercion. Binding then handles SQL separation.",
+  "walkthrough": "The guard runs left to right. Only a six-letter string reaches the statement, where get supplies one value.",
+  "test": "Check ABCDEF, a five-letter code, an array and a number. Only the first should reach the driver.",
+  "revision": "Why keep the parameter after validation?",
+  "answer": "The pattern defines a business format. Binding independently defines the SQL boundary.",
+  "alternative": "Parse the request with a runtime schema before dispatch.",
+  "mistake": "Assuming that a type assertion alone enforces the format.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Apprentice",
+  "minutes": 8,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript basics and SQL SELECT",
+  "boundary": "A checkout adapter accepts unknown JSON. Only six uppercase ASCII letters may reach the discount lookup.",
+  "reason": "The guard runs left to right. Only a six-letter string reaches the statement, where get supplies one value.",
+  "effect": "Narrow an unknown value to a validated string before binding.",
+  "reference_code": "import type { DatabaseSync } from \"node:sqlite\";\nexport function coupon(db: DatabaseSync, value: unknown) {\n  if (typeof value !== \"string\" || !/^[A-Z]{6}$/.test(value)) throw TypeError();\n  return db.prepare(\"SELECT discount FROM coupons WHERE code = ?\").get(value);\n}",
+  "mapping": "sql",
+  "related": "typed-badge"
+}

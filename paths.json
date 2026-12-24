@@ -54,5 +54,201 @@
     "region-summary",
     "reading-room",
     "settlement-pack"
+  ],
+  "JavaScript database security": [
+    "crate-scan",
+    "vacant-seat",
+    "meter-bigint",
+    "market-window",
+    "safe-board",
+    "single-claim",
+    "worker-readonly",
+    "worker-wildcard",
+    "worker-pagination",
+    "worker-toggle",
+    "worker-dedupe",
+    "worker-chunk",
+    "worker-snapshot",
+    "worker-outbox",
+    "worker-reserve"
+  ],
+  "TypeScript database security": [
+    "typed-coupon",
+    "typed-badge",
+    "typed-flag",
+    "typed-policy",
+    "typed-stock",
+    "typed-batch",
+    "typed-sort",
+    "typed-tags",
+    "typed-patch",
+    "typed-report",
+    "typed-snapshot",
+    "typed-money",
+    "typed-cache",
+    "typed-state",
+    "typed-release"
+  ],
+  "Java database security": [
+    "jdbc-route",
+    "jdbc-borrowed",
+    "jdbc-temperature",
+    "jdbc-zone",
+    "jdbc-currency",
+    "jdbc-deadline",
+    "jdbc-escape",
+    "jdbc-key",
+    "jdbc-batch",
+    "jdbc-owner",
+    "jdbc-metadata",
+    "jdbc-savepoint",
+    "jdbc-stream",
+    "jdbc-rollback",
+    "jdbc-settle"
+  ],
+  "PHP database security": [
+    "pdo-alias",
+    "pdo-fetch",
+    "pdo-cutoff",
+    "pdo-count",
+    "pdo-list",
+    "pdo-stream",
+    "builder-sort",
+    "builder-zero",
+    "builder-group",
+    "builder-rebate",
+    "builder-exists",
+    "builder-chunks",
+    "builder-lease",
+    "builder-retries",
+    "builder-capacity"
+  ],
+  "C# database security": [
+    "ef-postcard",
+    "ef-bind",
+    "ef-any",
+    "ef-first",
+    "ef-cancel",
+    "ef-revision",
+    "ef-scope",
+    "ef-scope-names",
+    "ef-fresh",
+    "ef-overpost",
+    "ef-inline",
+    "ef-rowversion",
+    "ef-reconcile",
+    "ef-page",
+    "ef-coupon"
+  ],
+  "Go database security": [
+    "go-platform",
+    "go-null",
+    "go-not-found",
+    "go-timebox",
+    "go-cursor",
+    "go-bytecopy",
+    "go-pool",
+    "go-time-null",
+    "go-limit",
+    "go-result",
+    "go-pinned",
+    "go-consistent",
+    "go-tx-stmt",
+    "go-import",
+    "go-publish"
+  ],
+  "JavaScript input validation": [
+    "express-rsvp",
+    "express-page",
+    "express-cart",
+    "express-patch",
+    "express-size",
+    "express-canonical"
+  ],
+  "JavaScript output encoding": [
+    "display-name",
+    "react-notice",
+    "vue-alt",
+    "react-filter",
+    "express-json",
+    "next-structured"
+  ],
+  "TypeScript input validation": [
+    "count-contract",
+    "ts-slot",
+    "ts-pair",
+    "nest-policy",
+    "nest-lines",
+    "ts-version"
+  ],
+  "TypeScript output encoding": [
+    "angular-title",
+    "angular-tooltip",
+    "angular-items",
+    "ts-receipt",
+    "next-data",
+    "ts-styles"
+  ],
+  "Java input validation": [
+    "jak-title",
+    "jak-bounds",
+    "jdk-date",
+    "spring-items",
+    "jak-window",
+    "jdk-text-budget"
+  ],
+  "Java output encoding": [
+    "jak-out",
+    "spring-html",
+    "jdk-query",
+    "jdk-xml",
+    "jak-json"
+  ],
+  "PHP input validation": [
+    "php-zero",
+    "php-kind",
+    "sym-mode",
+    "laravel-fields",
+    "laravel-list",
+    "php-date"
+  ],
+  "PHP output encoding": [
+    "php-caption",
+    "blade-quote",
+    "twig-filter",
+    "blade-state",
+    "php-context"
+  ],
+  "C# input validation": [
+    "net-code",
+    "net-enum",
+    "asp-seat",
+    "asp-currency",
+    "asp-exact",
+    "asp-range"
+  ],
+  "C# output encoding": [
+    "razor-text",
+    "blazor-label",
+    "razor-bridge",
+    "net-builder",
+    "net-json",
+    "blazor-link"
+  ],
+  "Go input validation": [
+    "go-color",
+    "gin-flag",
+    "go-utf8",
+    "gin-uri",
+    "go-decoder",
+    "go-body-source"
+  ],
+  "Go output encoding": [
+    "go-text",
+    "gin-json",
+    "go-context",
+    "go-policy-url",
+    "go-js-value",
+    "go-buffer"
   ]
 }

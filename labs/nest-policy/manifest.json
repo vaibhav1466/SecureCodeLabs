@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "nest-policy",
+  "title": "Reject unknown fields on booking requests",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "TypeScript",
+  "framework": "NestJS 11",
+  "topic": "Input validation",
+  "mode": "Configuration review",
+  "level": "Advanced",
+  "minutes": 22,
+  "prerequisites": "TypeScript request and response processing",
+  "files": {
+    "example.ts": "import { ValidationPipe, type INestApplication } from \"@nestjs/common\";\nexport function configure(app: INestApplication) {\n  app.useGlobalPipes(new ValidationPipe({\n    whitelist: true, forbidNonWhitelisted: true, transform: true\n  }));\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "concept": "Compare the two whitelist controls in the global Nest validation pipe.",
+  "requirement": "A booking API accepts a DTO containing validated fields only. An unexpected property must trigger a validation response instead of being silently dropped.",
+  "guide": "NestJS with class-validator and class-transformer installed. Decorator metadata is enabled. The route receives concrete DTO classes.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Every declared TypeScript property automatically survives",
+    "Decorators determine the allowed properties",
+    "Unknown properties cause validation failure"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Inspect whitelist.",
+    "Read forbidNonWhitelisted.",
+    "Check how the handler declares the body type."
+  ],
+  "explanation": "Whitelist processing uses validation metadata. Combining it with rejection of non-whitelisted fields makes client schema drift visible. Interfaces alone do not supply runtime class metadata.",
+  "walkthrough": "The application registers one global pipe. Concrete DTO classes must decorate every accepted property. Transformation alone is not a validation rule.",
+  "reason": "The application registers one global pipe. Concrete DTO classes must decorate every accepted property. Transformation alone is not a validation rule.",
+  "boundary": "A booking API accepts a DTO containing validated fields only. An unexpected property must trigger a validation response instead of being silently dropped.",
+  "effect": "Compare the two whitelist controls in the global Nest validation pipe.",
+  "test": "Submit a valid decorated DTO and one with an additional key. Verify the handler is skipped on rejection. Test an undecorated declared field separately.",
+  "revision": "How can a deliberately unrestricted property be retained?",
+  "answer": "An explicit Allow decorator marks it for the whitelist. Review whether unrestricted data is appropriate.",
+  "alternative": "Use an explicit schema pipe with an exact object contract.",
+  "mistake": "Assuming that every declared TypeScript property automatically survives.",
+  "reference_code": "import { ValidationPipe, type INestApplication } from \"@nestjs/common\";\nexport function configure(app: INestApplication) {\n  app.useGlobalPipes(new ValidationPipe({\n    whitelist: true, forbidNonWhitelisted: true, transform: true\n  }));\n}",
+  "reference": "https://docs.nestjs.com/techniques/validation",
+  "mapping": "validation",
+  "related": "ts-pair"
+}

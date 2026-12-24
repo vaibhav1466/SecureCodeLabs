@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "php-date",
+  "title": "Reject normalized invoice deadlines",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "PHP",
+  "framework": "Native PHP 8.4",
+  "topic": "Input validation",
+  "mode": "Architecture review",
+  "level": "Professional",
+  "minutes": 34,
+  "prerequisites": "PHP service boundaries and regression testing",
+  "files": {
+    "example.php": "<?php\nfunction deadline(string $value): DateTimeImmutable {\n    if (str_contains($value, \"\\0\")) throw new InvalidArgumentException();\n    $d = DateTimeImmutable::createFromFormat('!Y-m-d', $value, new DateTimeZone('UTC'));\n    $errors = DateTimeImmutable::getLastErrors();\n    if (!$d || $errors !== false || $d->format('Y-m-d') !== $value)\n        throw new InvalidArgumentException();\n    return $d;\n}"
+  },
+  "line": 1,
+  "end": 9,
+  "concept": "Verify parser diagnostics and a canonical round trip before accepting normalized dates.",
+  "requirement": "An importer receives exact YYYY-MM-DD calendar dates in UTC. Impossible dates and flexible numeric widths must fail. Do not inherit the server’s current time.",
+  "guide": "PHP 8.4 with UTF-8 requests and responses. No automatic HTML escaping occurs outside the shown code.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "A returned object always means a valid calendar date",
+    "Warnings prevent acceptance",
+    "The round trip rejects shortened fields",
+    "The explicit timezone avoids server defaults"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Inspect the leading exclamation mark.",
+    "Read diagnostics immediately.",
+    "Compare the formatted date with the original"
+  ],
+  "explanation": "PHP can return a date object after normalizing overflow. Warnings expose that adjustment. The exact round trip also catches alternate spellings. PHP 8.4 returns false from getLastErrors when there are no warnings or errors.",
+  "walkthrough": "The reset marker initializes unspecified time fields. Parsing uses UTC. Both diagnostics and spelling are checked before the object is returned. An embedded null byte is rejected at entry.",
+  "reason": "The reset marker initializes unspecified time fields. Parsing uses UTC. Both diagnostics and spelling are checked before the object is returned. An embedded null byte is rejected at entry.",
+  "boundary": "An importer receives exact YYYY-MM-DD calendar dates in UTC. Impossible dates and flexible numeric widths must fail. Do not inherit the server’s current time.",
+  "effect": "Verify parser diagnostics and a canonical round trip before accepting normalized dates.",
+  "test": "Accept 2028-02-29 at UTC midnight. Reject 2027-02-29, 2028-2-9, trailing input and a null byte. Change the server timezone and verify unchanged results.",
+  "revision": "Why read diagnostics immediately?",
+  "answer": "A subsequent date parse can replace the last parser diagnostics.",
+  "alternative": "Split exact numeric fields and use checkdate before constructing a UTC date.",
+  "mistake": "Assuming that a returned object always means a valid calendar date.",
+  "reference_code": "<?php\nfunction deadline(string $value): DateTimeImmutable {\n    if (str_contains($value, \"\\0\")) throw new InvalidArgumentException();\n    $d = DateTimeImmutable::createFromFormat('!Y-m-d', $value, new DateTimeZone('UTC'));\n    $errors = DateTimeImmutable::getLastErrors();\n    if (!$d || $errors !== false || $d->format('Y-m-d') !== $value)\n        throw new InvalidArgumentException();\n    return $d;\n}",
+  "reference": "https://www.php.net/manual/en/datetimeimmutable.createfromformat.php",
+  "mapping": "validation",
+  "related": "laravel-list"
+}

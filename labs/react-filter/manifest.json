@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "react-filter",
+  "title": "Preserve a search term inside a local link",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "JavaScript",
+  "framework": "React 19",
+  "topic": "Output encoding",
+  "mode": "Secure design decision",
+  "level": "Advanced",
+  "minutes": 22,
+  "prerequisites": "JavaScript request and response processing",
+  "files": {
+    "example.jsx": "export function SearchLink({ term }) {\n  const query = new URLSearchParams({ q: term });\n  return <a href={\"/courses/search?\" + query.toString()}>{term}</a>;\n}"
+  },
+  "line": 1,
+  "end": 4,
+  "concept": "Compose URL-component encoding with JSX attribute rendering.",
+  "requirement": "A course list links to a fixed local search page. A term may include spaces, plus signs and ampersands. It must remain one query value.",
+  "guide": "React 19 with a JSX compiler. Values are ordinary strings from the server. No plugin transforms rendered text.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "React alone separates query parameters",
+    "URLSearchParams serializes the value",
+    "The destination path is constant",
+    "Spaces are always serialized as percent twenty"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Start with the route.",
+    "Inspect the query constructor.",
+    "Separate query syntax from the HTML attribute."
+  ],
+  "explanation": "The query serializer represents reserved characters as data in a single parameter. React then handles the href attribute. A fixed path avoids giving the term control over navigation.",
+  "walkthrough": "The object defines exactly one key. Serialization handles literal plus signs separately from spaces. React also renders the term as link text.",
+  "reason": "The object defines exactly one key. Serialization handles literal plus signs separately from spaces. React also renders the term as link text.",
+  "boundary": "A course list links to a fixed local search page. A term may include spaces, plus signs and ampersands. It must remain one query value.",
+  "effect": "Compose URL-component encoding with JSX attribute rendering.",
+  "test": "Use C++ & design. Parse the resulting link and verify one q equal to the original string, the local path and identical visible text.",
+  "revision": "Why avoid pre-encoding the value?",
+  "answer": "A second serializer can encode the percent signs again.",
+  "alternative": "Build a URL against a constant origin and call searchParams.set.",
+  "mistake": "Leaving query separation to React instead of serializing the values.",
+  "reference_code": "export function SearchLink({ term }) {\n  const query = new URLSearchParams({ q: term });\n  return <a href={\"/courses/search?\" + query.toString()}>{term}</a>;\n}",
+  "reference": "https://react.dev/reference/react-dom/components/common",
+  "mapping": "text",
+  "related": "vue-alt"
+}

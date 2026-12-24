@@ -1,0 +1,57 @@
+{
+  "id": "worker-reserve",
+  "title": "Release review for a timed ticket allocation",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Reservation capstone",
+  "mode": "Assessment",
+  "files": {
+    "review.js": "function reserve(db, venue, show, request, clock) {\n  db.exec(\"BEGIN IMMEDIATE\");\n  try {\n    const hold = db.prepare(\"UPDATE shows SET seats=seats-1 WHERE venue=? AND id=? AND seats>0 AND deadline>?\");\n    if (hold.run(venue, show, clock()).changes !== 1) throw Error(\"unavailable\");\n    db.prepare(\"INSERT INTO sales(venue,show_id,request_id) VALUES (?,?,?)\").run(venue, show, request);\n    db.exec(\"COMMIT\");\n  } catch (error) {\n    if (db.isTransaction) db.exec(\"ROLLBACK\");\n    throw error;\n  }\n}",
+    "contract.md": "The trusted venue comes from the operator session. The server clock and deadlines use integer UTC seconds. Shows have a composite key (venue,id). Sales require a non-null request id unique within a venue. Discard a handle on failed rollback.",
+    "brief.md": "A box office must reserve one seat from its own venue before a sales deadline. A duplicate request must not consume another seat. Review the allocation and retry contracts together.\nReview assumption: the request identity is unique across all venues.\nExplain the decision, identify the owning component and specify a regression check."
+  },
+  "line": 1,
+  "end": 12,
+  "requirement": "A box office must reserve one seat from its own venue before a sales deadline. A duplicate request must not consume another seat. Review the allocation and retry contracts together.",
+  "concept": "Prove capacity, scope and rollback properties across two writes, then identify the limit of retry handling.",
+  "question": "Which release conclusions can you defend?",
+  "choices": [
+    "A duplicate retry automatically returns its earlier receipt",
+    "The server clock is sampled after acquiring write intent",
+    "A duplicate insert rolls back the decrement",
+    "The venue participates in both writes"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Check when the time is obtained.",
+    "Trace a request for a different venue.",
+    "Force a conflict after the decrement."
+  ],
+  "explanation": "The guarded update checks ownership, positive capacity and a strict deadline using time sampled under the write lock. The unique request constraint can reject a replay after the update. Rolling the transaction back restores capacity.",
+  "walkthrough": "The worker starts outside any transaction. Only a matched show permits insertion. A successful commit persists one reservation. Callers must reconcile errors with stored receipts before retrying.",
+  "test": "With two seats repeat a request key and verify one reservation and one seat left. Compare exact deadline and wrong venue with a normal sale. Race two distinct requests for the last seat and verify at most one commit.",
+  "revision": "Can a caller infer absence from a lost response?",
+  "answer": "A response can disappear after commit. Look up the original request under the authenticated venue before retrying.",
+  "alternative": "Store and return a stable receipt through an idempotent service boundary.",
+  "mistake": "Assuming that a duplicate retry automatically returns its earlier receipt.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://www.sqlite.org/lang_transaction.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 55,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and database error handling and consistency",
+  "boundary": "A box office must reserve one seat from its own venue before a sales deadline. A duplicate request must not consume another seat. Review the allocation and retry contracts together.",
+  "reason": "The worker starts outside any transaction. Only a matched show permits insertion. A successful commit persists one reservation. Callers must reconcile errors with stored receipts before retrying.",
+  "effect": "Prove capacity, scope and rollback properties across two writes, then identify the limit of retry handling.",
+  "reference_code": "function reserve(db, venue, show, request, clock) {\n  db.exec(\"BEGIN IMMEDIATE\");\n  try {\n    const hold = db.prepare(\"UPDATE shows SET seats=seats-1 WHERE venue=? AND id=? AND seats>0 AND deadline>?\");\n    if (hold.run(venue, show, clock()).changes !== 1) throw Error(\"unavailable\");\n    db.prepare(\"INSERT INTO sales(venue,show_id,request_id) VALUES (?,?,?)\").run(venue, show, request);\n    db.exec(\"COMMIT\");\n  } catch (error) {\n    if (db.isTransaction) db.exec(\"ROLLBACK\");\n    throw error;\n  }\n}",
+  "mapping": "",
+  "related": "worker-outbox"
+}

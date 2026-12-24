@@ -1,0 +1,54 @@
+{
+  "id": "ef-scope-names",
+  "title": "Recover archived documents within one tenant",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Named filters",
+  "mode": "Control evidence",
+  "files": {
+    "Review.cs": "Task<List<Guid>> ArchiveIndex(CancellationToken ct) =>\n    db.Documents.IgnoreQueryFilters([\"SoftDelete\"])\n      .OrderBy(d => d.Id).Select(d => d.Id).Take(50).ToListAsync(ct);",
+    "contract.md": "The EF Core 10 model chains HasQueryFilter(\"Tenant\", d => d.TenantId == tenantId) and HasQueryFilter(\"SoftDelete\", d => !d.Deleted). The context is created per verified tenant."
+  },
+  "line": 1,
+  "end": 3,
+  "requirement": "A tenant archivist may include soft-deleted documents but must never cross tenant boundaries. The service verifies the archivist role before querying.",
+  "concept": "Disable exactly one named EF Core 10 filter.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "All filters are suppressed by this call",
+    "The tenant predicate remains registered",
+    "Both live and deleted local rows are eligible"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the model contract.",
+    "Compare the two filter names.",
+    "Find the one-element list."
+  ],
+  "explanation": "Named filters let EF Core 10 selectively disable a soft-delete rule while retaining the independent tenant rule. A blanket disable would discard both protections.",
+  "walkthrough": "The query names only SoftDelete. It projects the first fifty ids after ordering. Role enforcement remains a service responsibility.",
+  "test": "Seed live and deleted rows in two tenants. Inspect generated SQL for tenant scope and verify only the authorized tenant’s ids in the result.",
+  "revision": "Does including deleted mean only deleted?",
+  "answer": "No. Add an explicit deleted predicate for a trash-only view.",
+  "alternative": "Use a dedicated archival read model with enforced tenant scope.",
+  "mistake": "Assuming that all filters are suppressed by this call.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/querying/filters",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 22,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and parameter binding and result sets",
+  "boundary": "A tenant archivist may include soft-deleted documents but must never cross tenant boundaries. The service verifies the archivist role before querying.",
+  "reason": "The query names only SoftDelete. It projects the first fifty ids after ordering. Role enforcement remains a service responsibility.",
+  "effect": "Disable exactly one named EF Core 10 filter.",
+  "reference_code": "Task<List<Guid>> ArchiveIndex(CancellationToken ct) =>\n    db.Documents.IgnoreQueryFilters([\"SoftDelete\"])\n      .OrderBy(d => d.Id).Select(d => d.Id).Take(50).ToListAsync(ct);",
+  "mapping": "policy",
+  "related": "ef-scope"
+}

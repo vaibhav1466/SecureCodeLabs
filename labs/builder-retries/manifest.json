@@ -1,0 +1,55 @@
+{
+  "id": "builder-retries",
+  "title": "Keep retryable work inside database boundaries",
+  "language": "PHP",
+  "framework": "Laravel 12 · PHP 8.4",
+  "topic": "Deadlock retries",
+  "mode": "Architecture review",
+  "files": {
+    "review.php": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction requestReview(int $refund, string $key): void {\n    DB::transaction(function () use ($refund, $key) {\n        $count = DB::table('refunds')->where('id', $refund)->where('state', 'open')\n            ->update(['state' => 'review']);\n        if ($count !== 1) throw new DomainException();\n        DB::table('review_outbox')->insert(['request_key' => $key, 'refund_id' => $refund]);\n    }, 3);\n}",
+    "contract.md": "The caller checks refund ownership and allocates a stable unique request key. The outbox enforces uniqueness on that key. The relay reads committed records only."
+  },
+  "line": 1,
+  "end": 10,
+  "requirement": "A refund review may retry on a deadlock. Create a durable review request without sending email from the retryable callback.",
+  "concept": "Separate repeatable transactional writes from external notification.",
+  "question": "Which guarantees follow from these component boundaries?",
+  "choices": [
+    "The callback always runs exactly once",
+    "Rolled-back attempts leave no committed intent",
+    "The unique request key protects committed duplicates",
+    "The relay guarantees exactly-once email"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the transaction attempt count.",
+    "List effects inside the callback.",
+    "Check the outbox uniqueness rule."
+  ],
+  "explanation": "Laravel can repeat a transaction after a deadlock. Database writes from an aborted attempt roll back. An email already accepted by another system cannot be rolled back by MySQL.",
+  "walkthrough": "Each attempt changes only an open refund and inserts an intent under a stable key. Unexpected counts throw. A separate relay handles committed intents.",
+  "test": "Inject a deadlock before commit on the first attempt. Verify one final state transition and one committed intent. Resubmit the committed key and verify no new intent.",
+  "revision": "Can the relay still deliver twice?",
+  "answer": "Yes. A crash after sending but before acknowledgment requires downstream deduplication.",
+  "alternative": "Use an idempotent notification provider keyed by the stable intent.",
+  "mistake": "Assuming that the callback always runs exactly once.",
+  "guide": "Laravel 12 with MySQL 8.4 InnoDB. The service supplies authenticated scope. Use the default database connection throughout each transaction.",
+  "reference": "https://laravel.com/docs/12.x/database",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 45,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and database error handling and consistency",
+  "boundary": "A refund review may retry on a deadlock. Create a durable review request without sending email from the retryable callback.",
+  "reason": "Each attempt changes only an open refund and inserts an intent under a stable key. Unexpected counts throw. A separate relay handles committed intents.",
+  "effect": "Separate repeatable transactional writes from external notification.",
+  "reference_code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction requestReview(int $refund, string $key): void {\n    DB::transaction(function () use ($refund, $key) {\n        $count = DB::table('refunds')->where('id', $refund)->where('state', 'open')\n            ->update(['state' => 'review']);\n        if ($count !== 1) throw new DomainException();\n        DB::table('review_outbox')->insert(['request_key' => $key, 'refund_id' => $refund]);\n    }, 3);\n}",
+  "mapping": "",
+  "related": "builder-lease"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "pdo-fetch",
+  "title": "Return one shape for public announcements",
+  "language": "PHP",
+  "framework": "Native PHP 8.4 · PDO",
+  "topic": "Fetch modes",
+  "mode": "Guided review",
+  "files": {
+    "review.php": "<?php\nfunction notices(PDO $db): array {\n    $sql = 'SELECT headline, posted FROM notices WHERE public_flag = 1 ORDER BY id DESC LIMIT 10';\n    return $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "A public announcement feed may return headline and date only. Exclude staff annotations and numeric duplicates from JSON.",
+  "concept": "Separate the selected columns from their representation in PHP.",
+  "question": "Which conclusions follow from the implementation?",
+  "choices": [
+    "FETCH_ASSOC removes private columns automatically",
+    "The projection omits annotations",
+    "Associative mode omits duplicate numeric keys"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Check the SQL list.",
+    "Read the fetch mode.",
+    "Compare column selection with array shape."
+  ],
+  "explanation": "Associative fetching changes how selected fields are keyed. It cannot hide an extra field included in SQL. Explicit projection and named keys jointly define the public response.",
+  "walkthrough": "The query restricts rows to public announcements and selects two fields. fetchAll returns an empty list when no rows match.",
+  "test": "Seed a private row and a public row with staff annotations. Check exactly two named keys on one object and no numeric duplicates.",
+  "revision": "Would FETCH_BOTH be equivalent?",
+  "answer": "It also includes numeric indexes, changing the serialized shape.",
+  "alternative": "Map explicit fields into a response object.",
+  "mistake": "Relying on FETCH_ASSOC to remove private fields from the result.",
+  "guide": "Use PDO with exceptions and native prepares on MySQL 8.4. Assume associative fetch keys preserve column case and the caller owns the connection.",
+  "reference": "https://www.php.net/manual/en/pdostatement.fetch.php",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Apprentice",
+  "minutes": 10,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP basics and SQL SELECT",
+  "boundary": "A public announcement feed may return headline and date only. Exclude staff annotations and numeric duplicates from JSON.",
+  "reason": "The query restricts rows to public announcements and selects two fields. fetchAll returns an empty list when no rows match.",
+  "effect": "Separate the selected columns from their representation in PHP.",
+  "reference_code": "<?php\nfunction notices(PDO $db): array {\n    $sql = 'SELECT headline, posted FROM notices WHERE public_flag = 1 ORDER BY id DESC LIMIT 10';\n    return $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);\n}",
+  "mapping": "projection",
+  "related": "pdo-alias"
+}

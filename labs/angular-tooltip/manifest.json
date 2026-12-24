@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "angular-tooltip",
+  "title": "Keep a tooltip in a single property",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "TypeScript",
+  "framework": "Angular 21",
+  "topic": "Output encoding",
+  "mode": "Guided review",
+  "level": "Beginner",
+  "minutes": 12,
+  "prerequisites": "TypeScript conditionals and collections",
+  "files": {
+    "example.html": "<button type=\"button\" [title]=\"description\">Inspect</button>"
+  },
+  "line": 1,
+  "end": 1,
+  "concept": "Bind a native text property while keeping the control’s label fixed.",
+  "requirement": "An inventory control displays a vendor-supplied description as a native tooltip on a button. It must never change the visible command.",
+  "guide": "Angular application templates are compiled from trusted source. Model text is untrusted and has no bypass or trusted-value wrapper.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Description text changes the button type",
+    "Only the title property depends on description",
+    "The command stays visible"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the button body.",
+    "Locate the property binding.",
+    "Compare title with an HTML container."
+  ],
+  "explanation": "A property binding sets a value on an existing element. Quotes in that value are not new attribute delimiters. The label is independent, so keyboard users can still identify the action.",
+  "walkthrough": "Angular updates title directly. The static button type avoids accidental form submission and the visible command remains application-owned.",
+  "reason": "Angular updates title directly. The static button type avoids accidental form submission and the visible command remains application-owned.",
+  "boundary": "An inventory control displays a vendor-supplied description as a native tooltip on a button. It must never change the visible command.",
+  "effect": "Bind a native text property while keeping the control’s label fixed.",
+  "test": "Supply double quotes and angle brackets. Assert the title matches the input, the button remains type button and its visible text remains Inspect.",
+  "revision": "Should essential instructions be tooltip-only?",
+  "answer": "No. Provide essential information visibly and with appropriate accessible associations.",
+  "alternative": "Render help text next to the control using interpolation.",
+  "mistake": "Assuming that description text changes the button type.",
+  "reference_code": "<button type=\"button\" [title]=\"description\">Inspect</button>",
+  "reference": "https://angular.dev/best-practices/security",
+  "mapping": "text",
+  "related": "angular-title"
+}

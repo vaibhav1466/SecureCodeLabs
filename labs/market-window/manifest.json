@@ -1,0 +1,53 @@
+{
+  "id": "market-window",
+  "title": "Constrain the market ticker window",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Query budgets",
+  "mode": "Control evidence",
+  "files": {
+    "review.js": "function latest(db, size) {\n  if (!Number.isSafeInteger(size) || size < 1 || size > 50) throw RangeError();\n  return db.prepare(\"SELECT price FROM trades ORDER BY stamp DESC, id DESC LIMIT ?\").all(size);\n}"
+  },
+  "line": 1,
+  "end": 4,
+  "requirement": "A public ticker offers one to fifty recent trades. Reject invalid counts before database access and break timestamp ties by unique id.",
+  "concept": "Combine a work budget with deterministic ordering.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "Binding the limit alone caps the request",
+    "Fractional sizes fail before preparation",
+    "The second order key resolves ties"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the earliest possible return.",
+    "Test negative and fractional values mentally.",
+    "Inspect the last ORDER BY column."
+  ],
+  "explanation": "Binding preserves query structure but says nothing about the requested size. The integer and interval checks bound the returned rows. The index still determines scanning cost.",
+  "walkthrough": "The guard excludes coercible strings and unsafe values. The fixed descending pair establishes a total order before LIMIT.",
+  "test": "Reject 0, 51, 2.1 and the string 5 without a query. With tied timestamps confirm descending ids and at most 50 rows.",
+  "revision": "Does LIMIT bound disk reads?",
+  "answer": "Sorting may still inspect many records. Check the query plan and matching index.",
+  "alternative": "Offer fixed sizes through a menu mapped on the server.",
+  "mistake": "Assuming that binding the limit alone caps the request.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 14,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and SQL predicates",
+  "boundary": "A public ticker offers one to fifty recent trades. Reject invalid counts before database access and break timestamp ties by unique id.",
+  "reason": "The guard excludes coercible strings and unsafe values. The fixed descending pair establishes a total order before LIMIT.",
+  "effect": "Combine a work budget with deterministic ordering.",
+  "reference_code": "function latest(db, size) {\n  if (!Number.isSafeInteger(size) || size < 1 || size > 50) throw RangeError();\n  return db.prepare(\"SELECT price FROM trades ORDER BY stamp DESC, id DESC LIMIT ?\").all(size);\n}",
+  "mapping": "limit",
+  "related": "meter-bigint"
+}

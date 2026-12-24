@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "gin-json",
+  "title": "Keep a JSON feed separate from markup",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Go",
+  "framework": "Gin 1.11 · Go 1.26",
+  "topic": "Output encoding",
+  "mode": "Guided review",
+  "level": "Beginner",
+  "minutes": 12,
+  "prerequisites": "Go conditionals and collections",
+  "files": {
+    "example.go": "func feed(c *gin.Context, headline string) {\n    c.JSON(http.StatusOK, gin.H{\"headline\": headline})\n}"
+  },
+  "line": 1,
+  "end": 3,
+  "concept": "Use Gin’s JSON renderer with a small explicit response shape.",
+  "requirement": "A JSON feed returns one public headline. Consumers need JSON string semantics for quotes and newlines. Do not expose the complete internal record.",
+  "guide": "Gin 1.11 with its standard JSON renderer. The caller supplies a public string.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "The renderer chooses which private fields are safe",
+    "The map fixes the public key",
+    "The headline is serialized as a JSON string"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Inspect the map literal.",
+    "Identify the response helper.",
+    "Separate serialization from projection"
+  ],
+  "explanation": "Gin JSON rendering handles the string representation and response media type. The handler remains responsible for choosing the allowed fields. A later HTML client must still render the decoded string as text.",
+  "walkthrough": "The helper receives only a public headline and creates a one-key object. The renderer serializes it without string concatenation.",
+  "reason": "The helper receives only a public headline and creates a one-key object. The renderer serializes it without string concatenation.",
+  "boundary": "A JSON feed returns one public headline. Consumers need JSON string semantics for quotes and newlines. Do not expose the complete internal record.",
+  "effect": "Use Gin’s JSON renderer with a small explicit response shape.",
+  "test": "Return a headline containing a quote and a newline. Decode the HTTP response and verify content type, exact original string and only one key.",
+  "revision": "Can a browser consumer insert the decoded headline as raw HTML?",
+  "answer": "The JSON grammar no longer protects the decoded string in that context.",
+  "alternative": "Use a dedicated response struct with explicit JSON tags.",
+  "mistake": "Assuming that the renderer chooses which private fields are safe.",
+  "reference_code": "func feed(c *gin.Context, headline string) {\n    c.JSON(http.StatusOK, gin.H{\"headline\": headline})\n}",
+  "reference": "https://pkg.go.dev/github.com/gin-gonic/gin#Context.JSON",
+  "mapping": "",
+  "related": "go-text"
+}

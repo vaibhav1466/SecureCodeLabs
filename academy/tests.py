@@ -168,7 +168,9 @@ class Journey(TestCase):
         self.assertEqual(self.client.get(self.url).status_code, 302)
 
     def test_all_lessons(self):
-        for key, b in self.items.items():
+        for n, (key, b) in enumerate(self.items.items(), 1):
+            # Simulate separate clients to keep this catalogue traversal independent of the per-IP rate window.
+            self.client.defaults["REMOTE_ADDR"] = f"2001:db8::{n:x}"
             path = f"/labs/{key}/"
             self.assertContains(self.client.get(path), b["title"])
             submission = dict(

@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "vue-alt",
+  "title": "Describe an image without changing its attributes",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "JavaScript",
+  "framework": "Vue 3",
+  "topic": "Output encoding",
+  "mode": "Regression design",
+  "level": "Intermediate",
+  "minutes": 16,
+  "prerequisites": "JavaScript error handling and data types",
+  "files": {
+    "example.vue": "<script setup>\ndefineProps({ caption: { type: String, required: true } })\n</script>\n<template>\n  <img src=\"/library/cover.png\" :alt=\"caption\">\n</template>"
+  },
+  "line": 1,
+  "end": 6,
+  "concept": "Use a named Vue attribute binding for a plain-text accessibility label.",
+  "requirement": "A photo library inserts a caption into a quoted image description. The source URL must remain fixed, even when the caption contains quotes.",
+  "guide": "Use a build-time Vue 3 template and ordinary string props. Only application authors control the template.",
+  "question": "Which outcomes should your tests require?",
+  "choices": [
+    "Quotes create additional attributes",
+    "The caption becomes the alt property",
+    "The source remains application owned"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify the fixed attribute.",
+    "Read the colon binding.",
+    "Inspect the resulting DOM rather than its serialized spelling."
+  ],
+  "explanation": "Vue assigns a value to the named attribute. Embedded quotes remain data because the application supplies the element structure. A URL-valued attribute would need separate review.",
+  "walkthrough": "The prop is an ordinary required string. Only alt depends on it. The fixed source points to a bundled asset.",
+  "reason": "The prop is an ordinary required string. Only alt depends on it. The fixed source points to a bundled asset.",
+  "boundary": "A photo library inserts a caption into a quoted image description. The source URL must remain fixed, even when the caption contains quotes.",
+  "effect": "Use a named Vue attribute binding for a plain-text accessibility label.",
+  "test": "Use a caption containing paired quotes and an ampersand. Assert exact alt text, unchanged src and the same set of attribute names.",
+  "revision": "Does this ensure a useful description?",
+  "answer": "Encoding preserves text. Editorial review still determines whether it describes the photo.",
+  "alternative": "For a decorative image use an empty alt under a separate content policy.",
+  "mistake": "Assuming that quotes create additional attributes.",
+  "reference_code": "<script setup>\ndefineProps({ caption: { type: String, required: true } })\n</script>\n<template>\n  <img src=\"/library/cover.png\" :alt=\"caption\">\n</template>",
+  "reference": "https://vuejs.org/guide/best-practices/security.html",
+  "mapping": "text",
+  "related": "react-notice"
+}

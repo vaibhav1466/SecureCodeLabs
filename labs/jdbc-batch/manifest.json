@@ -1,0 +1,55 @@
+{
+  "id": "jdbc-batch",
+  "title": "Require exact evidence for each batch item",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Batch counts",
+  "mode": "Regression design",
+  "files": {
+    "Review.java": "void adjustments(Connection c, Map<Long,Integer> deltas) throws SQLException {\n    if (c.getAutoCommit()) throw new SQLException(\"transaction required\");\n    try (var p = c.prepareStatement(\"UPDATE employees SET cents=cents+? WHERE id=?\")) {\n        for (var e : deltas.entrySet()) {\n            p.setInt(1, e.getValue());\n            p.setLong(2, e.getKey());\n            p.addBatch();\n        }\n        int[] counts = p.executeBatch();\n        if (counts.length != deltas.size()) throw new SQLException(\"missing counts\");\n        for (int count : counts) if (count != 1) throw new SQLException(\"uncertain match\");\n    }\n}",
+    "contract.md": "Validated nonzero adjustments fit the column. One transaction per import. The service rolls back on every exception."
+  },
+  "line": 1,
+  "end": 13,
+  "requirement": "A payroll import needs exactly one updated employee per submitted adjustment. Unknown counts cannot support sign-off.",
+  "concept": "Interpret batch update outcomes conservatively under a caller-owned transaction.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "SUCCESS_NO_INFO proves one match",
+    "A zero count prevents acceptance",
+    "Thrown batch failures propagate",
+    "Batch execution automatically makes writes atomic"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Compare the array length.",
+    "Consider negative sentinel constants.",
+    "Locate the transaction owner."
+  ],
+  "explanation": "A successful operation with an unknown count cannot prove the exact-match rule. A failed batch may already have performed earlier updates. Rolling back the surrounding transaction is essential.",
+  "walkthrough": "The method validates the number of results and each reported count. Driver exceptions and uncertain evidence both reach the owner.",
+  "test": "Simulate counts [1,1], [1,0], [1,-2] and a mid-batch failure. Only the first may commit. Read back unchanged pay for all rejected runs.",
+  "revision": "Why avoid retrying only the unknown item?",
+  "answer": "It may already have succeeded inside the unfinished transaction.",
+  "alternative": "Run individual counted updates in one transaction.",
+  "mistake": "Counting SUCCESS_NO_INFO as proof of one updated employee.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Statement.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 25,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and database error handling and consistency",
+  "boundary": "A payroll import needs exactly one updated employee per submitted adjustment. Unknown counts cannot support sign-off.",
+  "reason": "The method validates the number of results and each reported count. Driver exceptions and uncertain evidence both reach the owner.",
+  "effect": "Interpret batch update outcomes conservatively under a caller-owned transaction.",
+  "reference_code": "void adjustments(Connection c, Map<Long,Integer> deltas) throws SQLException {\n    if (c.getAutoCommit()) throw new SQLException(\"transaction required\");\n    try (var p = c.prepareStatement(\"UPDATE employees SET cents=cents+? WHERE id=?\")) {\n        for (var e : deltas.entrySet()) {\n            p.setInt(1, e.getValue());\n            p.setLong(2, e.getKey());\n            p.addBatch();\n        }\n        int[] counts = p.executeBatch();\n        if (counts.length != deltas.size()) throw new SQLException(\"missing counts\");\n        for (int count : counts) if (count != 1) throw new SQLException(\"uncertain match\");\n    }\n}",
+  "mapping": "",
+  "related": "jdbc-key"
+}

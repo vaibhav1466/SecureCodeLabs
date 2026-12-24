@@ -1,0 +1,55 @@
+{
+  "id": "builder-rebate",
+  "title": "Bind a threshold inside a reporting expression",
+  "language": "PHP",
+  "framework": "Laravel 12 · PHP 8.4",
+  "topic": "Raw expression bindings",
+  "mode": "False-positive review",
+  "files": {
+    "review.php": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction qualifying(int $merchant, int $minimum) {\n    return DB::table('sales')->select('shop')\n        ->selectRaw('SUM(CASE WHEN cents >= ? THEN 1 ELSE 0 END) AS eligible', [$minimum])\n        ->where('merchant', $merchant)->groupBy('shop')->get();\n}",
+    "contract.md": "The merchant comes from verified identity. The report covers a small fixed set of shops. Prices and thresholds are bounded integers."
+  },
+  "line": 1,
+  "end": 7,
+  "requirement": "A reviewer flags raw SQL in a merchant rebate report. Count qualifying sales per shop within one merchant. The threshold is an integer number of cents.",
+  "concept": "Distinguish fixed SQL expressions with placeholder arrays from constructed SQL text.",
+  "question": "Which facts resolve the review concern?",
+  "choices": [
+    "Every raw expression here contains user-authored SQL",
+    "The threshold has a separate binding",
+    "The merchant constraint precedes grouping",
+    "Bindings authorize the merchant"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the literal expression.",
+    "Count the question marks.",
+    "Check the second argument to selectRaw."
+  ],
+  "explanation": "Raw expressions require explicit parameter handling. This expression is constant and receives a value array. The ordinary where adds an independent merchant filter before aggregation.",
+  "walkthrough": "The CASE expression contributes one or zero per sale. groupBy produces one row for each represented shop. Threshold equality qualifies.",
+  "test": "Use one shop with sales below, equal to and above the threshold. Expect two. Reuse the shop number for another merchant and check exclusion.",
+  "revision": "Do shops without sales appear?",
+  "answer": "The source is sales, so an absent shop needs a separate outer join.",
+  "alternative": "Use a filtered count in a database-specific view for fixed thresholds.",
+  "mistake": "Assuming that every raw expression here contains user-authored SQL.",
+  "guide": "Laravel 12 with MySQL 8.4 InnoDB. The service supplies authenticated scope. Use the default database connection throughout each transaction.",
+  "reference": "https://laravel.com/docs/12.x/queries",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 28,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and database error handling and consistency",
+  "boundary": "A reviewer flags raw SQL in a merchant rebate report. Count qualifying sales per shop within one merchant. The threshold is an integer number of cents.",
+  "reason": "The CASE expression contributes one or zero per sale. groupBy produces one row for each represented shop. Threshold equality qualifies.",
+  "effect": "Distinguish fixed SQL expressions with placeholder arrays from constructed SQL text.",
+  "reference_code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction qualifying(int $merchant, int $minimum) {\n    return DB::table('sales')->select('shop')\n        ->selectRaw('SUM(CASE WHEN cents >= ? THEN 1 ELSE 0 END) AS eligible', [$minimum])\n        ->where('merchant', $merchant)->groupBy('shop')->get();\n}",
+  "mapping": "sql",
+  "related": "builder-group"
+}

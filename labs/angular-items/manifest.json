@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "angular-items",
+  "title": "Build a list without assembling HTML",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "TypeScript",
+  "framework": "Angular 21",
+  "topic": "Output encoding",
+  "mode": "Regression design",
+  "level": "Intermediate",
+  "minutes": 16,
+  "prerequisites": "TypeScript error handling and data types",
+  "files": {
+    "example.html": "<ul>\n  @for (item of suggestions; track item.id) {\n    <li>{{ item.title }}</li>\n  }\n</ul>"
+  },
+  "line": 1,
+  "end": 5,
+  "concept": "Use structural iteration for elements and interpolation for content.",
+  "requirement": "A classroom shows student-provided reading suggestions. Each record must occupy one list item with a stable id during reordering.",
+  "guide": "Angular application templates are compiled from trusted source. Model text is untrusted and has no bypass or trusted-value wrapper. Suggestions contain a stable unique id and title.",
+  "question": "Which outcomes should your tests require?",
+  "choices": [
+    "A title determines the number of list elements",
+    "The record id controls tracking",
+    "Two identical titles can occupy different items"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Count records rather than words.",
+    "Find the tracking expression.",
+    "Inspect the list item’s child binding."
+  ],
+  "explanation": "Angular creates an element per input record. The text binding handles each title independently. Stable unique ids allow identity to survive reorder operations even when titles repeat.",
+  "walkthrough": "The control block consumes suggestions with unique ids. Only the title is interpolated. No HTML fragment is assembled from the list.",
+  "reason": "The control block consumes suggestions with unique ids. Only the title is interpolated. No HTML fragment is assembled from the list.",
+  "boundary": "A classroom shows student-provided reading suggestions. Each record must occupy one list item with a stable id during reordering.",
+  "effect": "Use structural iteration for elements and interpolation for content.",
+  "test": "Render two records with matching titles and unique ids. Reorder and then change one title to bracketed text. Verify exactly two list items and correct text.",
+  "revision": "Does tracking validate duplicate ids?",
+  "answer": "The application must enforce unique stable ids before rendering.",
+  "alternative": "Use a dedicated child component with a string input for each suggestion.",
+  "mistake": "Assuming that a title determines the number of list elements.",
+  "reference_code": "<ul>\n  @for (item of suggestions; track item.id) {\n    <li>{{ item.title }}</li>\n  }\n</ul>",
+  "reference": "https://angular.dev/best-practices/security",
+  "mapping": "text",
+  "related": "angular-tooltip"
+}

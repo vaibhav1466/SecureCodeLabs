@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "express-rsvp",
+  "title": "Accept a real attendance decision",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "JavaScript",
+  "framework": "Express 5 · Node.js 22.18",
+  "topic": "Input validation",
+  "mode": "Concept explanation",
+  "level": "Apprentice",
+  "minutes": 8,
+  "prerequisites": "JavaScript values and function calls",
+  "files": {
+    "example.js": "function rsvp(req, res) {\n  const answer = req.body?.attending;\n  if (typeof answer !== \"boolean\") return res.sendStatus(400);\n  return res.json({ attending: answer });\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "concept": "Use a type check that treats both boolean values as present.",
+  "requirement": "An invitation endpoint accepts a JSON boolean. A decline is a valid answer. Reject missing or string answers.",
+  "guide": "Express 5 handlers receive untrusted request data. Middleware is mounted on the intended route and the service handles errors centrally.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "A decline is rejected",
+    "False reaches the success response",
+    "The string false is rejected"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Try a decline.",
+    "Inspect optional chaining.",
+    "Compare typeof for text and boolean."
+  ],
+  "explanation": "A truthiness guard rejects a valid decline. Checking the runtime type accepts exactly true and false. Optional access also handles an absent body.",
+  "walkthrough": "The handler reads one field, rejects the wrong type with 400 and returns only the decision.",
+  "reason": "The handler reads one field, rejects the wrong type with 400 and returns only the decision.",
+  "boundary": "An invitation endpoint accepts a JSON boolean. A decline is a valid answer. Reject missing or string answers.",
+  "effect": "Use a type check that treats both boolean values as present.",
+  "test": "Post both booleans, null, no body and a text representation. Only the booleans yield 200.",
+  "revision": "Why avoid Boolean(value)?",
+  "answer": "A nonempty string becomes true regardless of its wording.",
+  "alternative": "Use an explicit two-value equality test.",
+  "mistake": "Assuming that a decline is rejected.",
+  "reference_code": "function rsvp(req, res) {\n  const answer = req.body?.attending;\n  if (typeof answer !== \"boolean\") return res.sendStatus(400);\n  return res.json({ attending: answer });\n}",
+  "reference": "https://expressjs.com/en/5x/api.html",
+  "mapping": "validation",
+  "related": "express-page"
+}

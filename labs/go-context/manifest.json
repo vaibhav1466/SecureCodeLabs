@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "go-context",
+  "title": "Use one value in two HTML contexts",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Go",
+  "framework": "Go 1.26 · html/template",
+  "topic": "Output encoding",
+  "mode": "Regression design",
+  "level": "Intermediate",
+  "minutes": 16,
+  "prerequisites": "Go error handling and data types",
+  "files": {
+    "example.go": "var archiveLink = template.Must(template.New(\"link\").Parse(\n    `<a href=\"/archive?term={{.}}\">{{.}}</a>`))\nfunc keyword(w io.Writer, term string) error {\n    return archiveLink.Execute(w, term)\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "concept": "Follow contextual escaping of one string in a URL query and in a text node.",
+  "requirement": "An archive lists a keyword as a search link and visible text. The search route must remain fixed and a single query term must survive punctuation.",
+  "guide": "The program imports html/template. Templates are trusted constants, and incoming values are ordinary Go strings.",
+  "question": "Which outcomes should your tests require?",
+  "choices": [
+    "Both insertions require identical serialized bytes",
+    "The query decodes to one original term",
+    "Visible text preserves the raw keyword",
+    "The path remains fixed"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Find both dots.",
+    "Read the surrounding characters.",
+    "Compare parsed URL values with textContent"
+  ],
+  "explanation": "The template compiler knows where each action appears. It applies query-component and attribute handling inside the link, then ordinary HTML text escaping in the body. Pre-encoding the shared string would confuse these stages.",
+  "walkthrough": "The route and parameter name are literal source. Only one raw string is passed during execution, so each location can apply its own transformation.",
+  "reason": "The route and parameter name are literal source. Only one raw string is passed during execution, so each location can apply its own transformation.",
+  "boundary": "An archive lists a keyword as a search link and visible text. The search route must remain fixed and a single query term must survive punctuation.",
+  "effect": "Follow contextual escaping of one string in a URL query and in a text node.",
+  "test": "Use R&D + design with a hash. Parse the anchor, check one term with exact decoded text, no URL fragment and matching visible label.",
+  "revision": "Why keep the route fixed?",
+  "answer": "Encoding a parameter does not authorize an arbitrary destination.",
+  "alternative": "Construct a fixed URL with url.Values and pass the completed URL as a normal string.",
+  "mistake": "Assuming that both insertions require identical serialized bytes.",
+  "reference_code": "var archiveLink = template.Must(template.New(\"link\").Parse(\n    `<a href=\"/archive?term={{.}}\">{{.}}</a>`))\nfunc keyword(w io.Writer, term string) error {\n    return archiveLink.Execute(w, term)\n}",
+  "reference": "https://pkg.go.dev/html/template",
+  "mapping": "text",
+  "related": "gin-json"
+}

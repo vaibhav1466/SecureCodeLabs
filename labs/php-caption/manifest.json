@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "php-caption",
+  "title": "Encode a product caption for HTML",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "PHP",
+  "framework": "Native PHP 8.4",
+  "topic": "Output encoding",
+  "mode": "Concept explanation",
+  "level": "Apprentice",
+  "minutes": 8,
+  "prerequisites": "PHP values and function calls",
+  "files": {
+    "example.php": "<?php\nfunction caption(string $value): string {\n    $text = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n    return '<p>' . $text . '</p>';\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "concept": "Make the HTML character encoding and error behavior explicit.",
+  "requirement": "A stock screen inserts a supplier caption inside a paragraph. Preserve literal punctuation and substitute malformed UTF-8 sequences.",
+  "guide": "PHP 8.4 with UTF-8 requests and responses. No automatic HTML escaping occurs outside the shown code.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "ENT_QUOTES validates the product name",
+    "ENT_SUBSTITUTE handles invalid sequences",
+    "The paragraph tags stay fixed"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify the input string.",
+    "Look at the encoding argument.",
+    "Check both flags."
+  ],
+  "explanation": "htmlspecialchars converts markup-sensitive characters to references for HTML output. UTF-8 matches the response. Substitution keeps malformed bytes from silently removing the whole value.",
+  "walkthrough": "Only the caption goes through the encoder. The wrapper supplies fixed HTML structure.",
+  "reason": "Only the caption goes through the encoder. The wrapper supplies fixed HTML structure.",
+  "boundary": "A stock screen inserts a supplier caption inside a paragraph. Preserve literal punctuation and substitute malformed UTF-8 sequences.",
+  "effect": "Make the HTML character encoding and error behavior explicit.",
+  "test": "Render brackets, an ampersand and both quote types. Check visible text and one paragraph. Invalid UTF-8 should yield a replacement character.",
+  "revision": "Should the database store the escaped caption?",
+  "answer": "Store the domain value and encode when its output context is known.",
+  "alternative": "Use a trusted autoescaping view for HTML responses.",
+  "mistake": "Relying on ENT_QUOTES to validate the product name itself.",
+  "reference_code": "<?php\nfunction caption(string $value): string {\n    $text = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n    return '<p>' . $text . '</p>';\n}",
+  "reference": "https://www.php.net/manual/en/function.htmlspecialchars.php",
+  "mapping": "text",
+  "related": "blade-quote"
+}

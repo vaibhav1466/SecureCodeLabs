@@ -1,0 +1,54 @@
+{
+  "id": "go-tx-stmt",
+  "title": "Reuse a lookup inside a reservation transaction",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Statement scope",
+  "mode": "Secure design decision",
+  "files": {
+    "review.go": "func reserved(ctx context.Context, tx *sql.Tx, shared *sql.Stmt, order int64) (bool, error) {\n    local := tx.StmtContext(ctx, shared)\n    defer local.Close()\n    var ok bool\n    err := local.QueryRowContext(ctx, order).Scan(&ok)\n    return ok, err\n}",
+    "contract.md": "The pool prepares SELECT EXISTS(SELECT 1 FROM reservations WHERE order_id=$1). Both handles use the same database. The caller controls order authorization, commit and rollback."
+  },
+  "line": 1,
+  "end": 7,
+  "requirement": "An order already owns a transaction and must check its uncommitted reservation. A shared statement was prepared on the pool. Keep the shared statement available to other orders.",
+  "concept": "Derive a transaction-local statement and respect both owners’ lifetimes.",
+  "question": "Which design decisions support this contract?",
+  "choices": [
+    "Closing the derived statement closes the shared one",
+    "The local query can see the transaction’s own write",
+    "The order service still owns commit"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Locate the statement factory.",
+    "Identify the receiver of QueryRowContext.",
+    "Read the deferred cleanup target"
+  ],
+  "explanation": "A pool statement can run on another connection and miss uncommitted work. Tx.StmtContext provides a transaction-bound statement. Its lifetime ends with the transaction even when the shared handle lives longer.",
+  "walkthrough": "The helper obtains a local statement, scans a boolean and closes only its local handle. Query execution receives its own cancellation context.",
+  "test": "Create an uncommitted reservation and verify the helper sees it. Roll back, then use the shared statement again outside the transaction and expect false.",
+  "revision": "Why pass ctx twice?",
+  "answer": "StmtContext uses it for preparing the transaction-specific statement. QueryRowContext controls the actual query.",
+  "alternative": "Prepare the lookup directly on tx when no shared statement exists.",
+  "mistake": "Assuming that closing the derived statement closes the shared one.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://pkg.go.dev/database/sql",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 40,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and database error handling and consistency",
+  "boundary": "An order already owns a transaction and must check its uncommitted reservation. A shared statement was prepared on the pool. Keep the shared statement available to other orders.",
+  "reason": "The helper obtains a local statement, scans a boolean and closes only its local handle. Query execution receives its own cancellation context.",
+  "effect": "Derive a transaction-local statement and respect both owners’ lifetimes.",
+  "reference_code": "func reserved(ctx context.Context, tx *sql.Tx, shared *sql.Stmt, order int64) (bool, error) {\n    local := tx.StmtContext(ctx, shared)\n    defer local.Close()\n    var ok bool\n    err := local.QueryRowContext(ctx, order).Scan(&ok)\n    return ok, err\n}",
+  "mapping": "",
+  "related": "go-consistent"
+}

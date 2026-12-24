@@ -1,0 +1,53 @@
+{
+  "id": "go-null",
+  "title": "Represent an unpublished contact number",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Nullable strings",
+  "mode": "Guided review",
+  "files": {
+    "review.go": "func phone(ctx context.Context, db *sql.DB, employee int64) (sql.NullString, error) {\n    var result sql.NullString\n    err := db.QueryRowContext(ctx, \"SELECT phone FROM directory WHERE id=$1\", employee).Scan(&result)\n    return result, err\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "A directory distinguishes an unpublished SQL NULL from an explicitly blank number. A missing employee remains a lookup error.",
+  "concept": "Represent column validity independently of the string’s contents.",
+  "question": "Which conclusions follow from the implementation?",
+  "choices": [
+    "A blank string sets Valid to false",
+    "SQL NULL clears Valid",
+    "The caller receives lookup errors"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the result type.",
+    "Find the Scan destination.",
+    "Consider Valid separately from String."
+  ],
+  "explanation": "The zero value of a string cannot express both null and empty. NullString stores a separate validity flag. A missing employee still produces an error rather than a successful nullable field.",
+  "walkthrough": "Scan decodes the one nullable column into a struct. Check the returned error before interpreting Valid or String.",
+  "test": "Read null, empty text and an unknown id. Expect invalid without error, valid empty text and ErrNoRows respectively.",
+  "revision": "Can String alone communicate publication status?",
+  "answer": "No. An empty value is ambiguous without Valid.",
+  "alternative": "Convert to a pointer at the API boundary after checking the error.",
+  "mistake": "Assuming that a blank string sets Valid to false.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://pkg.go.dev/database/sql",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Apprentice",
+  "minutes": 10,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go basics and SQL SELECT",
+  "boundary": "A directory distinguishes an unpublished SQL NULL from an explicitly blank number. A missing employee remains a lookup error.",
+  "reason": "Scan decodes the one nullable column into a struct. Check the returned error before interpreting Valid or String.",
+  "effect": "Represent column validity independently of the string’s contents.",
+  "reference_code": "func phone(ctx context.Context, db *sql.DB, employee int64) (sql.NullString, error) {\n    var result sql.NullString\n    err := db.QueryRowContext(ctx, \"SELECT phone FROM directory WHERE id=$1\", employee).Scan(&result)\n    return result, err\n}",
+  "mapping": "",
+  "related": "go-platform"
+}

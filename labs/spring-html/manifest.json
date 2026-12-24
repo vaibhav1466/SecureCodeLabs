@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "spring-html",
+  "title": "Encode the text fragment exactly once",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Java",
+  "framework": "Spring Boot 3.5 · Spring MVC",
+  "topic": "Output encoding",
+  "mode": "Remediation explanation",
+  "level": "Beginner",
+  "minutes": 12,
+  "prerequisites": "Java conditionals and collections",
+  "files": {
+    "example.java": "String receiptName(String name) {\n    return \"<strong>\" + org.springframework.web.util.HtmlUtils.htmlEscape(name) + \"</strong>\";\n}"
+  },
+  "line": 1,
+  "end": 3,
+  "concept": "Apply HTML encoding at a known text location without changing stored data.",
+  "requirement": "A legacy receipt renderer accepts a final HTML fragment. A display name belongs only in the fixed strong element.",
+  "guide": "Spring Framework 6.2 in a Spring Boot 3.5 service. This helper builds a final HTML fragment from a non-null string.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Entity strings should be decoded before insertion",
+    "The renderer controls the tags",
+    "The display name alone is encoded"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the fixed structure.",
+    "Locate htmlEscape.",
+    "Consider an input containing an ampersand."
+  ],
+  "explanation": "HtmlUtils replaces HTML-sensitive characters with entity representations. Encoding only the untrusted text preserves the intended wrapper. Another escape pass over the entire result would display markup literally.",
+  "walkthrough": "The method receives a non-null original string and returns final HTML for this specific renderer. It does not persist an encoded name.",
+  "reason": "The method receives a non-null original string and returns final HTML for this specific renderer. It does not persist an encoded name.",
+  "boundary": "A legacy receipt renderer accepts a final HTML fragment. A display name belongs only in the fixed strong element.",
+  "effect": "Apply HTML encoding at a known text location without changing stored data.",
+  "test": "Render a name with literal entity spelling, quotes and an ampersand. Verify exactly one strong element and original text after HTML parsing.",
+  "revision": "What if the destination template already escapes text?",
+  "answer": "Pass the original name to its text binding to avoid double encoding.",
+  "alternative": "Replace the legacy fragment interface with a structured model.",
+  "mistake": "Assuming that entity strings should be decoded before insertion.",
+  "reference_code": "String receiptName(String name) {\n    return \"<strong>\" + org.springframework.web.util.HtmlUtils.htmlEscape(name) + \"</strong>\";\n}",
+  "reference": "https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/util/HtmlUtils.html",
+  "mapping": "text",
+  "related": "jak-out"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "single-claim",
+  "title": "Assign a dispatch job exactly once",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Conditional updates",
+  "mode": "Secure design decision",
+  "files": {
+    "review.js": "function claim(db, job, worker) {\n  if (worker == null) throw TypeError();\n  const result = db.prepare(\"UPDATE jobs SET worker = ? WHERE id = ? AND worker IS NULL\").run(worker, job);\n  return result.changes === 1;\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "Two dispatchers can select the same unassigned job. Each call reports whether it assigned that job. A database error is separate from a lost claim.",
+  "concept": "Put eligibility and mutation inside a single conditional update.",
+  "question": "Which design decisions support this contract?",
+  "choices": [
+    "Every successful run means the dispatcher won",
+    "Only an unassigned row can change",
+    "One changed row signals ownership"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the WHERE clause before SET.",
+    "Identify what changes after the first write.",
+    "Compare changes with the unique job constraint."
+  ],
+  "explanation": "A read followed by a separate write leaves a gap for another dispatcher. One conditional statement lets SQLite check the current assignment while updating the unique job.",
+  "walkthrough": "The non-null worker id closes eligibility. run reports affected rows. An exception propagates instead of becoming an ordinary contention result.",
+  "test": "With two non-null workers and serialized commits, assert one true, one false and the winning id stored. A closed connection should throw.",
+  "revision": "How should a busy database be represented?",
+  "answer": "Treat a busy error as an operational failure, distinct from zero affected rows.",
+  "alternative": "Use UPDATE with RETURNING to observe a winning row.",
+  "mistake": "Assuming that every successful run means the dispatcher won.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 18,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and parameter binding and result sets",
+  "boundary": "Two dispatchers can select the same unassigned job. Each call reports whether it assigned that job. A database error is separate from a lost claim.",
+  "reason": "The non-null worker id closes eligibility. run reports affected rows. An exception propagates instead of becoming an ordinary contention result.",
+  "effect": "Put eligibility and mutation inside a single conditional update.",
+  "reference_code": "function claim(db, job, worker) {\n  if (worker == null) throw TypeError();\n  const result = db.prepare(\"UPDATE jobs SET worker = ? WHERE id = ? AND worker IS NULL\").run(worker, job);\n  return result.changes === 1;\n}",
+  "mapping": "",
+  "related": "safe-board"
+}

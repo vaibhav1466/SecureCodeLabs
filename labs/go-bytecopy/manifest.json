@@ -1,0 +1,53 @@
+{
+  "id": "go-bytecopy",
+  "title": "Own the bytes retained by a thumbnail cache",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Buffer lifetime",
+  "mode": "Secure design decision",
+  "files": {
+    "review.go": "func thumbs(ctx context.Context, db *sql.DB) ([][]byte, error) {\n    rows, err := db.QueryContext(ctx, \"SELECT thumb FROM covers ORDER BY id LIMIT 5\")\n    if err != nil { return nil, err }\n    defer rows.Close()\n    var all [][]byte\n    for rows.Next() {\n        var raw sql.RawBytes\n        if err := rows.Scan(&raw); err != nil { return nil, err }\n        all = append(all, bytes.Clone(raw))\n    }\n    if err := rows.Err(); err != nil { return nil, err }\n    return all, nil\n}"
+  },
+  "line": 1,
+  "end": 13,
+  "requirement": "A cache stores up to five small thumbnails after the result cursor closes. The driver can reuse backing storage on the next iteration.",
+  "concept": "Copy borrowed result bytes before advancing the cursor.",
+  "question": "Which design decisions support this contract?",
+  "choices": [
+    "Appending a slice header always copies its bytes",
+    "Clone runs before the next iteration",
+    "Cached slices outlive the cursor"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the type of raw.",
+    "Identify when driver memory can change.",
+    "Locate the allocation that transfers ownership."
+  ],
+  "explanation": "RawBytes refers to storage owned by the driver. A slice assignment copies a descriptor while retaining its backing array. Cloning separates cache lifetime from driver lifetime.",
+  "walkthrough": "The loop clones each successful scan immediately. Later Next and Close calls can reuse driver memory without altering retained thumbnails.",
+  "test": "Use a fake driver that reuses one buffer for distinct images. After closing rows, verify five independent byte sequences and discard all on iteration error.",
+  "revision": "Is RawBytes required?",
+  "answer": "Scanning into a byte slice destination can request an owned copy directly.",
+  "alternative": "Scan into a fresh []byte variable on each iteration.",
+  "mistake": "Assuming that appending a slice header always copies its bytes.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://pkg.go.dev/database/sql",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 18,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and parameter binding and result sets",
+  "boundary": "A cache stores up to five small thumbnails after the result cursor closes. The driver can reuse backing storage on the next iteration.",
+  "reason": "The loop clones each successful scan immediately. Later Next and Close calls can reuse driver memory without altering retained thumbnails.",
+  "effect": "Copy borrowed result bytes before advancing the cursor.",
+  "reference_code": "func thumbs(ctx context.Context, db *sql.DB) ([][]byte, error) {\n    rows, err := db.QueryContext(ctx, \"SELECT thumb FROM covers ORDER BY id LIMIT 5\")\n    if err != nil { return nil, err }\n    defer rows.Close()\n    var all [][]byte\n    for rows.Next() {\n        var raw sql.RawBytes\n        if err := rows.Scan(&raw); err != nil { return nil, err }\n        all = append(all, bytes.Clone(raw))\n    }\n    if err := rows.Err(); err != nil { return nil, err }\n    return all, nil\n}",
+  "mapping": "",
+  "related": "go-cursor"
+}

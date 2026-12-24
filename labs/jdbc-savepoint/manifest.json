@@ -1,0 +1,54 @@
+{
+  "id": "jdbc-savepoint",
+  "title": "Isolate an optional enrichment within an import",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Savepoint recovery",
+  "mode": "Secure design decision",
+  "files": {
+    "Review.java": "void enrich(Connection c, long item) throws SQLException {\n    Savepoint mark = c.setSavepoint();\n    try (var p = c.prepareStatement(\"INSERT INTO enriched(item) VALUES (?)\")) {\n        p.setLong(1, item);\n        p.executeUpdate();\n    } catch (SQLException e) {\n        if (!\"23505\".equals(e.getSQLState())) throw e;\n        c.rollback(mark);\n    }\n    c.releaseSavepoint(mark);\n}",
+    "contract.md": "The only unique constraint on enriched is item. No triggers. Auto-commit is disabled. Any propagated error or rollback failure ends the outer job."
+  },
+  "line": 1,
+  "end": 11,
+  "requirement": "A catalogue import may omit a duplicate enrichment but must preserve the parent import. Other SQL failures abort the entire job. PostgreSQL reports unique conflicts as 23505.",
+  "concept": "Roll back just the optional scope before continuing a transaction after an expected error.",
+  "question": "Which design decisions support this contract?",
+  "choices": [
+    "All SQL errors are recoverable here",
+    "A recognized duplicate rolls back to the savepoint",
+    "The parent transaction remains uncommitted"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Locate the savepoint.",
+    "Check the error classification.",
+    "Follow release after rollback."
+  ],
+  "explanation": "A failed PostgreSQL statement can leave a transaction unable to continue. Rolling back to the earlier savepoint restores the enclosing unit. Only the documented uniqueness conflict is optional.",
+  "walkthrough": "The parent creates its records first. This helper establishes a local boundary, handles the documented state and releases the marker. Other exceptions escape for full rollback.",
+  "test": "Insert a parent then duplicate enrichment. Verify the parent commits once. Trigger a foreign key failure and require the full import to roll back.",
+  "revision": "What if another unique constraint is added?",
+  "answer": "SQL state alone would no longer identify the optional conflict. Narrow classification before that migration.",
+  "alternative": "Use a targeted ON CONFLICT clause on PostgreSQL.",
+  "mistake": "Assuming that all SQL errors are recoverable here.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Savepoint.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 35,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and database error handling and consistency",
+  "boundary": "A catalogue import may omit a duplicate enrichment but must preserve the parent import. Other SQL failures abort the entire job. PostgreSQL reports unique conflicts as 23505.",
+  "reason": "The parent creates its records first. This helper establishes a local boundary, handles the documented state and releases the marker. Other exceptions escape for full rollback.",
+  "effect": "Roll back just the optional scope before continuing a transaction after an expected error.",
+  "reference_code": "void enrich(Connection c, long item) throws SQLException {\n    Savepoint mark = c.setSavepoint();\n    try (var p = c.prepareStatement(\"INSERT INTO enriched(item) VALUES (?)\")) {\n        p.setLong(1, item);\n        p.executeUpdate();\n    } catch (SQLException e) {\n        if (!\"23505\".equals(e.getSQLState())) throw e;\n        c.rollback(mark);\n    }\n    c.releaseSavepoint(mark);\n}",
+  "mapping": "",
+  "related": "jdbc-metadata"
+}

@@ -3,6 +3,7 @@ import json
 
 from django.contrib.auth.models import User
 from django.test import TestCase
+from django.utils.html import escape
 
 from .content import catalog
 from .discovery import organize
@@ -112,3 +113,48 @@ class SeriesTests(TestCase):
 
     def test_api_library(self):
         self.assertContains(self.client.get("/apis/"), "Django ORM QuerySet.filter")
+
+    def test_planned(self):
+        response = self.client.get("/coverage/", {"status": "PLANNED"})
+        self.assertContains(response, "Planned")
+        self.assertContains(
+            self.client.get("/coverage/", {"q": "Java", "status": "PLANNED"}), "Planned"
+        )
+        self.assertNotContains(response, 'href="/learn/java/authorization/"')
+        self.assertEqual(self.client.get("/learn/java/authorization/").status_code, 404)
+        self.assertEqual(
+            len(
+                self.client.get("/paths/", {"q": "financial reporting"}).context[
+                    "results"
+                ]
+            ),
+            4,
+        )
+
+    def test_skill_history(self):
+        from .progress import skill_snapshot
+
+        b = self.labs["station-map"]
+        for score in (7, 11):
+            Attempt.objects.create(
+                user=self.user,
+                lab=b["ref"],
+                score=100,
+                answers=[],
+                review={"self_review": {"marks": {"location": score}}},
+            )
+        rows, count = skill_snapshot(self.user)
+        self.assertEqual(count, 1)
+        self.assertEqual(rows[1][-1], 11)
+        self.assertContains(self.client.get("/skills/"), "11.0 / 15")
+        self.client.logout()
+        self.assertEqual(self.client.get("/skills/").status_code, 302)
+
+    def test_public_examples_for_implementation(self):
+        for route in ("/snippets/", "/apis/"):
+            response = self.client.get(route)
+            for b in self.labs.values():
+                if b["mode"] == "Secure implementation":
+                    self.assertNotContains(response, escape(b["reference_code"]))
+                    self.assertNotEqual(b["reference_code"], b["snippet_source"])
+                    ast.parse(b["snippet_source"])

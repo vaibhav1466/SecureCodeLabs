@@ -5,9 +5,10 @@ from urllib.parse import urlparse
 
 from django.conf import settings
 
+from .languages import SUPPORTED
 from .pedagogy import MAPPINGS, STATES, check_lesson
 
-SERIES = {"Python database security": "Database security"}
+SERIES = {f"{lang} database security": "Database security" for lang in SUPPORTED}
 
 
 def validate(b):
@@ -69,8 +70,12 @@ def validate(b):
     return dict(b, cwe=cwe, standard=standard, ref=b["id"] + "@" + b["version"])
 
 
+def catalog(*, include_drafts=None):
+    return _catalog(settings.PREVIEW if include_drafts is None else include_drafts)
+
+
 @lru_cache
-def catalog():
+def _catalog(include_drafts):
     base = settings.BASE_DIR
     items = {}
     for p in sorted((base / "labs").glob("*/manifest.json")):
@@ -85,14 +90,20 @@ def catalog():
         {("".join(next(iter(b["files"].values())).split())) for b in items.values()}
     ) != len(items):
         raise ValueError("Duplicate entry file")
-    items = {k: v for k, v in items.items() if v["status"] != "DEPRECATED"}
+    items = {
+        k: v for k, v in items.items() if v["status"] not in {"DEPRECATED", "ARCHIVED"}
+    }
     paths = json.loads((base / "paths.json").read_text())
     for name, ids in paths.items():
         if not ids or len(ids) != len(set(ids)) or not set(ids) <= items.keys():
             raise ValueError(name)
     for name, subject in SERIES.items():
+        if name not in paths:
+            continue
         levels = paths[name]
-        if len({items[k]["language"] for k in levels}) != 1:
+        if {items[k]["language"] for k in levels} != {
+            name.removesuffix(" database security")
+        }:
             raise ValueError(name)
         for number, k in enumerate(levels, 1):
             if "position" in items[k]:
@@ -100,10 +111,13 @@ def catalog():
             items[k].update(position=number, series=subject)
     order = list(dict.fromkeys(k for ids in paths.values() for k in ids))
     items = {k: items[k] for k in order + sorted(items.keys() - set(order))}
-    if not settings.PREVIEW:
+    if not include_drafts:
         items = {k: v for k, v in items.items() if v["status"] == "PUBLISHED"}
         paths = {k: v for k, v in paths.items() if set(v) <= items.keys()}
     return items, paths
+
+
+catalog.cache_clear = _catalog.cache_clear
 
 
 def grade(b, answers):

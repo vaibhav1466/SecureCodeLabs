@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "react-notice",
+  "title": "Render a customer notice as text",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "JavaScript",
+  "framework": "React 19",
+  "topic": "Output encoding",
+  "mode": "Guided review",
+  "level": "Beginner",
+  "minutes": 12,
+  "prerequisites": "JavaScript conditionals and collections",
+  "files": {
+    "example.jsx": "export function Notice({ message }) {\n  return <p>{message}</p>;\n}"
+  },
+  "line": 1,
+  "end": 3,
+  "concept": "Trace a string through a JSX child expression.",
+  "requirement": "A service desk displays a submitted message inside a paragraph. Preserve punctuation without interpreting formatting tags.",
+  "guide": "React 19 with a JSX compiler. Values are ordinary strings from the server. No plugin transforms rendered text.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Braces parse a string as HTML",
+    "A string becomes text content",
+    "The paragraph structure belongs to the component"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Locate the element.",
+    "Check the prop type assumption.",
+    "Distinguish a child string from raw markup."
+  ],
+  "explanation": "React renders string children as text. Markup-like characters remain part of the message. A string manually encoded beforehand could display unwanted entity spellings.",
+  "walkthrough": "The component creates a fixed paragraph and supplies one untrusted text value as its child.",
+  "reason": "The component creates a fixed paragraph and supplies one untrusted text value as its child.",
+  "boundary": "A service desk displays a submitted message inside a paragraph. Preserve punctuation without interpreting formatting tags.",
+  "effect": "Trace a string through a JSX child expression.",
+  "test": "Render A & B and literal angle brackets. Check exact textContent and absence of child elements inside the paragraph.",
+  "revision": "Does this guarantee a safe hyperlink?",
+  "answer": "Navigation requires a separate destination policy.",
+  "alternative": "Set a DOM textContent property directly in a non-React view.",
+  "mistake": "Assuming that braces parse a string as HTML.",
+  "reference_code": "export function Notice({ message }) {\n  return <p>{message}</p>;\n}",
+  "reference": "https://react.dev/reference/react-dom/components/common",
+  "mapping": "text",
+  "related": "vue-alt"
+}

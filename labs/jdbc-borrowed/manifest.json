@@ -1,0 +1,53 @@
+{
+  "id": "jdbc-borrowed",
+  "title": "Return a borrowed connection intact",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Resource ownership",
+  "mode": "Guided review",
+  "files": {
+    "Review.java": "boolean listed(Connection c, String title) throws SQLException {\n    try (var p = c.prepareStatement(\"SELECT 1 FROM catalogue WHERE title=?\")) {\n        p.setString(1, title);\n        try (var rows = p.executeQuery()) {\n            return rows.next();\n        }\n    }\n}"
+  },
+  "line": 1,
+  "end": 8,
+  "requirement": "A library caller needs a second lookup in the same transaction. Release all resources allocated by the title check while leaving the connection open.",
+  "concept": "Trace ownership through nested try-with-resources.",
+  "question": "Which conclusions follow from the implementation?",
+  "choices": [
+    "The connection closes on return",
+    "The cursor closes before its statement",
+    "An empty result returns false"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify the method argument.",
+    "List names declared in try headers.",
+    "Follow a return through both scopes."
+  ],
+  "explanation": "The caller controls transaction lifetime. A statement and its cursor belong to this invocation, so automatic closing follows the nesting even on an early return.",
+  "walkthrough": "The inner resource releases the cursor after next. The outer scope releases the statement. Neither declares the borrowed connection as a resource.",
+  "test": "Check present and missing titles. Verify both handles close and another query succeeds on the same connection.",
+  "revision": "What happens on a failed executeQuery?",
+  "answer": "The statement still closes as the outer resource unwinds.",
+  "alternative": "Use a caller-owned transaction callback that closes only locally allocated resources.",
+  "mistake": "Assuming that the connection closes on return.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Apprentice",
+  "minutes": 10,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java basics and SQL SELECT",
+  "boundary": "A library caller needs a second lookup in the same transaction. Release all resources allocated by the title check while leaving the connection open.",
+  "reason": "The inner resource releases the cursor after next. The outer scope releases the statement. Neither declares the borrowed connection as a resource.",
+  "effect": "Trace ownership through nested try-with-resources.",
+  "reference_code": "boolean listed(Connection c, String title) throws SQLException {\n    try (var p = c.prepareStatement(\"SELECT 1 FROM catalogue WHERE title=?\")) {\n        p.setString(1, title);\n        try (var rows = p.executeQuery()) {\n            return rows.next();\n        }\n    }\n}",
+  "mapping": "",
+  "related": "jdbc-route"
+}

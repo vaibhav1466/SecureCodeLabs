@@ -37,7 +37,7 @@
   "version": "1.0.0",
   "license": "MIT",
   "synthetic": true,
-  "level": "Expert",
+  "level": "Advanced",
   "minutes": 33,
   "schema": 2,
   "status": "DRAFT",
@@ -52,5 +52,6 @@
   "walkthrough": "Line 3 builds fixed SQL. Line 6 creates fresh bindings. Line 7 checks the scalar result shape using scalar_one.",
   "mapping": "sql",
   "alternatives": [],
-  "api": "SQLAlchemy text and scalar_one"
+  "api": "SQLAlchemy text and scalar_one",
+  "snippet_source": "from sqlalchemy import text\n\ndef count_for(conn, account_id):\n    statement = text(\"SELECT COUNT(*) FROM tasks WHERE account_id=:account\")\n    return conn.execute(statement, {\"account\": account_id}).scalar_one()"
 }

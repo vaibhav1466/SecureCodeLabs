@@ -1,0 +1,53 @@
+{
+  "id": "pdo-alias",
+  "title": "Look up a gallery alias by name",
+  "language": "PHP",
+  "framework": "Native PHP 8.4 · PDO",
+  "topic": "Named parameters",
+  "mode": "Concept explanation",
+  "files": {
+    "review.php": "<?php\nfunction title(PDO $db, string $alias): string|false {\n    $q = $db->prepare('SELECT title FROM art WHERE alias = :alias');\n    $q->execute(['alias' => $alias]);\n    return $q->fetchColumn();\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "requirement": "A gallery stores unique public aliases containing apostrophes. Look up one display title without manual quoting.",
+  "concept": "Match a named marker to an execute array key.",
+  "question": "Which statements explain this behavior?",
+  "choices": [
+    "The SQL needs quotes around the marker",
+    "The alias is supplied separately",
+    "Only the title column is requested"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Locate the colon.",
+    "Read the array key.",
+    "Distinguish the parameter marker from a string literal."
+  ],
+  "explanation": "PDO connects a named placeholder to an array value. Quoting the placeholder would turn it into literal text. Native preparation keeps the value separate from the parsed query.",
+  "walkthrough": "prepare declares one alias slot. execute fills it. fetchColumn returns the non-null title or false if absent.",
+  "test": "Check an apostrophe in a stored alias, a missing alias and a title containing the string zero.",
+  "revision": "Why check for false strictly?",
+  "answer": "A title of 0 as text is valid yet falsey in PHP.",
+  "alternative": "Use a positional marker and a one-element list.",
+  "mistake": "Assuming that the SQL needs quotes around the marker.",
+  "guide": "Use PDO with exceptions and native prepares on MySQL 8.4. Assume associative fetch keys preserve column case and the caller owns the connection.",
+  "reference": "https://www.php.net/manual/en/pdo.prepare.php",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Apprentice",
+  "minutes": 8,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP basics and SQL SELECT",
+  "boundary": "A gallery stores unique public aliases containing apostrophes. Look up one display title without manual quoting.",
+  "reason": "prepare declares one alias slot. execute fills it. fetchColumn returns the non-null title or false if absent.",
+  "effect": "Match a named marker to an execute array key.",
+  "reference_code": "<?php\nfunction title(PDO $db, string $alias): string|false {\n    $q = $db->prepare('SELECT title FROM art WHERE alias = :alias');\n    $q->execute(['alias' => $alias]);\n    return $q->fetchColumn();\n}",
+  "mapping": "sql",
+  "related": "pdo-fetch"
+}

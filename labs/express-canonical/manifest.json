@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "express-canonical",
+  "title": "Reserve handles after canonicalization",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "JavaScript",
+  "framework": "Express 5 · Node.js 22.18",
+  "topic": "Input validation",
+  "mode": "Architecture review",
+  "level": "Professional",
+  "minutes": 34,
+  "prerequisites": "JavaScript service boundaries and regression testing",
+  "files": {
+    "example.js": "function register(insertUnique) {\n  return async (req, res) => {\n    const raw = req.body?.handle;\n    if (typeof raw !== \"string\" || raw.length > 80) return res.sendStatus(400);\n    const key = raw.normalize(\"NFKC\").toLowerCase();\n    if (!/^[a-z0-9]{3,20}$/.test(key)) return res.sendStatus(400);\n    const created = await insertUnique(key);\n    return res.sendStatus(created ? 201 : 409);\n  };\n}"
+  },
+  "line": 1,
+  "end": 10,
+  "concept": "Validate the same canonical value that serves as the unique storage key.",
+  "requirement": "An account service identifies handles by their NFKC form followed by lowercase. Only three to twenty ASCII letters or digits are allowed after conversion. Concurrent registration must resolve collisions.",
+  "guide": "Express 5 handlers receive untrusted request data. Middleware is mounted on the intended route and the service handles errors centrally.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "A prior lookup alone guarantees uniqueness",
+    "The raw length is bounded before normalization",
+    "The repository decides the winner atomically",
+    "The converted value is rechecked"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Trace the original input budget.",
+    "Identify the value sent to storage.",
+    "Consider two simultaneous equivalent handles."
+  ],
+  "explanation": "Unicode normalization can change both length and spelling. The final alphabet check operates on the actual key. Atomic insertion under a unique constraint resolves competing requests without a separate check-then-write gap.",
+  "walkthrough": "The handler bounds UTF-16 input units, normalizes and lowercases, then validates the canonical id. insertUnique returns false only for a known duplicate and throws operational errors.",
+  "reason": "The handler bounds UTF-16 input units, normalizes and lowercases, then validates the canonical id. insertUnique returns false only for a known duplicate and throws operational errors.",
+  "boundary": "An account service identifies handles by their NFKC form followed by lowercase. Only three to twenty ASCII letters or digits are allowed after conversion. Concurrent registration must resolve collisions.",
+  "effect": "Validate the same canonical value that serves as the unique storage key.",
+  "test": "Submit full-width and ordinary forms of the same name concurrently. Expect one 201 and one 409. Reject a key exceeding twenty characters after expansion and propagate unrelated database errors.",
+  "revision": "Does this make lookalike names impossible?",
+  "answer": "No. The product still needs a policy for visually similar permitted names.",
+  "alternative": "Use system-generated identifiers separate from display names.",
+  "mistake": "Assuming that a prior lookup alone guarantees uniqueness.",
+  "reference_code": "function register(insertUnique) {\n  return async (req, res) => {\n    const raw = req.body?.handle;\n    if (typeof raw !== \"string\" || raw.length > 80) return res.sendStatus(400);\n    const key = raw.normalize(\"NFKC\").toLowerCase();\n    if (!/^[a-z0-9]{3,20}$/.test(key)) return res.sendStatus(400);\n    const created = await insertUnique(key);\n    return res.sendStatus(created ? 201 : 409);\n  };\n}",
+  "reference": "https://expressjs.com/en/5x/api.html",
+  "mapping": "validation",
+  "related": "express-size"
+}

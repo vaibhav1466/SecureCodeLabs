@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "gin-flag",
+  "title": "Preserve an explicit opt-out",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Go",
+  "framework": "Gin 1.11 · Go 1.26",
+  "topic": "Input validation",
+  "mode": "Guided review",
+  "level": "Beginner",
+  "minutes": 12,
+  "prerequisites": "Go conditionals and collections",
+  "files": {
+    "example.go": "type Preference struct {\n    News *bool `json:\"news\" binding:\"required\"`\n}\nfunc preference(c *gin.Context) {\n    var p Preference\n    if err := c.ShouldBindJSON(&p); err != nil {\n        c.Status(http.StatusBadRequest)\n        return\n    }\n    c.JSON(http.StatusOK, gin.H{\"news\": *p.News})\n}"
+  },
+  "line": 1,
+  "end": 11,
+  "concept": "Use a pointer so the binding validator can distinguish absence from a zero value.",
+  "requirement": "A newsletter settings request must state a yes or no choice. Missing input and JSON null are invalid while false means opt out.",
+  "guide": "Gin uses its default binding validator. The service limits request bytes before invoking this handler.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "False is rejected as missing",
+    "A nil pointer fails required",
+    "The value is dereferenced after binding succeeds"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Inspect the pointer type.",
+    "Compare nil with a pointer to false.",
+    "Locate the error return"
+  ],
+  "explanation": "A required plain boolean can reject the zero value. A pointer encodes presence separately. Successful JSON binding allocates a value for both true and false. Required rejects a nil pointer.",
+  "walkthrough": "The handler starts with an empty DTO, checks ShouldBindJSON and returns before dereferencing on error. A successful response echoes only the choice.",
+  "reason": "The handler starts with an empty DTO, checks ShouldBindJSON and returns before dereferencing on error. A successful response echoes only the choice.",
+  "boundary": "A newsletter settings request must state a yes or no choice. Missing input and JSON null are invalid while false means opt out.",
+  "effect": "Use a pointer so the binding validator can distinguish absence from a zero value.",
+  "test": "Send false, true, null and an empty object. Expect the two booleans to round-trip and the other cases to return 400.",
+  "revision": "Does successful binding imply consent to other topics?",
+  "answer": "No. The decision covers the single named preference.",
+  "alternative": "Use an explicit string enum when the product needs more than two states.",
+  "mistake": "Assuming that false is rejected as missing.",
+  "reference_code": "type Preference struct {\n    News *bool `json:\"news\" binding:\"required\"`\n}\nfunc preference(c *gin.Context) {\n    var p Preference\n    if err := c.ShouldBindJSON(&p); err != nil {\n        c.Status(http.StatusBadRequest)\n        return\n    }\n    c.JSON(http.StatusOK, gin.H{\"news\": *p.News})\n}",
+  "reference": "https://gin-gonic.com/en/docs/binding/binding-and-validation/",
+  "mapping": "validation",
+  "related": "go-color"
+}

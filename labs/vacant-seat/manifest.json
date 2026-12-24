@@ -1,0 +1,53 @@
+{
+  "id": "vacant-seat",
+  "title": "Distinguish an unassigned seat from a missing flight",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Row presence",
+  "mode": "Guided review",
+  "files": {
+    "review.js": "function assignment(db, booking) {\n  const row = db.prepare(\"SELECT seat FROM flights WHERE booking = ?\").get(booking);\n  if (!row) return \"missing\";\n  return row.seat ?? \"pending\";\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "An airline desk needs three states for a unique booking. A null seat means pending, while an unknown booking means missing. Seat numbers include zero.",
+  "concept": "Distinguish a missing result object from a nullable column.",
+  "question": "Which conclusions follow from the implementation?",
+  "choices": [
+    "Seat zero becomes pending",
+    "An absent row returns missing",
+    "Nullish coalescing preserves zero"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Count the possible row shapes.",
+    "Check what get returns without a match.",
+    "Compare the row guard with the column fallback."
+  ],
+  "explanation": "A missing object and a present object holding null represent different business events. Checking row presence first keeps both outcomes observable.",
+  "walkthrough": "The guard exits for undefined. The nullish operator only substitutes for null or undefined, preserving the numeric seat.",
+  "test": "Compare an absent booking, an unassigned booking and a booking assigned seat 0. Expect missing, pending and 0.",
+  "revision": "Why avoid a truthiness test on seat?",
+  "answer": "Zero is a valid assignment but evaluates as false.",
+  "alternative": "Return tagged objects for each state.",
+  "mistake": "Assuming that seat zero becomes pending.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Apprentice",
+  "minutes": 10,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript basics and SQL SELECT",
+  "boundary": "An airline desk needs three states for a unique booking. A null seat means pending, while an unknown booking means missing. Seat numbers include zero.",
+  "reason": "The guard exits for undefined. The nullish operator only substitutes for null or undefined, preserving the numeric seat.",
+  "effect": "Distinguish a missing result object from a nullable column.",
+  "reference_code": "function assignment(db, booking) {\n  const row = db.prepare(\"SELECT seat FROM flights WHERE booking = ?\").get(booking);\n  if (!row) return \"missing\";\n  return row.seat ?? \"pending\";\n}",
+  "mapping": "",
+  "related": "crate-scan"
+}

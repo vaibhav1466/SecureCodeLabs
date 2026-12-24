@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "angular-title",
+  "title": "Display a submitted headline",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "TypeScript",
+  "framework": "Angular 21",
+  "topic": "Output encoding",
+  "mode": "Concept explanation",
+  "level": "Apprentice",
+  "minutes": 8,
+  "prerequisites": "TypeScript values and function calls",
+  "files": {
+    "example.html": "<h2>{{ headline }}</h2>"
+  },
+  "line": 1,
+  "end": 1,
+  "concept": "Distinguish interpolation of text from compilation of a template.",
+  "requirement": "A learner journal shows a headline exactly as entered, including angle brackets. The application owns the heading element.",
+  "guide": "Angular application templates are compiled from trusted source. Model text is untrusted and has no bypass or trusted-value wrapper.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "The headline becomes template source",
+    "Interpolation produces text",
+    "The heading tag is fixed"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the braces.",
+    "Identify who supplies the template.",
+    "Consider the resulting text node."
+  ],
+  "explanation": "Angular interpolation treats the supplied value as text in the existing heading. The framework does not compile the headline as another template.",
+  "walkthrough": "The heading comes from a trusted file. The binding updates its text whenever the component’s headline changes.",
+  "reason": "The heading comes from a trusted file. The binding updates its text whenever the component’s headline changes.",
+  "boundary": "A learner journal shows a headline exactly as entered, including angle brackets. The application owns the heading element.",
+  "effect": "Distinguish interpolation of text from compilation of a template.",
+  "test": "Render a name containing brackets and an ampersand. Verify the visible string and absence of nested elements.",
+  "revision": "Why avoid concatenating a template at runtime?",
+  "answer": "It would mix application structure with untrusted content.",
+  "alternative": "Bind the element’s textContent property.",
+  "mistake": "Assuming that the headline becomes template source.",
+  "reference_code": "<h2>{{ headline }}</h2>",
+  "reference": "https://angular.dev/best-practices/security",
+  "mapping": "text",
+  "related": "angular-tooltip"
+}

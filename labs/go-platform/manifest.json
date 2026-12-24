@@ -1,0 +1,53 @@
+{
+  "id": "go-platform",
+  "title": "Read a train platform through QueryRowContext",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Deferred errors",
+  "mode": "Concept explanation",
+  "files": {
+    "review.go": "func platform(ctx context.Context, db *sql.DB, code string) (string, error) {\n    var name string\n    err := db.QueryRowContext(ctx, \"SELECT platform FROM rail WHERE code=$1\", code).Scan(&name)\n    return name, err\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "A station displays the platform for a unique service code. Preserve the driver error when the lookup fails.",
+  "concept": "Follow a parameter and its result through a deferred single-row query.",
+  "question": "Which statements explain this behavior?",
+  "choices": [
+    "QueryRowContext returns a separate error immediately",
+    "Scan receives the destination address",
+    "The code is supplied outside the SQL string"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the numbered marker.",
+    "Read the type returned by QueryRowContext.",
+    "Identify where err is assigned."
+  ],
+  "explanation": "The numbered placeholder belongs to this driver. The service code travels as a separate argument. QueryRowContext returns a Row that reports query failures through Scan.",
+  "walkthrough": "The address lets Scan populate the local variable. Callers must inspect err before using the returned platform.",
+  "test": "Check a known code, an absent code and a cancelled context. Expect a platform, ErrNoRows and a cancellation error respectively with a supporting driver.",
+  "revision": "Does QueryRow enforce uniqueness?",
+  "answer": "It scans the first result. A database constraint must enforce unique service codes.",
+  "alternative": "Use a prepared statement with QueryRowContext for a repeated lookup.",
+  "mistake": "Looking for an immediate error return from QueryRowContext and overlooking Scan.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://pkg.go.dev/database/sql",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Apprentice",
+  "minutes": 8,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go basics and SQL SELECT",
+  "boundary": "A station displays the platform for a unique service code. Preserve the driver error when the lookup fails.",
+  "reason": "The address lets Scan populate the local variable. Callers must inspect err before using the returned platform.",
+  "effect": "Follow a parameter and its result through a deferred single-row query.",
+  "reference_code": "func platform(ctx context.Context, db *sql.DB, code string) (string, error) {\n    var name string\n    err := db.QueryRowContext(ctx, \"SELECT platform FROM rail WHERE code=$1\", code).Scan(&name)\n    return name, err\n}",
+  "mapping": "sql",
+  "related": "go-null"
+}

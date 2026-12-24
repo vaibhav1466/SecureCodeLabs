@@ -1,0 +1,7 @@
+# Next implementation batches
+
+1. Run native validation for the eight outstanding templates in CONTENT_QUALITY.md. Add independent regression fixtures under controlled provider environments. Exercise stored manifests and submissions as inert text only in the academy. Collect real review evidence before any status change.
+2. Bring the input validation and output encoding tracks to 15–20 distinct lessons across all seven languages. Start with the missing Python coverage and expand the other six in the same pass. Use language-specific implementation, patch and repository exercises in addition to existing reviews. Review individual time estimates and framework labels.
+3. Continue with authentication, authorization, sessions, API design, file handling and business rules. Follow the target register for remaining subjects. Obtain authoritative documentation before selecting additional framework versions, including FastAPI, Spring Security, Hibernate, Fiber and GORM.
+4. Extend the publication workflow with trusted reviewer authentication, recorded chronological approvals and CI attestations. Continue rubric calibration, accessibility and multi-browser testing. Review the search and template performance before scaling to thousands of exercises.
+5. Preserve current progress keys, certificate snapshots and path membership when revising published material. Run both database suites, source checks, idempotent sync and isolated browser journeys. Update the coverage snapshot and handoff.

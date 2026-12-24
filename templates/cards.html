@@ -1,0 +1,12 @@
+{% load durations %}
+<div class="toolbar" id="courses"><h2>Curated paths</h2><span class="spacer"></span><a href="/coverage/">View coverage →</a></div>
+<div class="grid courses">{% for c in courses %}
+<section class="pathcard">
+<div class="tools">{% for lang,name in c.languages.items %}<img width="28" height="28" src="/static/{{ lang }}.svg" alt="{{ name }}">{% endfor %}<span class="spacer"></span>{% for state,n in c.states.items %}<small class="pill">{{ n }} {{ state|lower }}</small>{% endfor %}</div>
+<h2>{{ c.name }}</h2><p>{{ c.description }}</p>
+<strong>{{ c.modules }} module{{ c.modules|pluralize }} · {{ c.steps|length }} exercises · {{ c.minutes|duration }}</strong>
+<small>{{ c.difficulty }}</small><p>Prerequisites · {{ c.prerequisites }}</p>
+<div class="tools">{{ c.count }}/{{ c.steps|length }} complete<span class="spacer"></span>{{ c.percent }}%</div>
+<progress aria-label="{{ c.name }} progress" max="{{ c.steps|length }}" value="{{ c.count }}"></progress>
+<div class="tools"><a class="btn" href="/labs/{{ c.first.id }}/?course={{ c.name|urlencode }}">Start learning</a>{% if c.started and not c.complete %}<a href="/labs/{{ c.start.id }}/?course={{ c.name|urlencode }}">Continue learning →</a>{% endif %}<a href="/paths/?course={{ c.name|urlencode }}">View curriculum</a></div>
+</section>{% empty %}<p>No courses available in this release.</p>{% endfor %}</div>

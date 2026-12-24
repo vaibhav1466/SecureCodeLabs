@@ -1,0 +1,55 @@
+{
+  "id": "ef-inline",
+  "title": "Avoid concurrent operations on a scoped context",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Context lifetime",
+  "mode": "Architecture review",
+  "files": {
+    "Review.cs": "async Task<(int Waiting, int Ready)> Summary(Guid clinic, CancellationToken ct)\n{\n    var waiting = await db.Visits.CountAsync(v => v.ClinicId == clinic && !v.Ready, ct);\n    var ready = await db.Visits.CountAsync(v => v.ClinicId == clinic && v.Ready, ct);\n    return (waiting, ready);\n}",
+    "contract.md": "The clinic is authorized. The UI labels the two numbers as recent estimates and never uses their sum for billing."
+  },
+  "line": 1,
+  "end": 6,
+  "requirement": "A clinic summary needs two independent database counts on one scoped context. The page allows slight differences in observation time.",
+  "concept": "Finish one asynchronous EF operation before starting the next.",
+  "question": "Which guarantees follow from these component boundaries?",
+  "choices": [
+    "Awaiting both queries in Task.WhenAll would serialize them",
+    "The second query starts after the first finishes",
+    "Cancellation of the first stops the second",
+    "The counts share a snapshot automatically"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find each await.",
+    "Identify the shared object.",
+    "Trace an exception from CountAsync."
+  ],
+  "explanation": "DbContext does not support overlapping operations. Awaiting each count before constructing the next operation keeps the shared context sequential. This alone cannot ensure a common database snapshot.",
+  "walkthrough": "The first count completes or throws. Only successful completion reaches the second. A tuple is returned after both counts succeed.",
+  "test": "Use an interceptor to record query start and finish. Assert no overlap, and verify a first-query cancellation prevents the second command.",
+  "revision": "How could independent reads run concurrently?",
+  "answer": "Use independently owned contexts and accept or address the separate consistency boundaries.",
+  "alternative": "Project both counts in one database command.",
+  "mistake": "Assuming that awaiting both queries in Task.WhenAll would serialize them.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/miscellaneous/async",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 30,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and database error handling and consistency",
+  "boundary": "A clinic summary needs two independent database counts on one scoped context. The page allows slight differences in observation time.",
+  "reason": "The first count completes or throws. Only successful completion reaches the second. A tuple is returned after both counts succeed.",
+  "effect": "Finish one asynchronous EF operation before starting the next.",
+  "reference_code": "async Task<(int Waiting, int Ready)> Summary(Guid clinic, CancellationToken ct)\n{\n    var waiting = await db.Visits.CountAsync(v => v.ClinicId == clinic && !v.Ready, ct);\n    var ready = await db.Visits.CountAsync(v => v.ClinicId == clinic && v.Ready, ct);\n    return (waiting, ready);\n}",
+  "mapping": "",
+  "related": "ef-overpost"
+}

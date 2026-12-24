@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "php-zero",
+  "title": "Accept a zero-day reminder",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "PHP",
+  "framework": "Native PHP 8.4",
+  "topic": "Input validation",
+  "mode": "Concept explanation",
+  "level": "Apprentice",
+  "minutes": 8,
+  "prerequisites": "PHP values and function calls",
+  "files": {
+    "example.php": "<?php\nfunction days(string $raw): int {\n    $n = filter_var($raw, FILTER_VALIDATE_INT,\n        ['options' => ['min_range' => 0, 'max_range' => 30]]);\n    if ($n === false) throw new InvalidArgumentException();\n    return $n;\n}"
+  },
+  "line": 1,
+  "end": 7,
+  "concept": "Use strict failure detection when validation may return zero.",
+  "requirement": "A reminder form accepts an integer from zero to thirty days. Zero means today. The handler receives a string field.",
+  "guide": "PHP 8.4 with UTF-8 requests and responses. No automatic HTML escaping occurs outside the shown code.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Zero indicates validation failure",
+    "An invalid value returns false",
+    "Thirty is within range"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Check the return contract.",
+    "Compare zero with false.",
+    "Read the equality operator."
+  ],
+  "explanation": "FILTER_VALIDATE_INT produces an integer on success. A valid zero is falsey, so a loose test would reject a same-day reminder. Strict identity separates the failure sentinel.",
+  "walkthrough": "The options supply both bounds. The exception branch handles only false and the function returns the validated integer.",
+  "reason": "The options supply both bounds. The exception branch handles only false and the function returns the validated integer.",
+  "boundary": "A reminder form accepts an integer from zero to thirty days. Zero means today. The handler receives a string field.",
+  "effect": "Use strict failure detection when validation may return zero.",
+  "test": "Validate 0, 1, 30, 31 and a word. Accept the first three and preserve integer zero.",
+  "revision": "Is the original spelling guaranteed canonical?",
+  "answer": "The filter validates an integer value. Add a separate grammar when exact formatting matters.",
+  "alternative": "Use a small explicit set of allowed decimal strings.",
+  "mistake": "Assuming that zero indicates validation failure.",
+  "reference_code": "<?php\nfunction days(string $raw): int {\n    $n = filter_var($raw, FILTER_VALIDATE_INT,\n        ['options' => ['min_range' => 0, 'max_range' => 30]]);\n    if ($n === false) throw new InvalidArgumentException();\n    return $n;\n}",
+  "reference": "https://www.php.net/manual/en/function.filter-var.php",
+  "mapping": "validation",
+  "related": "php-kind"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "go-timebox",
+  "title": "Limit the lifetime of a sensor lookup",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Context deadlines",
+  "mode": "Control evidence",
+  "files": {
+    "review.go": "func sensor(ctx context.Context, db *sql.DB, id int) (float64, error) {\n    limited, cancel := context.WithTimeout(ctx, 150*time.Millisecond)\n    defer cancel()\n    var value float64\n    err := db.QueryRowContext(limited, \"SELECT value FROM sensors WHERE id=$1\", id).Scan(&value)\n    return value, err\n}"
+  },
+  "line": 1,
+  "end": 7,
+  "requirement": "An edge gateway budgets 150 milliseconds for a sensor lookup. Earlier caller cancellation must still propagate.",
+  "concept": "Derive a shorter context and release its timer on all exits.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "The child can extend an earlier parent deadline",
+    "The child reaches the driver",
+    "Deferred cancellation releases resources on early success"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the parent context.",
+    "Compare the two deadlines.",
+    "Look for the cleanup call."
+  ],
+  "explanation": "A child context inherits earlier cancellation. WithTimeout also allocates resources that should be released when work finishes early. Prompt query interruption depends on driver support.",
+  "walkthrough": "The method defers cancel immediately and passes the derived context to the single-row call. Scan reports the outcome.",
+  "test": "Use a cancellable driver double. Check parent cancellation at 20 ms, the independent 150 ms budget and a quick success with cleanup.",
+  "revision": "Why avoid context.Background here?",
+  "answer": "It would detach the query from the request lifetime.",
+  "alternative": "Accept an already budgeted context from a service layer.",
+  "mistake": "Assuming that the child can extend an earlier parent deadline.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://go.dev/doc/database/cancel-operations",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 14,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and SQL predicates",
+  "boundary": "An edge gateway budgets 150 milliseconds for a sensor lookup. Earlier caller cancellation must still propagate.",
+  "reason": "The method defers cancel immediately and passes the derived context to the single-row call. Scan reports the outcome.",
+  "effect": "Derive a shorter context and release its timer on all exits.",
+  "reference_code": "func sensor(ctx context.Context, db *sql.DB, id int) (float64, error) {\n    limited, cancel := context.WithTimeout(ctx, 150*time.Millisecond)\n    defer cancel()\n    var value float64\n    err := db.QueryRowContext(limited, \"SELECT value FROM sensors WHERE id=$1\", id).Scan(&value)\n    return value, err\n}",
+  "mapping": "limit",
+  "related": "go-not-found"
+}

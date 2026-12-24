@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "go-js-value",
+  "title": "Serialize chart data in script context",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Go",
+  "framework": "Go 1.26 · html/template",
+  "topic": "Output encoding",
+  "mode": "False-positive review",
+  "level": "Expert",
+  "minutes": 28,
+  "prerequisites": "Go framework configuration and testing",
+  "files": {
+    "example.go": "var chart = template.Must(template.New(\"chart\").Parse(\n    `<script>const labels = {{.}};</script>`))\nfunc chartPage(w io.Writer, names []string) error {\n    if names == nil { names = []string{} }\n    return chart.Execute(w, names)\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "concept": "Let the template engine serialize a structured value at a JavaScript expression boundary.",
+  "requirement": "A trusted inline chart script permitted by the application policy receives a list of plain label strings. A reviewer suggests prebuilding JavaScript expressions from those labels.",
+  "guide": "The program imports html/template. Templates are trusted constants, and incoming values are ordinary Go strings.",
+  "question": "Which facts resolve the review concern?",
+  "choices": [
+    "The caller must manually join quoted JavaScript literals",
+    "The action receives a slice",
+    "The surrounding JavaScript syntax stays constant",
+    "A nil slice always becomes an empty array without handling"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Inspect the action’s surrounding characters.",
+    "Find the nil normalization.",
+    "Check the supplied type"
+  ],
+  "explanation": "In JavaScript expression context html/template can serialize a non-string value as JSON-compatible data and protect the surrounding script context. The slice carries data independently of the program text. Nil would otherwise represent null.",
+  "walkthrough": "The helper replaces nil with an empty slice and passes that structured value to Execute. The action sits outside string delimiters, so no manual quoting layer is needed.",
+  "reason": "The helper replaces nil with an empty slice and passes that structured value to Execute. The action sits outside string delimiters, so no manual quoting layer is needed.",
+  "boundary": "A trusted inline chart script permitted by the application policy receives a list of plain label strings. A reviewer suggests prebuilding JavaScript expressions from those labels.",
+  "effect": "Let the template engine serialize a structured value at a JavaScript expression boundary.",
+  "test": "Render nil, quoted names, angle brackets and Unicode separators. Verify an empty array for nil and one valid script block with the original decoded labels for populated input.",
+  "revision": "Can template.JS safely wrap arbitrary JSON supplied by another service?",
+  "answer": "That trusted type bypasses normal assumptions. Decode to a validated Go structure before rendering.",
+  "alternative": "Serve a separate JSON resource and load it from a bundled script.",
+  "mistake": "Assuming that the caller must manually join quoted JavaScript literals.",
+  "reference_code": "var chart = template.Must(template.New(\"chart\").Parse(\n    `<script>const labels = {{.}};</script>`))\nfunc chartPage(w io.Writer, names []string) error {\n    if names == nil { names = []string{} }\n    return chart.Execute(w, names)\n}",
+  "reference": "https://pkg.go.dev/html/template",
+  "mapping": "text",
+  "related": "go-policy-url"
+}

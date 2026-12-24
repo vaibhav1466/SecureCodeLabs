@@ -1,0 +1,54 @@
+{
+  "id": "typed-cache",
+  "title": "Partition a request cache by organization and project",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Cache isolation",
+  "mode": "Architecture review",
+  "files": {
+    "review.ts": "import type { DatabaseSync, SQLOutputValue } from \"node:sqlite\";\nexport function names(db: DatabaseSync) {\n  const cache = new Map<string, Map<number, SQLOutputValue | undefined>>();\n  return (org: string, id: number) => {\n    const bucket = cache.get(org) ?? new Map<number, SQLOutputValue | undefined>();\n    cache.set(org, bucket);\n    if (!bucket.has(id)) {\n      const q = db.prepare(\"SELECT name FROM projects WHERE org=? AND id=?\");\n      bucket.set(id, q.get(org, id)?.name);\n    }\n    return bucket.get(id);\n  };\n}",
+    "contract.md": "The service checks access to every requested pair before calling the reader. Names are non-null text. No renames or membership changes occur within one request."
+  },
+  "line": 1,
+  "end": 13,
+  "requirement": "One bulk request reads project names for several authorized organizations. Project numbers repeat across organizations. Cache misses separately from absent values.",
+  "concept": "Carry both dimensions of the database key into memoization.",
+  "question": "Which guarantees follow from these component boundaries?",
+  "choices": [
+    "A project number is globally unique",
+    "Separate inner maps isolate project numbers",
+    "has distinguishes an absent row cached as undefined"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the composite key.",
+    "Trace a repeated number under another organization.",
+    "Compare has and get."
+  ],
+  "explanation": "A scoped SQL predicate cannot protect a cache hit that bypasses SQL. Nested maps preserve the same composite key without delimiter collisions. A request-local lifetime bounds reuse.",
+  "walkthrough": "The factory creates a fresh cache per request. It stores only primitive names or absence. The inner map is selected before testing a hit.",
+  "test": "Use project 4 under organizations A and B. Cache absence for A and a name for B. Verify one lookup per pair and fresh reads in a new request.",
+  "revision": "Why avoid a process-wide cache?",
+  "answer": "Authorization and names can change after the request. A shared cache needs invalidation and permission-aware keys.",
+  "alternative": "Omit memoization unless repeated reads justify it.",
+  "mistake": "Assuming that a project number is globally unique.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 40,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and database error handling and consistency",
+  "boundary": "One bulk request reads project names for several authorized organizations. Project numbers repeat across organizations. Cache misses separately from absent values.",
+  "reason": "The factory creates a fresh cache per request. It stores only primitive names or absence. The inner map is selected before testing a hit.",
+  "effect": "Carry both dimensions of the database key into memoization.",
+  "reference_code": "import type { DatabaseSync, SQLOutputValue } from \"node:sqlite\";\nexport function names(db: DatabaseSync) {\n  const cache = new Map<string, Map<number, SQLOutputValue | undefined>>();\n  return (org: string, id: number) => {\n    const bucket = cache.get(org) ?? new Map<number, SQLOutputValue | undefined>();\n    cache.set(org, bucket);\n    if (!bucket.has(id)) {\n      const q = db.prepare(\"SELECT name FROM projects WHERE org=? AND id=?\");\n      bucket.set(id, q.get(org, id)?.name);\n    }\n    return bucket.get(id);\n  };\n}",
+  "mapping": "policy",
+  "related": "typed-money"
+}

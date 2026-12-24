@@ -1,0 +1,53 @@
+{
+  "id": "typed-sort",
+  "title": "Make report ordering exhaustive",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Exhaustive dispatch",
+  "mode": "Remediation explanation",
+  "files": {
+    "review.ts": "type Order = \"cost\" | \"date\";\nexport function statement(order: Order): string {\n  switch (order) {\n    case \"cost\": return \"SELECT id FROM bids ORDER BY cents, id LIMIT 8\";\n    case \"date\": return \"SELECT id FROM bids ORDER BY submitted DESC, id LIMIT 8\";\n    default: {\n      const unhandled: never = order;\n      void unhandled;\n      throw RangeError(\"unknown order\");\n    }\n  }\n}"
+  },
+  "line": 1,
+  "end": 11,
+  "requirement": "A purchasing report offers cheapest or newest first. Adding an option must force an update to the SQL selection.",
+  "concept": "Use never to expose missing branches during compilation.",
+  "question": "Which details explain why this remedy works?",
+  "choices": [
+    "The never type validates JSON at runtime",
+    "Adding a union member breaks the existing exhaustiveness check",
+    "The default branch still throws at runtime"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Trace the union.",
+    "Inspect the type after both returns.",
+    "Consider a third option."
+  ],
+  "explanation": "The default receives a type narrowed by prior returns. A new unhandled member cannot be assigned to never. The runtime throw also handles an untyped caller.",
+  "walkthrough": "Each branch returns a complete statement. The fallback consumes no input as SQL. Compile-time coverage and runtime rejection are independent.",
+  "test": "Extend Order with oldest in a test copy. Expect a type error. Verify both valid orders with ties and reject a third value from JavaScript.",
+  "revision": "Why include id in each order?",
+  "answer": "Equal amounts and dates still need deterministic ordering.",
+  "alternative": "Use a satisfies Record mapping and a runtime own-key check.",
+  "mistake": "Assuming that the never type validates JSON at runtime.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 20,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and parameter binding and result sets",
+  "boundary": "A purchasing report offers cheapest or newest first. Adding an option must force an update to the SQL selection.",
+  "reason": "Each branch returns a complete statement. The fallback consumes no input as SQL. Compile-time coverage and runtime rejection are independent.",
+  "effect": "Use never to expose missing branches during compilation.",
+  "reference_code": "type Order = \"cost\" | \"date\";\nexport function statement(order: Order): string {\n  switch (order) {\n    case \"cost\": return \"SELECT id FROM bids ORDER BY cents, id LIMIT 8\";\n    case \"date\": return \"SELECT id FROM bids ORDER BY submitted DESC, id LIMIT 8\";\n    default: {\n      const unhandled: never = order;\n      void unhandled;\n      throw RangeError(\"unknown order\");\n    }\n  }\n}",
+  "mapping": "sql",
+  "related": "typed-batch"
+}

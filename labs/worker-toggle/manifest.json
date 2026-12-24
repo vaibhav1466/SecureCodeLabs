@@ -1,0 +1,54 @@
+{
+  "id": "worker-toggle",
+  "title": "Enforce relationships on each writer",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Connection initialization",
+  "mode": "Configuration review",
+  "files": {
+    "review.js": "const { DatabaseSync } = require(\"node:sqlite\");\nfunction writer(path) {\n  const db = new DatabaseSync(path);\n  try {\n    db.exec(\"PRAGMA foreign_keys = ON\");\n    if (db.prepare(\"PRAGMA foreign_keys\").get()?.foreign_keys !== 1) throw Error(\"relationships unavailable\");\n    return db;\n  } catch (error) {\n    db.close();\n    throw error;\n  }\n}",
+    "contract.md": "The supervisor supplies a trusted database path. Each worker owns one connection. No transaction is open during initialization."
+  },
+  "line": 1,
+  "end": 12,
+  "requirement": "An import worker must enforce declared foreign keys before accepting any writes. Refuse startup if the connection cannot confirm enforcement.",
+  "concept": "Initialize and verify a connection-local policy before handing it to a worker.",
+  "question": "Which statements describe the configured behavior?",
+  "choices": [
+    "The flag permanently configures the file",
+    "Verification occurs outside any transaction",
+    "Failed verification closes the handle"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the new connection.",
+    "Read back the pragma.",
+    "Trace an absent response through the catch."
+  ],
+  "explanation": "Foreign key enforcement must hold on each writer. Changing the pragma during an active transaction is ineffective. Reading back on a fresh handle verifies the local setting.",
+  "walkthrough": "The factory requests enforcement, checks the returned integer and closes on error. The worker receives only a confirmed handle.",
+  "test": "Start two workers separately and verify enforcement on each. A fake handle returning zero must close and never reach the importer.",
+  "revision": "Does activation repair historical orphan rows?",
+  "answer": "Existing records require a separate consistency check.",
+  "alternative": "Require a startup integrity audit for imported snapshots.",
+  "mistake": "Assuming that the flag permanently configures the file.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://www.sqlite.org/foreignkeys.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 28,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and database error handling and consistency",
+  "boundary": "An import worker must enforce declared foreign keys before accepting any writes. Refuse startup if the connection cannot confirm enforcement.",
+  "reason": "The factory requests enforcement, checks the returned integer and closes on error. The worker receives only a confirmed handle.",
+  "effect": "Initialize and verify a connection-local policy before handing it to a worker.",
+  "reference_code": "const { DatabaseSync } = require(\"node:sqlite\");\nfunction writer(path) {\n  const db = new DatabaseSync(path);\n  try {\n    db.exec(\"PRAGMA foreign_keys = ON\");\n    if (db.prepare(\"PRAGMA foreign_keys\").get()?.foreign_keys !== 1) throw Error(\"relationships unavailable\");\n    return db;\n  } catch (error) {\n    db.close();\n    throw error;\n  }\n}",
+  "mapping": "",
+  "related": "worker-pagination"
+}

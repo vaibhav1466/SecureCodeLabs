@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "spring-items",
+  "title": "Validate individual recipient aliases",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Java",
+  "framework": "Spring Boot 3.5 · Spring MVC",
+  "topic": "Input validation",
+  "mode": "Control evidence",
+  "level": "Advanced",
+  "minutes": 22,
+  "prerequisites": "Java request and response processing",
+  "files": {
+    "example.java": "import jakarta.validation.Valid;\nimport jakarta.validation.constraints.*;\nimport org.springframework.web.bind.annotation.*;\n@RestController\nclass Dispatch {\n    record Batch(@NotNull @Size(min=1,max=10)\n        java.util.List<@NotNull @Pattern(regexp=\"[a-z]{3,8}\") String> aliases) {}\n    @PostMapping(\"/preview\")\n    int preview(@Valid @RequestBody Batch body) { return body.aliases().size(); }\n}"
+  },
+  "line": 1,
+  "end": 10,
+  "concept": "Apply validation both to the collection and to its type argument.",
+  "requirement": "A dispatch preview accepts one to ten aliases. Every element must be a non-null lowercase code of three to eight ASCII letters. Reject the entire request on one failure.",
+  "guide": "Spring Boot MVC with the validation starter. Controller arguments use Jakarta Validation. Successful requests continue to an authorized service.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Size checks each element’s length",
+    "Valid triggers validation on the body",
+    "A null list element is rejected",
+    "A missing list is rejected"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Read annotations outside the brackets.",
+    "Inspect the element type.",
+    "Find the validation trigger in the controller"
+  ],
+  "explanation": "A list size constraint says nothing about element shape. Container element constraints let the provider inspect each member. Null checks at both layers prevent nullable gaps.",
+  "walkthrough": "MVC validates the decoded body before invoking the handler. The record constrains the list separately from each element and the method returns only the count.",
+  "reason": "MVC validates the decoded body before invoking the handler. The record constrains the list separately from each element and the method returns only the count.",
+  "boundary": "A dispatch preview accepts one to ten aliases. Every element must be a non-null lowercase code of three to eight ASCII letters. Reject the entire request on one failure.",
+  "effect": "Apply validation both to the collection and to its type argument.",
+  "test": "Post an empty list, a null item, an uppercase item and eleven valid items. Require a validation response before controller execution. Accept ten lowercase aliases.",
+  "revision": "Does this detect duplicate aliases?",
+  "answer": "No. Add a distinctness rule if duplicate delivery would matter.",
+  "alternative": "Use validated nested recipient records for additional fields.",
+  "mistake": "Applying Size to the collection and expecting it to govern individual strings.",
+  "reference_code": "import jakarta.validation.Valid;\nimport jakarta.validation.constraints.*;\nimport org.springframework.web.bind.annotation.*;\n@RestController\nclass Dispatch {\n    record Batch(@NotNull @Size(min=1,max=10)\n        java.util.List<@NotNull @Pattern(regexp=\"[a-z]{3,8}\") String> aliases) {}\n    @PostMapping(\"/preview\")\n    int preview(@Valid @RequestBody Batch body) { return body.aliases().size(); }\n}",
+  "reference": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html",
+  "mapping": "validation",
+  "related": "jdk-date",
+  "citation": {
+    "file": "example.java",
+    "line": 7,
+    "prompt": "Which line puts constraints on each alias?",
+    "reason": "The annotations apply to the type argument inside the list."
+  }
+}

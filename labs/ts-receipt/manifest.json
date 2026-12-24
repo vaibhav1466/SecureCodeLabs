@@ -1,0 +1,60 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "ts-receipt",
+  "title": "Export an encoded receipt download name",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9",
+  "topic": "Output encoding",
+  "mode": "Secure design decision",
+  "level": "Advanced",
+  "minutes": 22,
+  "prerequisites": "TypeScript request and response processing",
+  "files": {
+    "example.ts": "export function receipt(link: HTMLAnchorElement, ref: string, label: string) {\n  const target = new URL(\"/receipts/view\", location.origin);\n  target.searchParams.set(\"ref\", ref);\n  target.searchParams.set(\"label\", label);\n  link.href = target.href;\n  link.textContent = label;\n}"
+  },
+  "line": 1,
+  "end": 7,
+  "concept": "Use URLSearchParams for individual values and assign the result through a DOM property.",
+  "requirement": "A receipt link targets a fixed same-origin page. Carry an opaque reference and a display label through the query, preserving reserved characters.",
+  "guide": "Strict TypeScript with browser DOM types. Elements belong to a trusted application page. Inputs are ordinary strings.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "The label controls the destination host",
+    "Both fields use component serialization",
+    "The visible label uses a text property",
+    "The serializer checks receipt ownership"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify the constant route.",
+    "Trace each query value.",
+    "Find the independent label assignment."
+  ],
+  "explanation": "A query serializer protects the boundaries between fields. It is separate from the text assignment on the link. A fixed trusted origin keeps the destination policy independent of the label.",
+  "walkthrough": "The URL starts from the current origin. set assigns one value per key. The href receives the complete URL and textContent receives the original label.",
+  "reason": "The URL starts from the current origin. set assigns one value per key. The href receives the complete URL and textContent receives the original label.",
+  "boundary": "A receipt link targets a fixed same-origin page. Carry an opaque reference and a display label through the query, preserving reserved characters.",
+  "effect": "Use URLSearchParams for individual values and assign the result through a DOM property.",
+  "test": "Use a label containing a plus, ampersand and hash. Verify two decoded parameters, no fragment, unchanged origin and exact link text.",
+  "revision": "Should private receipt data go in the label?",
+  "answer": "No. Query strings can be logged. Use only public display data and enforce access on the destination.",
+  "alternative": "Use an opaque resource id and omit the label parameter entirely.",
+  "mistake": "Assuming that the label controls the destination host.",
+  "reference_code": "export function receipt(link: HTMLAnchorElement, ref: string, label: string) {\n  const target = new URL(\"/receipts/view\", location.origin);\n  target.searchParams.set(\"ref\", ref);\n  target.searchParams.set(\"label\", label);\n  link.href = target.href;\n  link.textContent = label;\n}",
+  "reference": "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams",
+  "mapping": "",
+  "related": "angular-items",
+  "citation": {
+    "file": "example.ts",
+    "line": 6,
+    "prompt": "Where is the visible label assigned without parsing HTML?",
+    "reason": "The textContent setter replaces children with text."
+  }
+}

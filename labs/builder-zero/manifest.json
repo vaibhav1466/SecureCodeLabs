@@ -1,0 +1,54 @@
+{
+  "id": "builder-zero",
+  "title": "Apply a zero-valued priority filter",
+  "language": "PHP",
+  "framework": "Laravel 12 · PHP 8.4",
+  "topic": "Conditional predicates",
+  "mode": "Regression design",
+  "files": {
+    "review.php": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction inbox(int $team, ?int $priority) {\n    return DB::table('incidents')->where('team_id', $team)\n        ->when($priority !== null, fn ($q) => $q->where('priority', $priority))\n        ->orderBy('id')->limit(40)->pluck('id');\n}"
+  },
+  "line": 1,
+  "end": 7,
+  "requirement": "An incident inbox has priorities zero through three. A missing filter shows all accessible incidents. Priority zero must select only that priority.",
+  "concept": "Test presence separately from PHP truthiness when using when.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "A priority of zero skips the filter",
+    "Null leaves only the team condition",
+    "Zero activates the callback",
+    "The callback receives priority as its second argument"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the condition inside when.",
+    "Compare zero strictly with null.",
+    "Check how the arrow function receives priority."
+  ],
+  "explanation": "Passing the priority itself as the condition would skip zero. A strict null comparison produces an explicit boolean, while the closure captures the original integer separately.",
+  "walkthrough": "The team condition always applies. The callback adds equality only when a value is present. A bounded id list is returned.",
+  "test": "Seed priorities 0 and 2 in two teams. Verify null returns both local records while zero returns only the local zero.",
+  "revision": "Why validate the range earlier?",
+  "answer": "A nullable integer annotation alone accepts integers outside the allowed set.",
+  "alternative": "Add the predicate inside an explicit if block.",
+  "mistake": "Assuming that a priority of zero skips the filter.",
+  "guide": "Laravel 12 with MySQL 8.4 InnoDB. The service supplies authenticated scope. Use the default database connection throughout each transaction.",
+  "reference": "https://laravel.com/docs/12.x/queries",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 22,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and parameter binding and result sets",
+  "boundary": "An incident inbox has priorities zero through three. A missing filter shows all accessible incidents. Priority zero must select only that priority.",
+  "reason": "The team condition always applies. The callback adds equality only when a value is present. A bounded id list is returned.",
+  "effect": "Test presence separately from PHP truthiness when using when.",
+  "reference_code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction inbox(int $team, ?int $priority) {\n    return DB::table('incidents')->where('team_id', $team)\n        ->when($priority !== null, fn ($q) => $q->where('priority', $priority))\n        ->orderBy('id')->limit(40)->pluck('id');\n}",
+  "mapping": "",
+  "related": "builder-sort"
+}

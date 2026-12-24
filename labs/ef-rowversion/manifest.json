@@ -1,0 +1,54 @@
+{
+  "id": "ef-rowversion",
+  "title": "Preserve a client’s original concurrency token",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Row version checks",
+  "mode": "Regression design",
+  "files": {
+    "Review.cs": "async Task Describe(Guid branch, int id, byte[] seen, string text, CancellationToken ct)\n{\n    var book = await db.Books.SingleAsync(b => b.Id == id && b.BranchId == branch, ct);\n    db.Entry(book).Property(b => b.Version).OriginalValue = seen;\n    book.Description = text;\n    await db.SaveChangesAsync(ct);\n}",
+    "contract.md": "The SQL Server Version property is configured with IsRowVersion(). The server validates an eight-byte token. Writes use a fresh scoped context. Conflict handling discards it."
+  },
+  "line": 1,
+  "end": 7,
+  "requirement": "A librarian edits a description from an earlier screen. Reject writes if the book changed since that screen, even though this request freshly loaded the row.",
+  "concept": "Set the original concurrency value to the version observed by the client.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "A fresh load alone detects a stale form",
+    "The client token becomes the original value",
+    "SaveChanges can signal a concurrency conflict"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify the two read times.",
+    "Find OriginalValue.",
+    "Check the configured token in the contract."
+  ],
+  "explanation": "A fresh tracked load contains the current row version. Without restoring the form’s original token the comparison would cover only changes since that fresh load. A configured concurrency token is checked in the update predicate.",
+  "walkthrough": "The row is loaded within branch scope. OriginalValue is replaced before a changed description is saved. A zero-row concurrency failure propagates for conflict handling.",
+  "test": "Open two forms at version A. Save one to produce B. Submit a different description with A and require a concurrency exception and unchanged B data.",
+  "revision": "What if the submitted description already matches?",
+  "answer": "EF may issue no update for an unchanged value. Define separately whether a no-op must check version.",
+  "alternative": "Issue a conditional update and inspect affected rows.",
+  "mistake": "Assuming that a fresh load alone detects a stale form.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 35,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and database error handling and consistency",
+  "boundary": "A librarian edits a description from an earlier screen. Reject writes if the book changed since that screen, even though this request freshly loaded the row.",
+  "reason": "The row is loaded within branch scope. OriginalValue is replaced before a changed description is saved. A zero-row concurrency failure propagates for conflict handling.",
+  "effect": "Set the original concurrency value to the version observed by the client.",
+  "reference_code": "async Task Describe(Guid branch, int id, byte[] seen, string text, CancellationToken ct)\n{\n    var book = await db.Books.SingleAsync(b => b.Id == id && b.BranchId == branch, ct);\n    db.Entry(book).Property(b => b.Version).OriginalValue = seen;\n    book.Description = text;\n    await db.SaveChangesAsync(ct);\n}",
+  "mapping": "",
+  "related": "ef-inline"
+}

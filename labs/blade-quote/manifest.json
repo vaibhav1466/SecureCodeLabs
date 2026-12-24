@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "blade-quote",
+  "title": "Restore a form value inside quoted markup",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "PHP",
+  "framework": "Laravel 12 · Blade",
+  "topic": "Output encoding",
+  "mode": "Guided review",
+  "level": "Beginner",
+  "minutes": 12,
+  "prerequisites": "PHP conditionals and collections",
+  "files": {
+    "example.blade.php": "<label for=\"nickname\">Nickname</label>\n<input id=\"nickname\" name=\"nickname\" value=\"{{ $nickname }}\">"
+  },
+  "line": 1,
+  "end": 2,
+  "concept": "Use Blade’s escaped output within an explicitly quoted attribute.",
+  "requirement": "A Laravel edit screen restores a previously submitted nickname in an input. Quotes must remain part of the value.",
+  "guide": "A trusted Blade template receives untrusted ordinary strings. No Htmlable instances or custom escaping handlers. A controller supplies the previously entered nickname as a validated string, defaulting to empty text.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "The nickname can choose the input name",
+    "The value is quoted by the template",
+    "Blade escapes the ordinary string"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify the constant name.",
+    "Read the output delimiters.",
+    "Locate the quotes outside the expression"
+  ],
+  "explanation": "Blade sends ordinary escaped echoes through HTML encoding. Attribute quotes supplied by the template define the value boundary. The browser reconstructs literal text when reading the control value.",
+  "walkthrough": "The view binds the controller’s scalar nickname in the value position. The associated label and input name remain constant.",
+  "reason": "The view binds the controller’s scalar nickname in the value position. The associated label and input name remain constant.",
+  "boundary": "A Laravel edit screen restores a previously submitted nickname in an input. Quotes must remain part of the value.",
+  "effect": "Use Blade’s escaped output within an explicitly quoted attribute.",
+  "test": "Restore a string containing both quote styles and spaces. Inspect the input value and ensure no extra attribute or input appears.",
+  "revision": "What if the restored field is an array?",
+  "answer": "The input layer must enforce a scalar contract or safely substitute an empty string.",
+  "alternative": "Bind a validated view-model property instead of old input.",
+  "mistake": "Assuming that the nickname can choose the input name.",
+  "reference_code": "<label for=\"nickname\">Nickname</label>\n<input id=\"nickname\" name=\"nickname\" value=\"{{ $nickname }}\">",
+  "reference": "https://laravel.com/docs/12.x/blade",
+  "mapping": "text",
+  "related": "php-caption"
+}

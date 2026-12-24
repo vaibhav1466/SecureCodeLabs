@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "nest-lines",
+  "title": "Validate each nested catering order",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "TypeScript",
+  "framework": "NestJS 11",
+  "topic": "Input validation",
+  "mode": "Control evidence",
+  "level": "Expert",
+  "minutes": 28,
+  "prerequisites": "TypeScript framework configuration and testing",
+  "files": {
+    "example.ts": "import { Type } from \"class-transformer\";\nimport { IsInt, Min, Max, IsArray, IsObject, ArrayMinSize, ArrayMaxSize, ValidateNested } from \"class-validator\";\nclass Line {\n  @IsInt() @Min(1) @Max(20) quantity!: number;\n}\nexport class Order {\n  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(12)\n  @IsObject({ each: true }) @ValidateNested({ each: true }) @Type(() => Line)\n  lines!: Line[];\n}"
+  },
+  "line": 1,
+  "end": 10,
+  "concept": "Pair nested validation with runtime conversion of child objects into DTO instances.",
+  "requirement": "A catering request contains one to twelve line objects. Each quantity must be an integer from one to twenty. Missing quantities and unknown fields must fail.",
+  "guide": "NestJS with class-validator and class-transformer installed. Decorator metadata is enabled. The route receives concrete DTO classes. A global ValidationPipe enables transform, whitelist and forbidNonWhitelisted. Missing properties are validated.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "A TypeScript array annotation creates Line instances",
+    "Type supplies the child constructor",
+    "Nested validation descends into the collection",
+    "Array size has independent constraints"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Find the collection limits.",
+    "Look for a decorator naming Line.",
+    "Check where the integer rule lives."
+  ],
+  "explanation": "Runtime decorator metadata cannot recover a generic array element class by itself. Type supplies that class, while ValidateNested delegates to the child rules. Array constraints separately bound the collection.",
+  "walkthrough": "The global pipe transforms plain JSON and rejects unknown keys. Each line must satisfy all three numeric constraints. Missing properties are not skipped.",
+  "reason": "The global pipe transforms plain JSON and rejects unknown keys. Each line must satisfy all three numeric constraints. Missing properties are not skipped.",
+  "boundary": "A catering request contains one to twelve line objects. Each quantity must be an integer from one to twenty. Missing quantities and unknown fields must fail.",
+  "effect": "Pair nested validation with runtime conversion of child objects into DTO instances.",
+  "test": "Send an empty list, thirteen valid objects, a missing quantity and a fractional quantity in the last line. Verify all fail before order creation. Accept twelve lines of twenty.",
+  "revision": "Does this cap the HTTP body before parsing?",
+  "answer": "No. Set an independent request body size limit.",
+  "alternative": "Use a schema validator with explicit nested item types and cardinality.",
+  "mistake": "Assuming that a TypeScript array annotation creates Line instances.",
+  "reference_code": "import { Type } from \"class-transformer\";\nimport { IsInt, Min, Max, IsArray, IsObject, ArrayMinSize, ArrayMaxSize, ValidateNested } from \"class-validator\";\nclass Line {\n  @IsInt() @Min(1) @Max(20) quantity!: number;\n}\nexport class Order {\n  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(12)\n  @IsObject({ each: true }) @ValidateNested({ each: true }) @Type(() => Line)\n  lines!: Line[];\n}",
+  "reference": "https://docs.nestjs.com/techniques/validation",
+  "mapping": "validation",
+  "related": "nest-policy",
+  "citation": {
+    "file": "example.ts",
+    "line": 8,
+    "prompt": "Where is runtime information supplied for child conversion?",
+    "reason": "The Type decorator supplies the Line constructor for the transformer."
+  }
+}

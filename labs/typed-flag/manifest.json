@@ -1,0 +1,53 @@
+{
+  "id": "typed-flag",
+  "title": "Decode a stored feature decision",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Boolean decoding",
+  "mode": "Regression design",
+  "files": {
+    "review.ts": "import type { DatabaseSync } from \"node:sqlite\";\nexport function enabled(db: DatabaseSync, subject: string) {\n  const grant = db.prepare(\"SELECT flag FROM grants WHERE subject = ?\").get(subject);\n  return grant?.flag === 1;\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "An entitlement table stores integer 0 or 1. Missing grants and malformed rows must leave early access disabled.",
+  "concept": "Require the precise stored representation of a positive grant.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "Any nonzero number grants access",
+    "A missing row denies access",
+    "Text containing the digit one fails strict comparison"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Consider the no-row case.",
+    "Compare a numeric value with text.",
+    "Find the only operand that returns true."
+  ],
+  "explanation": "A nonempty string such as zero in text form is truthy in JavaScript. Strict equality permits only the intended integer representation with default number decoding.",
+  "walkthrough": "Optional chaining returns undefined for an absent row. The final comparison always yields a boolean and denies unfamiliar representations.",
+  "test": "Use a column without affinity for fixtures 1, 0, 2, text 1 and null. Only integer 1 succeeds. Also test a missing subject.",
+  "revision": "What if bigint reads become enabled?",
+  "answer": "The decoder must explicitly compare against 1n under that new contract.",
+  "alternative": "Enforce CHECK and NOT NULL at storage too.",
+  "mistake": "Assuming that any nonzero number grants access.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 12,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and SQL predicates",
+  "boundary": "An entitlement table stores integer 0 or 1. Missing grants and malformed rows must leave early access disabled.",
+  "reason": "Optional chaining returns undefined for an absent row. The final comparison always yields a boolean and denies unfamiliar representations.",
+  "effect": "Require the precise stored representation of a positive grant.",
+  "reference_code": "import type { DatabaseSync } from \"node:sqlite\";\nexport function enabled(db: DatabaseSync, subject: string) {\n  const grant = db.prepare(\"SELECT flag FROM grants WHERE subject = ?\").get(subject);\n  return grant?.flag === 1;\n}",
+  "mapping": "",
+  "related": "typed-badge"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "safe-board",
+  "title": "Review the scoreboard sort switch",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Identifier selection",
+  "mode": "False-positive review",
+  "files": {
+    "review.js": "function board(db, order) {\n  const clause = new Map([[\"points\", \"score DESC, id\"], [\"name\", \"name, id\"]]).get(order);\n  if (!clause) throw RangeError();\n  return db.prepare(`SELECT name, score FROM board ORDER BY ${clause} LIMIT 10`).all();\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "A reviewer worries about a dynamic scoreboard order. Only score and name are supported, and unknown keys must fail.",
+  "concept": "Distinguish interpolation of fixed SQL fragments from interpolation of a caller string.",
+  "question": "Which facts resolve the review concern?",
+  "choices": [
+    "Any template literal here permits arbitrary sorting",
+    "Only map values enter the statement text",
+    "Inherited object names cannot select an order"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify the substitution.",
+    "Compare the map keys and values.",
+    "Trace an absent key through the guard."
+  ],
+  "explanation": "A parameter represents a value, so it cannot stand in for an order expression. A private map selects complete constant fragments. The request itself never becomes SQL text.",
+  "walkthrough": "Map.get checks an explicit key. A missing key stops processing. Both fragments end in a unique tie breaker.",
+  "test": "Check both orders with tied names. Unknown and inherited-looking keys must stop before preparation.",
+  "revision": "What if the map came from a request?",
+  "answer": "The fixed-fragment guarantee would disappear. Construct the mapping in trusted application code.",
+  "alternative": "Keep two entirely separate prepared statements.",
+  "mistake": "Assuming that any template literal here permits arbitrary sorting.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 15,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and SQL predicates",
+  "boundary": "A reviewer worries about a dynamic scoreboard order. Only score and name are supported, and unknown keys must fail.",
+  "reason": "Map.get checks an explicit key. A missing key stops processing. Both fragments end in a unique tie breaker.",
+  "effect": "Distinguish interpolation of fixed SQL fragments from interpolation of a caller string.",
+  "reference_code": "function board(db, order) {\n  const clause = new Map([[\"points\", \"score DESC, id\"], [\"name\", \"name, id\"]]).get(order);\n  if (!clause) throw RangeError();\n  return db.prepare(`SELECT name, score FROM board ORDER BY ${clause} LIMIT 10`).all();\n}",
+  "mapping": "sql",
+  "related": "market-window"
+}

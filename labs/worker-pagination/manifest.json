@@ -1,0 +1,54 @@
+{
+  "id": "worker-pagination",
+  "title": "Continue a feed across tied timestamps",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Keyset pagination",
+  "mode": "Control evidence",
+  "files": {
+    "review.js": "function older(db, cursor) {\n  const sql = \"SELECT stamp, id, title FROM feed WHERE (stamp,id) < (?,?) ORDER BY stamp DESC,id DESC LIMIT 20\";\n  return db.prepare(sql).all(cursor.stamp, cursor.id);\n}"
+  },
+  "line": 1,
+  "end": 4,
+  "requirement": "Resume a public feed after an authenticated cursor with non-null integer timestamp and unique id. Both sort keys descend. The ordering keys never change.",
+  "concept": "Match the continuation predicate to every sort key.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "The cursor row reappears",
+    "Equal timestamps compare by id",
+    "Newer arrivals sort before the cursor",
+    "The cursor pins a snapshot"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Write out two equal timestamps.",
+    "Compare the strict inequality.",
+    "Check the direction of both order terms."
+  ],
+  "explanation": "A timestamp alone skips unseen rows tied at the boundary. Lexicographic tuple comparison includes the remaining smaller ids at the same timestamp and older timestamps.",
+  "walkthrough": "Both cursor values bind in sort order. The strict comparison excludes the last displayed row. Separate calls may see different commits.",
+  "test": "Seed 21 equal times with ids 1 through 21. After ids 21 through 2 the next page contains 1. Insert a newer row between reads and verify no repeat.",
+  "revision": "What if timestamps change after publication?",
+  "answer": "Rows could cross the cursor. Use immutable keys or a snapshot for reproducible reports.",
+  "alternative": "Expand the tuple comparison into an equivalent pair of predicates.",
+  "mistake": "Assuming that the cursor row reappears.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://www.sqlite.org/rowvalue.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 25,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and database error handling and consistency",
+  "boundary": "Resume a public feed after an authenticated cursor with non-null integer timestamp and unique id. Both sort keys descend. The ordering keys never change.",
+  "reason": "Both cursor values bind in sort order. The strict comparison excludes the last displayed row. Separate calls may see different commits.",
+  "effect": "Match the continuation predicate to every sort key.",
+  "reference_code": "function older(db, cursor) {\n  const sql = \"SELECT stamp, id, title FROM feed WHERE (stamp,id) < (?,?) ORDER BY stamp DESC,id DESC LIMIT 20\";\n  return db.prepare(sql).all(cursor.stamp, cursor.id);\n}",
+  "mapping": "",
+  "related": "worker-wildcard"
+}

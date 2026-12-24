@@ -1,0 +1,54 @@
+{
+  "id": "jdbc-owner",
+  "title": "Define the commit owner of a pooled unit of work",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Transaction ownership",
+  "mode": "Architecture review",
+  "files": {
+    "Review.java": "void append(Connection c, long entry) throws SQLException {\n    if (c.getAutoCommit()) throw new SQLException(\"missing unit of work\");\n    try (var p = c.prepareStatement(\"INSERT INTO journal(entry_id) VALUES (?)\")) {\n        p.setLong(1, entry);\n        p.executeUpdate();\n    }\n}",
+    "contract.md": "The pool supplies connections to a service that owns transaction boundaries. Helpers must never close or reconfigure the borrowed connection."
+  },
+  "line": 1,
+  "end": 7,
+  "requirement": "A posting helper must join a caller’s transaction without committing an unrelated ledger update. Reject connections using auto-commit.",
+  "concept": "Separate the lifetime of a statement from the transaction containing it.",
+  "question": "Which guarantees follow from these component boundaries?",
+  "choices": [
+    "Closing the prepared statement commits the transaction",
+    "The helper checks auto-commit",
+    "The caller retains rollback authority"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the precondition.",
+    "List resources created locally.",
+    "Look for a transaction boundary."
+  ],
+  "explanation": "A shared connection carries the caller’s transaction state. Changing auto-commit or committing inside a nested helper can finish unrelated work. This method closes only its local resource.",
+  "walkthrough": "The guard precedes SQL preparation. One insert participates in the current transaction. SQL errors propagate to the caller for rollback.",
+  "test": "Insert an earlier ledger item, call the helper and roll back at the caller. Verify neither row persisted. Auto-commit must fail before insertion.",
+  "revision": "Why avoid restoring auto-commit here?",
+  "answer": "Changing it to true during active work can commit the transaction.",
+  "alternative": "Pass a repository scoped to a transaction callback.",
+  "mistake": "Assuming that closing the prepared statement commits the transaction.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 28,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and database error handling and consistency",
+  "boundary": "A posting helper must join a caller’s transaction without committing an unrelated ledger update. Reject connections using auto-commit.",
+  "reason": "The guard precedes SQL preparation. One insert participates in the current transaction. SQL errors propagate to the caller for rollback.",
+  "effect": "Separate the lifetime of a statement from the transaction containing it.",
+  "reference_code": "void append(Connection c, long entry) throws SQLException {\n    if (c.getAutoCommit()) throw new SQLException(\"missing unit of work\");\n    try (var p = c.prepareStatement(\"INSERT INTO journal(entry_id) VALUES (?)\")) {\n        p.setLong(1, entry);\n        p.executeUpdate();\n    }\n}",
+  "mapping": "",
+  "related": "jdbc-batch"
+}

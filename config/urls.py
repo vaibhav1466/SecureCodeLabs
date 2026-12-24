@@ -21,6 +21,7 @@ urlpatterns = [
     path("accounts/", include("django.contrib.auth.urls")),
     path("", views.library),
     path("false-positives/", views.library, {"page": "False-positive review"}),
+    path("skills/", views.skills),
     path("apis/", views.library, {"page": "API reference"}),
     path("paths/", discovery.discover),
     path("coverage/", discovery.discover, {"page": "Coverage matrix"}),

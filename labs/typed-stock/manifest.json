@@ -1,0 +1,53 @@
+{
+  "id": "typed-stock",
+  "title": "Preserve the difference between absence and zero",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Domain results",
+  "mode": "Knowledge assessment",
+  "files": {
+    "review.ts": "import type { DatabaseSync } from \"node:sqlite\";\ntype Stock = { kind: \"absent\" } | { kind: \"found\"; units: number };\nexport function stock(db: DatabaseSync, sku: string): Stock {\n  const row = db.prepare(\"SELECT units FROM stock WHERE sku = ?\").get(sku);\n  if (!row) return { kind: \"absent\" };\n  const n = row.units;\n  if (typeof n !== \"number\" || !Number.isSafeInteger(n) || n < 0) throw Error();\n  return { kind: \"found\", units: n };\n}"
+  },
+  "line": 1,
+  "end": 9,
+  "requirement": "A stock service must distinguish missing inventory from zero on hand. Broken negative counts require operator attention.",
+  "concept": "Decode a row into a discriminated result with an explicit error path.",
+  "question": "Which statements are correct for this API?",
+  "choices": [
+    "An empty bin appears as absent",
+    "A negative quantity raises an error",
+    "The found branch includes zero"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the two result tags.",
+    "Find the check for a missing object.",
+    "Inspect the numeric range before return."
+  ],
+  "explanation": "A truthy quantity test conflates a known empty bin with missing data. A discriminated union forces consumers to handle absence before reading units.",
+  "walkthrough": "The first guard handles the absent object. The second checks a safe nonnegative integer, preserving zero. Invalid data throws.",
+  "test": "Assert distinct outcomes for missing, zero, three and minus one. Confirm an oversized stored integer never yields a rounded available quantity.",
+  "revision": "Why avoid a default quantity on decoder failure?",
+  "answer": "A default would silently convert a data quality problem into an inventory decision.",
+  "alternative": "Use a third invalid tag with mandatory handling.",
+  "mistake": "Assuming that an empty bin appears as absent.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 15,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and SQL predicates",
+  "boundary": "A stock service must distinguish missing inventory from zero on hand. Broken negative counts require operator attention.",
+  "reason": "The first guard handles the absent object. The second checks a safe nonnegative integer, preserving zero. Invalid data throws.",
+  "effect": "Decode a row into a discriminated result with an explicit error path.",
+  "reference_code": "import type { DatabaseSync } from \"node:sqlite\";\ntype Stock = { kind: \"absent\" } | { kind: \"found\"; units: number };\nexport function stock(db: DatabaseSync, sku: string): Stock {\n  const row = db.prepare(\"SELECT units FROM stock WHERE sku = ?\").get(sku);\n  if (!row) return { kind: \"absent\" };\n  const n = row.units;\n  if (typeof n !== \"number\" || !Number.isSafeInteger(n) || n < 0) throw Error();\n  return { kind: \"found\", units: n };\n}",
+  "mapping": "",
+  "related": "typed-policy"
+}

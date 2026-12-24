@@ -1,0 +1,56 @@
+{
+  "id": "go-import",
+  "title": "Keep a failed batch from escaping its transaction",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Transaction cleanup",
+  "mode": "Architecture review",
+  "files": {
+    "review.go": "func receive(ctx context.Context, db *sql.DB, depot int64, serials []string) error {\n    tx, err := db.BeginTx(ctx, nil)\n    if err != nil { return err }\n    defer tx.Rollback()\n    stmt, err := tx.PrepareContext(ctx, \"INSERT INTO stock(depot,serial) VALUES($1,$2)\")\n    if err != nil { return err }\n    defer stmt.Close()\n    for _, serial := range serials {\n        if _, err := stmt.ExecContext(ctx, depot, serial); err != nil { return err }\n    }\n    return tx.Commit()\n}",
+    "contract.md": "A validated delivery has 1 to 50 nonempty serials. The caller supplies an authorized depot. Stock enforces unique (depot,serial). No background work shares the transaction."
+  },
+  "line": 1,
+  "end": 12,
+  "requirement": "A depot accepts a bounded inventory batch. Duplicate serial numbers must reject the whole delivery. The pool may have only one connection.",
+  "concept": "Keep preparation and every execution on the transaction, even in the error path.",
+  "question": "Which guarantees follow from these component boundaries?",
+  "choices": [
+    "A successful first execution persists through later rollback",
+    "A duplicate returns before commit",
+    "The pool is never asked for a second connection",
+    "The commit error reaches the caller"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Inspect the receiver of PrepareContext.",
+    "Follow a failure halfway through the loop.",
+    "Trace deferred actions on return."
+  ],
+  "explanation": "Re-entering the pool from a transaction can wait indefinitely for its own connection under a one-connection limit. Preparing on tx keeps work inside one transaction and makes earlier inserts reversible.",
+  "walkthrough": "Deferred rollback covers preparation and execution failure. The local statement closes at scope exit. A successful commit ends the transaction and makes the deferred rollback harmless.",
+  "test": "Configure a one-connection pool. Insert two serials then a duplicate and check that neither new serial persists. Verify a later unique batch succeeds.",
+  "revision": "What if the commit response is lost?",
+  "answer": "Reconcile the unique serials against the delivery record before replaying.",
+  "alternative": "Use one set-based insert with the same uniqueness constraint.",
+  "mistake": "Assuming that a successful first execution persists through later rollback.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://go.dev/doc/database/execute-transactions",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 45,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and database error handling and consistency",
+  "boundary": "A depot accepts a bounded inventory batch. Duplicate serial numbers must reject the whole delivery. The pool may have only one connection.",
+  "reason": "Deferred rollback covers preparation and execution failure. The local statement closes at scope exit. A successful commit ends the transaction and makes the deferred rollback harmless.",
+  "effect": "Keep preparation and every execution on the transaction, even in the error path.",
+  "reference_code": "func receive(ctx context.Context, db *sql.DB, depot int64, serials []string) error {\n    tx, err := db.BeginTx(ctx, nil)\n    if err != nil { return err }\n    defer tx.Rollback()\n    stmt, err := tx.PrepareContext(ctx, \"INSERT INTO stock(depot,serial) VALUES($1,$2)\")\n    if err != nil { return err }\n    defer stmt.Close()\n    for _, serial := range serials {\n        if _, err := stmt.ExecContext(ctx, depot, serial); err != nil { return err }\n    }\n    return tx.Commit()\n}",
+  "mapping": "",
+  "related": "go-tx-stmt"
+}

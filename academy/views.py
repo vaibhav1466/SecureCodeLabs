@@ -1,5 +1,6 @@
 import json
 from difflib import ndiff
+from urllib.parse import urlencode
 
 from django import forms
 from django.conf import settings
@@ -10,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .content import catalog, grade
-from .discovery import organize, stats
+from .discovery import ORDER, organize, stats
 from .discovery import resume as suggested
 from .models import Attempt, Certificate, Workspace
 from .pedagogy import MODES
@@ -80,7 +81,10 @@ def library(request, page="Labs"):
                             sum(b["done"] for b in rows if b[field] == value),
                             sum(b[field] == value for b in rows),
                         )
-                        for value in sorted({b[field] for b in rows})
+                        for value in sorted(
+                            {b[field] for b in rows},
+                            key=ORDER.index if field == "level" else None,
+                        )
                     ],
                 )
                 for field in ("language", "level")
@@ -153,6 +157,17 @@ def lab(request, slug):
         raise Http404
     series = organize(labs.values())
     b = labs[slug]
+    course_name = request.GET.get("course")
+    course_query = ""
+    if course_name:
+        course = next((c for c in courses if c["name"] == course_name), None)
+        if not course or b not in course["steps"]:
+            raise Http404
+        ordered = [step["id"] for step in course["steps"]]
+        course_query = "?" + urlencode({"course": course_name})
+    else:
+        ordered = [step["id"] for step in series[b["url"]]]
+    return_path = request.path + course_query
     entry = next(iter(b["files"]))
     offered = options(b, request.user.pk)
     owner = dict(user=request.user, lab=b["ref"])
@@ -251,7 +266,7 @@ def lab(request, slug):
                 Attempt.objects.create(
                     **owner, answers=choices, review=form.cleaned_data, score=score
                 )
-                return redirect(request.path + "#feedback")
+                return redirect(return_path + "#feedback")
         elif action == "revision":
             if not latest or request.POST.get("attempt") != str(latest.pk):
                 return HttpResponse(status=409)
@@ -261,7 +276,7 @@ def lab(request, slug):
                 return HttpResponse(exc.messages[0], status=400)
             latest.review["self_review"] = review
             latest.save(update_fields=["review"])
-            return redirect(request.path + "#revision")
+            return redirect(return_path + "#revision")
         elif action in ("note", "hint", "save"):
             with transaction.atomic():
                 work, _ = Workspace.objects.select_for_update().get_or_create(**owner)
@@ -272,7 +287,7 @@ def lab(request, slug):
                 else:
                     work.saved = not work.saved
                 work.save()
-            return redirect(request.path + "#" + action)
+            return redirect(return_path + "#" + action)
         else:
             return HttpResponse(status=400)
     if latest and not form.is_bound and "observations" in latest.review:
@@ -281,8 +296,8 @@ def lab(request, slug):
             if latest.review.get("proposal", "").startswith("{")
             else {}
         )
+    selected = set(map(str, latest.answers)) if latest else set()
     related = labs.get(b["related"])
-    ordered = [step["id"] for step in series[b["url"]]]
     pos = ordered.index(slug)
     return render(
         request,
@@ -304,6 +319,9 @@ def lab(request, slug):
             if latest
             else [],
             total=len(ordered),
+            course_name=course_name,
+            course_query=course_query,
+            step=pos + 1,
             changes=changes,
             entry=entry,
             original=b["files"][entry],
@@ -321,7 +339,12 @@ def lab(request, slug):
             work=work,
             hints=b["hints"][: work.hints if work else 0],
             latest=latest,
-            correct=[b["choices"][i] for i in b["key"]] if latest else [],
+            feedback=[
+                (choice, i in b["key"], str(i) in selected)
+                for i, choice in enumerate(b["choices"])
+            ]
+            if latest
+            else [],
             prev=ordered[pos - 1] if pos else None,
             next=ordered[pos + 1] if pos + 1 < len(ordered) else None,
         ),
@@ -495,3 +518,31 @@ def checklist_export(request):
     response = JsonResponse({"completed": rows})
     response["Content-Disposition"] = 'attachment; filename="checklist.json"'
     return response
+
+
+@login_required
+def skills(request):
+    from .progress import skill_snapshot
+
+    dimensions, count = skill_snapshot(request.user)
+    labs, _ = index(request.user)
+    completed = [b for b in labs.values() if b["done"]]
+    activities = {
+        "Multi-file review": sum(len(b["files"]) > 1 for b in completed),
+        "Implementation practice": sum(
+            b["mode"] == "Secure implementation" for b in completed
+        ),
+        "Reporting assessments": sum(b["mode"] == "Assessment" for b in completed),
+        "Frameworks and runtimes encountered": len({b["framework"] for b in completed}),
+    }
+    return render(
+        request,
+        "skills.html",
+        dict(
+            page="Skill matrix",
+            tracks=[stats(group) for group in organize(labs.values()).values()],
+            dimensions=dimensions,
+            count=count,
+            activities=activities,
+        ),
+    )

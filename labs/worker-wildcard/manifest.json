@@ -1,0 +1,54 @@
+{
+  "id": "worker-wildcard",
+  "title": "Match literal pattern characters in a glossary",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Literal search",
+  "mode": "Regression design",
+  "files": {
+    "review.js": "function glossary(db, needle) {\n  if (typeof needle !== \"string\" || !needle.length) throw RangeError();\n  return db.prepare(\"SELECT term FROM glossary WHERE instr(term, ?) > 0 ORDER BY term LIMIT 25\").all(needle);\n}"
+  },
+  "line": 1,
+  "end": 4,
+  "requirement": "A glossary requires case-sensitive substring search. Percent and underscore are ordinary characters. Empty queries are rejected.",
+  "concept": "Distinguish expression safety from search semantics.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "A percent sign returns every entry",
+    "An empty string fails before prepare",
+    "instr looks for a literal occurrence",
+    "Binding alone disables LIKE wildcards"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the function name.",
+    "Look up its no-match result.",
+    "Check the empty-input branch."
+  ],
+  "explanation": "A bound LIKE pattern still interprets wildcard characters. instr searches the text for a literal substring and yields zero when absent. A bound needle keeps the statement fixed.",
+  "walkthrough": "The guard rejects an empty needle. Positive positions pass the filter, including a match starting at position one.",
+  "test": "Compare tax%, taxA and Tax%. Searching tax% must return just the first. Test underscore and empty text separately.",
+  "revision": "Does the row limit bound the scan?",
+  "answer": "An unindexed substring search may still visit the entire glossary.",
+  "alternative": "Use a separately indexed search service with explicit literal semantics.",
+  "mistake": "Assuming that a percent sign returns every entry.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://www.sqlite.org/lang_corefunc.html#instr",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 22,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and parameter binding and result sets",
+  "boundary": "A glossary requires case-sensitive substring search. Percent and underscore are ordinary characters. Empty queries are rejected.",
+  "reason": "The guard rejects an empty needle. Positive positions pass the filter, including a match starting at position one.",
+  "effect": "Distinguish expression safety from search semantics.",
+  "reference_code": "function glossary(db, needle) {\n  if (typeof needle !== \"string\" || !needle.length) throw RangeError();\n  return db.prepare(\"SELECT term FROM glossary WHERE instr(term, ?) > 0 ORDER BY term LIMIT 25\").all(needle);\n}",
+  "mapping": "sql",
+  "related": "worker-readonly"
+}

@@ -1,0 +1,55 @@
+{
+  "id": "jdbc-key",
+  "title": "Correlate a new claim with its generated id",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Generated keys",
+  "mode": "Control evidence",
+  "files": {
+    "Review.java": "long claim(Connection c, String label) throws SQLException {\n    String sql = \"INSERT INTO claims(label) VALUES (?)\";\n    try (var p = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {\n        p.setString(1, label);\n        if (p.executeUpdate() != 1) throw new SQLException(\"insert count\");\n        try (var keys = p.getGeneratedKeys()) {\n            if (!keys.next()) throw new SQLException(\"missing key\");\n            long id = keys.getLong(1);\n            if (keys.wasNull()) throw new SQLException(\"null key\");\n            return id;\n        }\n    }\n}",
+    "contract.md": "The tested JDBC driver returns a single numeric primary key as column one. The caller rolls back on any exception."
+  },
+  "line": 1,
+  "end": 13,
+  "requirement": "A benefits service inserts one claim. Return the database-generated key from that insert. Fail the caller’s transaction if a key is unavailable.",
+  "concept": "Use the executing statement to correlate concurrent inserts with their identifiers.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "The greatest key always belongs to this request",
+    "The statement requests generated keys",
+    "No key causes an exception",
+    "A generated key proves commit"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the creation flag.",
+    "Identify the key cursor owner.",
+    "Check the missing-row guard."
+  ],
+  "explanation": "A concurrent insert may obtain a larger id. Statement-specific generated keys correlate the returned value with the correct operation on a supporting driver.",
+  "walkthrough": "Preparation requests key capture. The update count must be one. The nested cursor checks presence and nullness before returning.",
+  "test": "Interleave two connections inserting different labels. Read each key back against its own label. Simulate an empty key cursor and require rollback by the caller.",
+  "revision": "When may the API acknowledge persistence?",
+  "answer": "Only after the caller commits successfully.",
+  "alternative": "Use a database-specific INSERT RETURNING query.",
+  "mistake": "Assuming that the greatest key always belongs to this request.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Statement.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 22,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and parameter binding and result sets",
+  "boundary": "A benefits service inserts one claim. Return the database-generated key from that insert. Fail the caller’s transaction if a key is unavailable.",
+  "reason": "Preparation requests key capture. The update count must be one. The nested cursor checks presence and nullness before returning.",
+  "effect": "Use the executing statement to correlate concurrent inserts with their identifiers.",
+  "reference_code": "long claim(Connection c, String label) throws SQLException {\n    String sql = \"INSERT INTO claims(label) VALUES (?)\";\n    try (var p = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {\n        p.setString(1, label);\n        if (p.executeUpdate() != 1) throw new SQLException(\"insert count\");\n        try (var keys = p.getGeneratedKeys()) {\n            if (!keys.next()) throw new SQLException(\"missing key\");\n            long id = keys.getLong(1);\n            if (keys.wasNull()) throw new SQLException(\"null key\");\n            return id;\n        }\n    }\n}",
+  "mapping": "",
+  "related": "jdbc-escape"
+}

@@ -40,7 +40,7 @@
   "version": "1.0.0",
   "license": "MIT",
   "synthetic": true,
-  "level": "Professional",
+  "level": "Expert",
   "minutes": 39,
   "schema": 2,
   "status": "DRAFT",
@@ -54,5 +54,6 @@
   "reference_code": "def lines(db, team, number):\n    sql = \"\"\"SELECT l.item FROM orders o\n             JOIN lines l ON l.team=o.team AND l.number=o.number\n             WHERE o.team=? AND o.number=?\n             ORDER BY l.position\"\"\"\n    return db.execute(sql, (team, number)).fetchall()",
   "walkthrough": "Lines 2–3 join both identity components. Line 4 selects the intended parent using two independent bindings. Lines 5–6 order and materialize only the requested column.",
   "mapping": "",
-  "alternatives": []
+  "alternatives": [],
+  "snippet_source": "def order_exists(db, context, number):\n    if not context.can_read_orders:\n        raise PermissionError\n    sql = \"SELECT 1 FROM orders WHERE team = ? AND number = ?\"\n    return db.execute(sql, (context.team_id, number)).fetchone() is not None"
 }

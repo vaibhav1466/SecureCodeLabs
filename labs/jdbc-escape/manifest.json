@@ -1,0 +1,53 @@
+{
+  "id": "jdbc-escape",
+  "title": "Search literal product prefixes",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Pattern escaping",
+  "mode": "Remediation explanation",
+  "files": {
+    "Review.java": "long parts(Connection c, String prefix) throws SQLException {\n    if (prefix.isEmpty()) throw new IllegalArgumentException();\n    String text = prefix.replace(\"!\", \"!!\").replace(\"%\", \"!%\").replace(\"_\", \"!_\");\n    try (var q = c.prepareStatement(\"SELECT COUNT(*) FROM parts WHERE sku LIKE ? ESCAPE '!'\")) {\n        q.setString(1, text + \"%\");\n        try (var r = q.executeQuery()) { r.next(); return r.getLong(1); }\n    }\n}"
+  },
+  "line": 1,
+  "end": 8,
+  "requirement": "A parts lookup accepts nonempty literal prefixes. Percent, underscore and the escape marker itself must match printed characters.",
+  "concept": "Separate a bound LIKE value from the wildcard semantics interpreted inside it.",
+  "question": "Which details explain why this remedy works?",
+  "choices": [
+    "Binding disables all pattern characters",
+    "The escape marker is doubled first",
+    "Only the final percent is an intentional wildcard"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the ESCAPE clause.",
+    "Trace an exclamation mark.",
+    "Inspect the appended character."
+  ],
+  "explanation": "LIKE interprets wildcard characters even in a parameter. Escaping its own escape character first avoids altering markers added for percent and underscore.",
+  "walkthrough": "The replacements are literal string operations. The final wildcard admits suffixes. The statement binds the complete pattern as one value.",
+  "test": "Search for A_%, ! and A!. Compare counts against literal prefixes under the configured database collation.",
+  "revision": "Does escaping guarantee case sensitivity?",
+  "answer": "Collation and database settings determine that separately.",
+  "alternative": "Use a driver-supported literal prefix function.",
+  "mistake": "Assuming that binding disables all pattern characters.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 20,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and parameter binding and result sets",
+  "boundary": "A parts lookup accepts nonempty literal prefixes. Percent, underscore and the escape marker itself must match printed characters.",
+  "reason": "The replacements are literal string operations. The final wildcard admits suffixes. The statement binds the complete pattern as one value.",
+  "effect": "Separate a bound LIKE value from the wildcard semantics interpreted inside it.",
+  "reference_code": "long parts(Connection c, String prefix) throws SQLException {\n    if (prefix.isEmpty()) throw new IllegalArgumentException();\n    String text = prefix.replace(\"!\", \"!!\").replace(\"%\", \"!%\").replace(\"_\", \"!_\");\n    try (var q = c.prepareStatement(\"SELECT COUNT(*) FROM parts WHERE sku LIKE ? ESCAPE '!'\")) {\n        q.setString(1, text + \"%\");\n        try (var r = q.executeQuery()) { r.next(); return r.getLong(1); }\n    }\n}",
+  "mapping": "sql",
+  "related": "jdbc-deadline"
+}

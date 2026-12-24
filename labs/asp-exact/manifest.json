@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "asp-exact",
+  "title": "Reject unknown JSON members on a payout preference",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "C#",
+  "framework": ".NET 10",
+  "topic": "Input validation",
+  "mode": "Configuration review",
+  "level": "Expert",
+  "minutes": 28,
+  "prerequisites": "C# framework configuration and testing",
+  "files": {
+    "example.cs": "[System.Text.Json.Serialization.JsonUnmappedMemberHandlingAttribute(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]\nsealed class Preference\n{\n    [System.Text.Json.Serialization.JsonPropertyName(\"cycle\")]\n    public required string? Cycle { get; init; }\n}\nstatic string Cycle(string json)\n{\n    var value = JsonSerializer.Deserialize<Preference>(json)?.Cycle;\n    return value is \"weekly\" or \"monthly\" ? value : throw new JsonException();\n}"
+  },
+  "line": 1,
+  "end": 11,
+  "concept": "Combine serializer contract enforcement with a runtime value check.",
+  "requirement": "An integration accepts one required lowercase key named cycle. Only weekly and monthly strings are valid. Unknown fields should signal schema drift.",
+  "guide": "C# on .NET 10. Imports include System, System.Text.Json and the namespaces named in the example.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Required alone excludes null JSON",
+    "Unknown members cause deserialization failure",
+    "The final guard rejects null and unsupported values",
+    "The general serializer defaults ignore key case"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the unmapped-member policy.",
+    "Distinguish presence from null.",
+    "Inspect the accepted vocabulary"
+  ],
+  "explanation": "Disallowing unmapped members reports unexpected keys instead of silently dropping them. The required property must appear but can still contain null. A final pattern checks the actual value.",
+  "walkthrough": "The example uses standalone System.Text.Json defaults, including case-sensitive names. The property annotation fixes the wire name. The result is either a recognized string or an error.",
+  "reason": "The example uses standalone System.Text.Json defaults, including case-sensitive names. The property annotation fixes the wire name. The result is either a recognized string or an error.",
+  "boundary": "An integration accepts one required lowercase key named cycle. Only weekly and monthly strings are valid. Unknown fields should signal schema drift.",
+  "effect": "Combine serializer contract enforcement with a runtime value check.",
+  "test": "Try missing cycle, explicit null, wrong casing, an extra field and both valid strings. Verify errors before calling persistence. Test a null root.",
+  "revision": "Does the unmapped-member policy reject duplicate known keys?",
+  "answer": "No. Duplicate policy requires a separate serializer option or an upstream check.",
+  "alternative": "Read a bounded token stream and enforce one occurrence per allowed name.",
+  "mistake": "Equating a required JSON property with a non-null value.",
+  "reference_code": "[System.Text.Json.Serialization.JsonUnmappedMemberHandlingAttribute(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]\nsealed class Preference\n{\n    [System.Text.Json.Serialization.JsonPropertyName(\"cycle\")]\n    public required string? Cycle { get; init; }\n}\nstatic string Cycle(string json)\n{\n    var value = JsonSerializer.Deserialize<Preference>(json)?.Cycle;\n    return value is \"weekly\" or \"monthly\" ? value : throw new JsonException();\n}",
+  "reference": "https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/missing-members",
+  "mapping": "validation",
+  "related": "asp-currency"
+}

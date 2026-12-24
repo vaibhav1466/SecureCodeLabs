@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "blazor-link",
+  "title": "Keep a product link local across rerenders",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "C#",
+  "framework": "Blazor · ASP.NET Core 10",
+  "topic": "Output encoding",
+  "mode": "Architecture review",
+  "level": "Professional",
+  "minutes": 34,
+  "prerequisites": "C# service boundaries and regression testing",
+  "files": {
+    "example.razor": "@using Microsoft.AspNetCore.WebUtilities\n<a href=\"@Target\">@ModelName</a>\n@code {\n    [Parameter] public string ModelName { get; set; } = string.Empty;\n    private string Target => QueryHelpers.AddQueryString(\"/products\", \"model\", ModelName);\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "concept": "Review query encoding, text rendering and component update timing together.",
+  "requirement": "A kiosk component generates a local product search URL from a bounded model name. The label and query must stay synchronized when the parent changes the name. No caller controls the destination.",
+  "guide": "A trusted Razor component renders untrusted string parameters. No custom markup wrappers are used.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "The product name determines the origin",
+    "The query builder handles reserved characters",
+    "The computed property uses the current parameter",
+    "The label is rendered independently as text"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Inspect the base path.",
+    "Follow the computed property during a rerender.",
+    "Compare URL serialization with component output"
+  ],
+  "explanation": "A fixed root-relative path determines the route. QueryHelpers encodes the model name as one field. Blazor renders the href property and visible text at their own boundaries. Computing the path from the current parameter prevents stale links.",
+  "walkthrough": "The parent supplies only a string. The property builds a fresh URL on access. The component’s normal rendering path updates both link text and target when the parameter changes.",
+  "reason": "The parent supplies only a string. The property builds a fresh URL on access. The component’s normal rendering path updates both link text and target when the parameter changes.",
+  "boundary": "A kiosk component generates a local product search URL from a bounded model name. The label and query must stay synchronized when the parent changes the name. No caller controls the destination.",
+  "effect": "Review query encoding, text rendering and component update timing together.",
+  "test": "Render C++ & Cases then replace it with a label containing a hash. After each render parse the href, check one model value, the same origin and exact visible text.",
+  "revision": "Does this make query parameters confidential?",
+  "answer": "No. URLs may appear in history or logs. Keep sensitive model data out of this design.",
+  "alternative": "Use a public immutable product id for navigation and display the name only as text.",
+  "mistake": "Assuming that the product name determines the origin.",
+  "reference_code": "@using Microsoft.AspNetCore.WebUtilities\n<a href=\"@Target\">@ModelName</a>\n@code {\n    [Parameter] public string ModelName { get; set; } = string.Empty;\n    private string Target => QueryHelpers.AddQueryString(\"/products\", \"model\", ModelName);\n}",
+  "reference": "https://learn.microsoft.com/en-us/aspnet/core/blazor/components/?view=aspnetcore-10.0",
+  "mapping": "",
+  "related": "net-json"
+}

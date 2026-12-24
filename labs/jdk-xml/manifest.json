@@ -1,0 +1,59 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "jdk-xml",
+  "title": "Keep partner data within XML nodes",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Java",
+  "framework": "JDK 21",
+  "topic": "Output encoding",
+  "mode": "Control evidence",
+  "level": "Advanced",
+  "minutes": 22,
+  "prerequisites": "Java request and response processing",
+  "files": {
+    "example.java": "void item(javax.xml.stream.XMLStreamWriter out, String ref, String detail)\n        throws javax.xml.stream.XMLStreamException {\n    out.writeStartElement(\"item\");\n    out.writeAttribute(\"ref\", ref);\n    out.writeCharacters(detail);\n    out.writeEndElement();\n}"
+  },
+  "line": 1,
+  "end": 7,
+  "concept": "Use the writer’s separate operations for attributes and character data.",
+  "requirement": "An export writes a reference attribute and an item description. Both inputs are valid XML 1.0 character sequences without line breaks or tabs. Element names are application constants.",
+  "guide": "Method inside a Java 21 service. Inputs may be absent. Use the indicated standard library types.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "The description is interpreted as a nested document",
+    "Attribute delimiters are handled by the writer",
+    "The caller still owns the stream"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Compare the two write methods.",
+    "Check where tag names originate.",
+    "Locate stream cleanup responsibility."
+  ],
+  "explanation": "A streaming XML writer handles quote and markup rules according to the selected operation. It does not validate the application’s entire vocabulary or guarantee all arbitrary characters are legal XML.",
+  "walkthrough": "The method opens a constant item, writes a named attribute before the content, adds character data and closes the element. The surrounding exporter owns finalization.",
+  "reason": "The method opens a constant item, writes a named attribute before the content, adds character data and closes the element. The surrounding exporter owns finalization.",
+  "boundary": "An export writes a reference attribute and an item description. Both inputs are valid XML 1.0 character sequences without line breaks or tabs. Element names are application constants.",
+  "effect": "Use the writer’s separate operations for attributes and character data.",
+  "test": "Serialize reference text containing both quote types and a description with ampersands. Parse it back and verify a single item with one matching attribute and text node.",
+  "revision": "Why avoid pre-escaping the description?",
+  "answer": "The writer would encode existing entity text again.",
+  "alternative": "Use a DOM text node and a standard XML serializer.",
+  "mistake": "Assuming that the description is interpreted as a nested document.",
+  "reference_code": "void item(javax.xml.stream.XMLStreamWriter out, String ref, String detail)\n        throws javax.xml.stream.XMLStreamException {\n    out.writeStartElement(\"item\");\n    out.writeAttribute(\"ref\", ref);\n    out.writeCharacters(detail);\n    out.writeEndElement();\n}",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.xml/javax/xml/stream/XMLStreamWriter.html",
+  "mapping": "",
+  "related": "jdk-query",
+  "citation": {
+    "file": "example.java",
+    "line": 4,
+    "prompt": "Where does the writer handle the reference as an attribute?",
+    "reason": "The attribute operation uses a constant name and a separate value."
+  }
+}

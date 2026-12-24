@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "next-structured",
+  "title": "Embed product metadata in a server component",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "JavaScript",
+  "framework": "Next.js 16 · React 19",
+  "topic": "Output encoding",
+  "mode": "Architecture review",
+  "level": "Professional",
+  "minutes": 34,
+  "prerequisites": "JavaScript service boundaries and regression testing",
+  "files": {
+    "example.jsx": "export default function ProductData({ name }) {\n  const data = { \"@context\": \"https://schema.org\", \"@type\": \"Product\", name };\n  const json = JSON.stringify(data).replace(/</g, \"\\\\u003c\");\n  return <script type=\"application/ld+json\" dangerouslySetInnerHTML={{ __html: json }} />;\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "concept": "Account for both HTML parsing and JSON serialization when generating structured data.",
+  "requirement": "A product page embeds a JSON-LD object inside a script data block. Product names can contain less-than signs and markup-like words. Preserve valid JSON without introducing an HTML closing boundary.",
+  "guide": "A server component in the Next.js App Router. All data fields are strings from an upstream service.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "JSON.stringify alone removes all literal less-than signs",
+    "The replacement emits a JSON Unicode escape",
+    "The component controls the schema keys",
+    "The escaped name round-trips through JSON.parse"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Identify which parser sees the document first.",
+    "Inspect the string after serialization.",
+    "Count the backslashes needed in the JavaScript replacement."
+  ],
+  "explanation": "A script data block is parsed as part of HTML before a JSON consumer reads it. JSON quoting alone can leave a literal less-than sign. Replacing that character with its JSON Unicode escape preserves the character after parsing while excluding it from the HTML source.",
+  "walkthrough": "The server constructs a fixed object and serializes once. The global replacement operates on that serialization. Only this context-specific result reaches the raw content property.",
+  "reason": "The server constructs a fixed object and serializes once. The global replacement operates on that serialization. Only this context-specific result reaches the raw content property.",
+  "boundary": "A product page embeds a JSON-LD object inside a script data block. Product names can contain less-than signs and markup-like words. Preserve valid JSON without introducing an HTML closing boundary.",
+  "effect": "Account for both HTML parsing and JSON serialization when generating structured data.",
+  "test": "Render names with repeated less-than signs, quotes and backslashes. Parse the HTML, verify one structured data element and confirm JSON.parse returns the original name.",
+  "revision": "Can the same string be used as an HTML attribute?",
+  "answer": "No. Attribute quoting follows different parsing rules.",
+  "alternative": "Use a maintained serializer explicitly supporting JSON embedded in HTML.",
+  "mistake": "Expecting JSON.stringify to remove every literal less-than sign.",
+  "reference_code": "export default function ProductData({ name }) {\n  const data = { \"@context\": \"https://schema.org\", \"@type\": \"Product\", name };\n  const json = JSON.stringify(data).replace(/</g, \"\\\\u003c\");\n  return <script type=\"application/ld+json\" dangerouslySetInnerHTML={{ __html: json }} />;\n}",
+  "reference": "https://nextjs.org/docs/app/guides/json-ld",
+  "mapping": "text",
+  "related": "express-json",
+  "citation": {
+    "file": "example.jsx",
+    "line": 3,
+    "prompt": "Which line removes literal less-than characters from the serialized data?",
+    "reason": "The substitution emits a JSON escape before the value reaches HTML."
+  }
+}

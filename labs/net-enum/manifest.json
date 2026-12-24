@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "net-enum",
+  "title": "Accept only named support priorities",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "C#",
+  "framework": ".NET 10",
+  "topic": "Input validation",
+  "mode": "False-positive review",
+  "level": "Beginner",
+  "minutes": 12,
+  "prerequisites": "C# conditionals and collections",
+  "files": {
+    "example.cs": "enum Priority { Normal, Urgent }\nstatic Priority ParsePriority(string? raw) => raw switch\n{\n    \"Normal\" => Priority.Normal,\n    \"Urgent\" => Priority.Urgent,\n    _ => throw new ArgumentException()\n};"
+  },
+  "line": 1,
+  "end": 7,
+  "concept": "Distinguish enum conversion from a public list of accepted spellings.",
+  "requirement": "A support form permits the exact priority names Normal and Urgent. A reviewer suggests replacing the guard with Enum.TryParse alone.",
+  "guide": "C# on .NET 10. Imports include System, System.Text.Json and the namespaces named in the example.",
+  "question": "Which facts resolve the review concern?",
+  "choices": [
+    "TryParse alone excludes numeric values",
+    "The explicit patterns reject numeric text",
+    "The method rejects unknown names"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Check the public vocabulary.",
+    "Consider numeric enum representations.",
+    "Trace the discard pattern"
+  ],
+  "explanation": "Enum parsing can accept numeric strings. Even testing whether the resulting number is defined would allow a numeric spelling of a valid member. Explicit string patterns capture the actual input contract.",
+  "walkthrough": "The switch maps two literals directly to internal values. Every other input, including null and unexpected casing, takes the exception path.",
+  "reason": "The switch maps two literals directly to internal values. Every other input, including null and unexpected casing, takes the exception path.",
+  "boundary": "A support form permits the exact priority names Normal and Urgent. A reviewer suggests replacing the guard with Enum.TryParse alone.",
+  "effect": "Distinguish enum conversion from a public list of accepted spellings.",
+  "test": "Try Normal, Urgent, 0, urgent and null. Only the two named values succeed.",
+  "revision": "Should adding an enum member change the wire contract?",
+  "answer": "Only after explicit API review. This switch keeps the vocabulary independent.",
+  "alternative": "Use an ordinal dictionary of public names and domain values.",
+  "mistake": "Accepting numeric enum spellings through TryParse.",
+  "reference_code": "enum Priority { Normal, Urgent }\nstatic Priority ParsePriority(string? raw) => raw switch\n{\n    \"Normal\" => Priority.Normal,\n    \"Urgent\" => Priority.Urgent,\n    _ => throw new ArgumentException()\n};",
+  "reference": "https://learn.microsoft.com/en-us/dotnet/api/system.enum.tryparse?view=net-10.0",
+  "mapping": "validation",
+  "related": "net-code"
+}

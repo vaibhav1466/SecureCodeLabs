@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load durations %}{% block content %}
+<a href="/paths/#courses">← Curated paths</a>
+<h1>{{ course.name }}</h1>
+<p class="lede">{{ course.description }}</p>
+<section class="spot"><div><small>{{ course.difficulty }} · {{ course.minutes|duration }} · {{ course.modules }} modules</small>
+<h2>{{ course.count }}/{{ course.steps|length }} complete</h2>Prerequisites · {{ course.prerequisites }}</div>
+<a class="btn" href="/labs/{{ course.start.id }}/?course={{ course.name|urlencode }}">{% if course.complete %}Review{% elif course.started %}Continue learning{% else %}Start learning{% endif %} →</a></section>
+{% for b in course.steps %}
+{% ifchanged b.group %}<h2>{{ b.level }}</h2>{% endifchanged %}
+<section class="result"><div><small>{{ forloop.counter|stringformat:"02d" }} · {{ b.framework }} · {{ b.minutes|duration }} · {{ b.mode }} · {{ b.status }}</small>
+<h3><a href="/labs/{{ b.id }}/?course={{ course.name|urlencode }}">{{ b.title }}</a> {% if b.done %}✓{% endif %}</h3>{{ b.requirement }}</div><a href="{{ b.url }}">{{ b.subject }} →</a></section>
+{% endfor %}{% endblock %}

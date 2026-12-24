@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "jdk-date",
+  "title": "Parse a delivery date strictly",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Java",
+  "framework": "JDK 21",
+  "topic": "Input validation",
+  "mode": "Regression design",
+  "level": "Intermediate",
+  "minutes": 16,
+  "prerequisites": "Java error handling and data types",
+  "files": {
+    "example.java": "java.time.LocalDate delivery(String raw) {\n    if (raw == null || !raw.matches(\"[0-9]{4}-[0-9]{2}-[0-9]{2}\"))\n        throw new IllegalArgumentException();\n    var fmt = java.time.format.DateTimeFormatter.ofPattern(\"uuuu-MM-dd\")\n        .withResolverStyle(java.time.format.ResolverStyle.STRICT);\n    return java.time.LocalDate.parse(raw, fmt);\n}"
+  },
+  "line": 1,
+  "end": 7,
+  "concept": "Combine an exact surface format with a strict calendar resolver.",
+  "requirement": "Delivery dates use exactly four year digits and two digits for month and day. Reject impossible dates instead of adjusting them.",
+  "guide": "Method inside a Java 21 service. The date parser accepts ISO proleptic years from 0000 through 9999 with standard decimal digits.",
+  "question": "Which outcomes should your tests require?",
+  "choices": [
+    "A non-leap February 29 becomes February 28",
+    "A valid leap day survives",
+    "A one-digit month fails"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the digit expression.",
+    "Inspect ResolverStyle.",
+    "Compare uuuu with year-of-era"
+  ],
+  "explanation": "A digit pattern checks format without checking the calendar. Strict resolution rejects invalid month lengths. The proleptic year symbol supplies the year directly rather than requiring an era.",
+  "walkthrough": "The guard rejects absent or irregular strings. Parsing builds an ISO local date only when the fields actually form a date.",
+  "reason": "The guard rejects absent or irregular strings. Parsing builds an ISO local date only when the fields actually form a date.",
+  "boundary": "Delivery dates use exactly four year digits and two digits for month and day. Reject impossible dates instead of adjusting them.",
+  "effect": "Combine an exact surface format with a strict calendar resolver.",
+  "test": "Accept 2028-02-29. Reject 2027-02-29, 2028-2-09 and trailing spaces. Check that no corrected date reaches delivery.",
+  "revision": "Is a valid date necessarily available?",
+  "answer": "Scheduling still needs a separate capacity and business calendar check.",
+  "alternative": "Use ISO_LOCAL_DATE after enforcing the four-digit shape.",
+  "mistake": "Assuming that a non-leap February 29 becomes February 28.",
+  "reference_code": "java.time.LocalDate delivery(String raw) {\n    if (raw == null || !raw.matches(\"[0-9]{4}-[0-9]{2}-[0-9]{2}\"))\n        throw new IllegalArgumentException();\n    var fmt = java.time.format.DateTimeFormatter.ofPattern(\"uuuu-MM-dd\")\n        .withResolverStyle(java.time.format.ResolverStyle.STRICT);\n    return java.time.LocalDate.parse(raw, fmt);\n}",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/format/ResolverStyle.html",
+  "mapping": "validation",
+  "related": "jak-bounds"
+}

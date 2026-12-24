@@ -1,0 +1,53 @@
+{
+  "id": "typed-badge",
+  "title": "Keep private badge attributes out of an API",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Output projection",
+  "mode": "Guided review",
+  "files": {
+    "review.ts": "import type { DatabaseSync } from \"node:sqlite\";\ntype Badge = { name: string };\nexport function badge(db: DatabaseSync, id: number): Badge | undefined {\n  const row = db.prepare(\"SELECT name FROM badges WHERE id = ?\").get(id);\n  if (typeof row?.name === \"string\") return { name: row.name };\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "requirement": "A conference badge response may contain a display name only. Staff notes stay inside the database.",
+  "concept": "Compare a TypeScript response type with a runtime field projection.",
+  "question": "Which conclusions follow from the implementation?",
+  "choices": [
+    "The interface strips extra fields at runtime",
+    "The SELECT omits notes",
+    "The new object has just one property"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the return type.",
+    "Count the selected columns.",
+    "Check the keys in the object literal."
+  ],
+  "explanation": "Structural typing allows objects with additional properties. A narrow annotation alone would leave those properties available to serialization. Selecting one column and constructing a fresh object makes the contract observable.",
+  "walkthrough": "The lookup returns no record as undefined. For a valid text name the result literal contains only name.",
+  "test": "Seed a badge with private notes. Assert exact JSON keys, then check an unknown id gives undefined.",
+  "revision": "What if a join adds another column?",
+  "answer": "The explicit response object still exposes only its named property.",
+  "alternative": "Use a serializer with an explicit allowlist.",
+  "mistake": "Assuming that the interface strips extra fields at runtime.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Apprentice",
+  "minutes": 10,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript basics and SQL SELECT",
+  "boundary": "A conference badge response may contain a display name only. Staff notes stay inside the database.",
+  "reason": "The lookup returns no record as undefined. For a valid text name the result literal contains only name.",
+  "effect": "Compare a TypeScript response type with a runtime field projection.",
+  "reference_code": "import type { DatabaseSync } from \"node:sqlite\";\ntype Badge = { name: string };\nexport function badge(db: DatabaseSync, id: number): Badge | undefined {\n  const row = db.prepare(\"SELECT name FROM badges WHERE id = ?\").get(id);\n  if (typeof row?.name === \"string\") return { name: row.name };\n}",
+  "mapping": "projection",
+  "related": "typed-coupon"
+}

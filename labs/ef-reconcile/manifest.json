@@ -1,0 +1,55 @@
+{
+  "id": "ef-reconcile",
+  "title": "Keep a direct update and audit insert together",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Explicit transactions",
+  "mode": "Architecture review",
+  "files": {
+    "Review.cs": "async Task Close(int id, Guid team, Guid actor, CancellationToken ct)\n{\n    await using var tx = await db.Database.BeginTransactionAsync(ct);\n    int n = await db.Cases.Where(c => c.Id == id && c.TeamId == team && c.Open)\n        .ExecuteUpdateAsync(s => s.SetProperty(c => c.Open, false), ct);\n    if (n != 1) throw new InvalidOperationException();\n    db.Audits.Add(new Audit { CaseId = id, Actor = actor });\n    await db.SaveChangesAsync(ct);\n    await tx.CommitAsync(ct);\n}",
+    "contract.md": "No automatic retries or ambient transaction. Case ids are globally unique. The caller authorizes the actor for the team and discards the clean request context after use."
+  },
+  "line": 1,
+  "end": 10,
+  "requirement": "A supervisor closes a case. The status change and audit record must either both persist or neither persist.",
+  "concept": "Enclose an immediately executed update and a later SaveChanges call in the same transaction.",
+  "question": "Which guarantees follow from these component boundaries?",
+  "choices": [
+    "SaveChanges alone covers the earlier direct update",
+    "The transaction starts before either write",
+    "An audit failure leaves the transaction uncommitted",
+    "The update waits for SaveChanges"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify the first database write.",
+    "Locate the transaction object.",
+    "Trace a failed audit insertion."
+  ],
+  "explanation": "ExecuteUpdateAsync takes effect at command execution. The implicit transaction of a later SaveChanges cannot include that earlier operation. An explicit transaction spans both commands.",
+  "walkthrough": "A scoped conditional update must affect exactly one case. The audit row is then saved. Disposal without commit rolls back on the stated provider before the context is discarded.",
+  "test": "Force audit validation failure in the database and read the case from a new context after disposal. Verify it remains open. A successful repeat must create exactly one audit row.",
+  "revision": "What if a retry strategy is enabled?",
+  "answer": "The complete transactional unit must run under the execution strategy with a replay policy.",
+  "alternative": "Track both changes and persist them with a single SaveChanges.",
+  "mistake": "Expecting SaveChanges to include a direct update that has already run.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/saving/transactions",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 40,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and database error handling and consistency",
+  "boundary": "A supervisor closes a case. The status change and audit record must either both persist or neither persist.",
+  "reason": "A scoped conditional update must affect exactly one case. The audit row is then saved. Disposal without commit rolls back on the stated provider before the context is discarded.",
+  "effect": "Enclose an immediately executed update and a later SaveChanges call in the same transaction.",
+  "reference_code": "async Task Close(int id, Guid team, Guid actor, CancellationToken ct)\n{\n    await using var tx = await db.Database.BeginTransactionAsync(ct);\n    int n = await db.Cases.Where(c => c.Id == id && c.TeamId == team && c.Open)\n        .ExecuteUpdateAsync(s => s.SetProperty(c => c.Open, false), ct);\n    if (n != 1) throw new InvalidOperationException();\n    db.Audits.Add(new Audit { CaseId = id, Actor = actor });\n    await db.SaveChangesAsync(ct);\n    await tx.CommitAsync(ct);\n}",
+  "mapping": "",
+  "related": "ef-rowversion"
+}

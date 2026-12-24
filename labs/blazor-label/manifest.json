@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "blazor-label",
+  "title": "Update a live label without inserting markup",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "C#",
+  "framework": "Blazor · ASP.NET Core 10",
+  "topic": "Output encoding",
+  "mode": "Guided review",
+  "level": "Beginner",
+  "minutes": 12,
+  "prerequisites": "C# conditionals and collections",
+  "files": {
+    "example.razor": "<div role=\"status\">@Message</div>\n@code {\n    [Parameter] public string Message { get; set; } = string.Empty;\n}"
+  },
+  "line": 1,
+  "end": 4,
+  "concept": "Distinguish a string parameter from a markup-bearing value in Blazor.",
+  "requirement": "A parent component updates a live announcement. The message may contain markup-like punctuation. The live region must remain intact.",
+  "guide": "A trusted Razor component renders untrusted string parameters. No custom markup wrappers are used.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Parameter annotations sanitize HTML",
+    "The child renders an ordinary string",
+    "The status region is fixed"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the parameter type.",
+    "Locate the live region.",
+    "Look for a conversion to markup"
+  ],
+  "explanation": "A Parameter attribute identifies incoming data. The string rendering path creates text content. Treating the same value as MarkupString would change the contract and require separate review.",
+  "walkthrough": "The property begins with empty text. Updates replace the bound content inside a stable region while retaining its status role.",
+  "reason": "The property begins with empty text. Updates replace the bound content inside a stable region while retaining its status role.",
+  "boundary": "A parent component updates a live announcement. The message may contain markup-like punctuation. The live region must remain intact.",
+  "effect": "Distinguish a string parameter from a markup-bearing value in Blazor.",
+  "test": "Render two successive announcements containing angle brackets. Verify one status region, the latest exact text and no additional child elements.",
+  "revision": "Does a live region guarantee every user hears each update?",
+  "answer": "No. Test timing and announcements with assistive technology.",
+  "alternative": "Use an explicitly labelled output element when that better fits the interface.",
+  "mistake": "Treating the Parameter attribute as an HTML sanitizer.",
+  "reference_code": "<div role=\"status\">@Message</div>\n@code {\n    [Parameter] public string Message { get; set; } = string.Empty;\n}",
+  "reference": "https://learn.microsoft.com/en-us/aspnet/core/blazor/components/?view=aspnetcore-10.0",
+  "mapping": "text",
+  "related": "razor-text"
+}

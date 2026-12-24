@@ -1,0 +1,8 @@
+# Writing a lab
+
+1. Start with one fictional business rule and one observable outcome. Select a framework version and link to its official reference. Use original MIT-compatible inert material. Define the caller, trusted context, response shape and assumptions.
+2. Use labs/parcel-label/manifest.json for a recognition exercise, labs/cursor-total for an implementation or labs/reading-room for a repository. Give the directory and id the same new slug. Keep the first file as the entry point. Use original one-based inclusive line numbers. Include a distinct objective, three staged hints, a specific alternative, a mistake, verification criteria and a revision question.
+3. For a single choice set single to true and provide exactly one numeric key. For implementation write a distinct snippet_source, a reference_code and optional alternatives. For a location question use citation with prompt, file, line and reason. Keep scoring evidence out of challenge text. The tests parse synthetic Python examples as syntax only.
+4. Use DRAFT. Add a related lesson, then reference the slug in paths.json. Register a new ordered series in SERIES when applicable. Keep earlier slugs, versions and key ordering stable. Changes to existing graded requirements need a new version. Update aliases and local icon assets for new technologies.
+5. Run python manage.py validate, python scripts/duplicates.py, python manage.py test and the browser suite in disposable storage. Refresh [coverage](CONTENT-COVERAGE.md). Review flagged pairs and verify references, line ranges and all branches by hand.
+6. Follow [the review policy](CONTENT-REVIEW-POLICY.md). Automated checks do not grant publication.

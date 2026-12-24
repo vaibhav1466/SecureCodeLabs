@@ -1,0 +1,53 @@
+{
+  "id": "crate-scan",
+  "title": "Read one crate by its printed code",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Value binding",
+  "mode": "Concept explanation",
+  "files": {
+    "review.js": "function locate(db, code) {\n  const query = db.prepare(\"SELECT aisle FROM crates WHERE code = ?\");\n  return query.get(code);\n}"
+  },
+  "line": 1,
+  "end": 4,
+  "requirement": "A warehouse scanner sends a text code. Return only the aisle for that unique label, preserving leading zeros.",
+  "concept": "Separate the scanner string from the statement prepared by SQLite.",
+  "question": "Which statements explain this behavior?",
+  "choices": [
+    "get parses the code as more SQL",
+    "The question mark reserves one value",
+    "The result contains only the aisle column"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the SELECT list.",
+    "Locate the question mark.",
+    "Trace code into get after prepare finishes."
+  ],
+  "explanation": "SQLite parses the fixed statement before receiving a code. The code column uses TEXT affinity so distinct printed forms remain meaningful.",
+  "walkthrough": "prepare fixes the lookup. get binds the scanner string and returns the first matching object or undefined.",
+  "test": "Store 007 and 7 on different aisles. Check both and an unknown code.",
+  "revision": "Why avoid Number(code)?",
+  "answer": "It erases the distinction between the two labels.",
+  "alternative": "Use a named SQLite parameter.",
+  "mistake": "Assuming that get parses the code as more SQL.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Apprentice",
+  "minutes": 8,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript basics and SQL SELECT",
+  "boundary": "A warehouse scanner sends a text code. Return only the aisle for that unique label, preserving leading zeros.",
+  "reason": "prepare fixes the lookup. get binds the scanner string and returns the first matching object or undefined.",
+  "effect": "Separate the scanner string from the statement prepared by SQLite.",
+  "reference_code": "function locate(db, code) {\n  const query = db.prepare(\"SELECT aisle FROM crates WHERE code = ?\");\n  return query.get(code);\n}",
+  "mapping": "sql",
+  "related": "vacant-seat"
+}

@@ -1,0 +1,59 @@
+{
+  "id": "jdbc-temperature",
+  "title": "Separate a missing reading from freezing point",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "SQL null decoding",
+  "mode": "Regression design",
+  "files": {
+    "Review.java": "OptionalInt degrees(Connection c, long station) throws SQLException {\n    try (var p = c.prepareStatement(\"SELECT degrees FROM weather WHERE station=?\")) {\n        p.setLong(1, station);\n        try (var r = p.executeQuery()) {\n            if (!r.next()) return OptionalInt.empty();\n            int value = r.getInt(1);\n            return r.wasNull() ? OptionalInt.empty() : OptionalInt.of(value);\n        }\n    }\n}"
+  },
+  "line": 1,
+  "end": 10,
+  "requirement": "A station records whole degrees or SQL NULL. No observation and a null observation both mean unavailable. Zero degrees is real data.",
+  "concept": "Associate wasNull with the most recently read column.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "A zero temperature is always missing",
+    "SQL NULL becomes empty",
+    "A stored zero remains present"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Check the empty cursor first.",
+    "Read the primitive getter contract.",
+    "Identify the getter immediately before wasNull."
+  ],
+  "explanation": "getInt returns zero for SQL NULL. Only the last-read null flag distinguishes that sentinel from the freezing point. Reading a different column in between would change the flag.",
+  "walkthrough": "After next succeeds, the method saves the primitive then immediately inspects wasNull. OptionalInt preserves a genuine zero.",
+  "test": "Read a missing station, NULL, zero and minus two. Expect empty, empty, present zero and present minus two.",
+  "revision": "Why avoid delaying wasNull?",
+  "answer": "Another getter replaces the null status.",
+  "alternative": "Use a driver supporting getObject with Integer.class.",
+  "mistake": "Assuming that a zero temperature is always missing.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/ResultSet.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 12,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and SQL predicates",
+  "boundary": "A station records whole degrees or SQL NULL. No observation and a null observation both mean unavailable. Zero degrees is real data.",
+  "reason": "After next succeeds, the method saves the primitive then immediately inspects wasNull. OptionalInt preserves a genuine zero.",
+  "effect": "Associate wasNull with the most recently read column.",
+  "reference_code": "OptionalInt degrees(Connection c, long station) throws SQLException {\n    try (var p = c.prepareStatement(\"SELECT degrees FROM weather WHERE station=?\")) {\n        p.setLong(1, station);\n        try (var r = p.executeQuery()) {\n            if (!r.next()) return OptionalInt.empty();\n            int value = r.getInt(1);\n            return r.wasNull() ? OptionalInt.empty() : OptionalInt.of(value);\n        }\n    }\n}",
+  "mapping": "",
+  "related": "jdbc-borrowed",
+  "citation": {
+    "file": "Review.java",
+    "line": 7,
+    "prompt": "Where is a database null distinguished from numeric zero?",
+    "reason": "The null flag is read before another getter can overwrite it."
+  }
+}

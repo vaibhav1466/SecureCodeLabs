@@ -1,10 +1,10 @@
 {% extends "base.html" %}{% block content %}
-<div class="crumb"><a href="/paths/">Paths</a> / <a href="/learn/{{ b.lang }}/">{{ b.language }}</a> / <a href="{{ b.url }}">{{ b.subject }}</a> / Level {{ b.number|stringformat:"02d" }} of {{ total }}</div>
+<div class="crumb"><a href="/paths/">Paths</a> / {% if course_name %}<a href="/paths/{{ course_query }}">{{ course_name }}</a> / Step {{ step }} of {{ total }}{% else %}<a href="/learn/{{ b.lang }}/">{{ b.language }}</a> / <a href="{{ b.url }}">{{ b.subject }}</a> / Level {{ b.number|stringformat:"02d" }} of {{ total }}{% endif %}</div>
 <small>{{ b.framework }} · {{ b.level }} · {{ b.minutes }} min · {{ b.status }} v{{ b.version }}</small>
 <h1>{{ b.title }}</h1>
 <div class="jump tools"><a href="#challenge">Challenge</a><a href="#review">My findings</a><a href="#hint">Hints</a><a href="#note">Notes</a>{% if latest %}<a href="#feedback">Solution</a><a href="#secure">Secure code</a><a href="#difference">Code difference</a><a href="#verification">Verification</a><a href="#references">References</a>{% endif %}</div>
-<section id="challenge" class="lesson"><small>{{ b.mode }} · {{ b.topic }}</small><p>{{ b.concept }}</p>
-<a href="/languages/#{{ b.language|slugify }}">Language basics</a> · <a href="/frameworks/">Framework controls</a> · <a href="/topics/#{{ b.topic|slugify }}">Topic guide</a>
+<section id="challenge" class="lesson"><small>{{ b.mode }} · {{ b.topic }}</small><p>{{ b.concept }}</p><p><strong>Prerequisites</strong> · {% if b.prerequisites %}{{ b.prerequisites }}{% else %}{{ b.language }} basics and familiarity with {{ b.topic|lower }}{% endif %}</p>{% if b.prerequisites %}<p>{{ b.guide }}</p>{% endif %}
+<a href="/languages/#{{ b.language|slugify }}">Language basics</a> · <a href="/paths/?framework={{ b.framework|urlencode }}">Framework exercises</a> · <a href="/frameworks/">Framework controls</a> · <a href="/topics/#{{ b.topic|slugify }}">Topic guide</a>
 {% if b.before %}<h2>Proposed change · {{ entry }}</h2><div class="twin"><div><small>Before</small><pre>{{ b.before }}</pre></div><div><small>Proposed</small><pre>{{ original }}</pre></div></div>{% endif %}
 {% if b.mode == "Assessment" %}<p>Read brief.md. Document at least one observation, a decision, limitations and verification criteria for the release owner. Written work requires self-assessment.</p>{% endif %}
 {% if b.mode == "Repository walkthrough" %}<p>Read the README first. Trace the request through each layer. Attach at least one observation to the original source and document the control that supports the requirement.</p>{% endif %}
@@ -28,5 +28,5 @@
 <button class="btn" name="action" value="submit">Submit review</button></form></section>
 <section id="hint"><h2>Hints · {{ hints|length }}/3</h2>{% for h in hints %}<p>{{ h }}</p>{% endfor %}{% if hints|length < 3 %}<form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ b.version }}"><button name="action" value="hint">Reveal next hint</button></form>{% endif %}</section></div></div>
 {% if latest %}{% include "solution.html" %}{% endif %}
-<div class="tools">{% if prev %}<a href="/labs/{{ prev }}/">← Previous level</a>{% endif %}<a href="/">All labs</a>{% if next %}<a href="/labs/{{ next }}/">Next level →</a>{% endif %}</div>
+<div class="tools">{% if prev %}<a href="/labs/{{ prev }}/{{ course_query }}">← Previous level</a>{% endif %}<a href="/">All labs</a>{% if next %}<a href="/labs/{{ next }}/{{ course_query }}">Next level →</a>{% endif %}</div>
 {% endblock %}

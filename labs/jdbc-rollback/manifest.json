@@ -1,0 +1,55 @@
+{
+  "id": "jdbc-rollback",
+  "title": "Preserve the original failure during recovery",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Exception safety",
+  "mode": "Architecture review",
+  "files": {
+    "Review.java": "interface Posting { void apply(Connection c) throws SQLException; }\nvoid finish(Connection c, Posting job) throws SQLException {\n    try {\n        job.apply(c);\n        c.commit();\n    } catch (SQLException | RuntimeException primary) {\n        try { c.rollback(); }\n        catch (SQLException secondary) {\n            if (secondary != primary) primary.addSuppressed(secondary);\n        }\n        throw primary;\n    }\n}",
+    "contract.md": "The service exclusively owns a fresh transaction with auto-commit off. Its outer boundary sanitizes client errors, invalidates uncertain connections and records restricted diagnostics."
+  },
+  "line": 1,
+  "end": 13,
+  "requirement": "A dispatch transaction can fail during posting and again during rollback. Preserve both diagnostics for restricted operations staff without returning either to clients.",
+  "concept": "Retain the initiating exception and attach secondary recovery errors.",
+  "question": "Which guarantees follow from these component boundaries?",
+  "choices": [
+    "A failed rollback proves no data persisted",
+    "The initial exception is rethrown",
+    "A rollback exception remains available to diagnostics",
+    "Commit failure is always safe to retry"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Follow the catch parameter.",
+    "Locate addSuppressed.",
+    "Check which variable is thrown."
+  ],
+  "explanation": "Recovery failures are important but should not replace the event that triggered recovery. Suppressed exceptions let operators inspect both. A commit error can leave the durable outcome uncertain.",
+  "walkthrough": "The owner calls a scoped callback and commits on success. Failure attempts rollback and attaches a distinct SQL exception. The same primary exception reaches the boundary.",
+  "test": "Simulate a posting exception plus a rollback exception. Assert primary identity and the suppressed cause. Simulate lost commit confirmation and prevent automatic replay.",
+  "revision": "What happens to an uncertain connection?",
+  "answer": "The pool owner must discard it and reconcile durable state before reuse or retry.",
+  "alternative": "Use a transaction manager with equivalent failure-preservation guarantees.",
+  "mistake": "Assuming that a failed rollback proves no data persisted.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 45,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and database error handling and consistency",
+  "boundary": "A dispatch transaction can fail during posting and again during rollback. Preserve both diagnostics for restricted operations staff without returning either to clients.",
+  "reason": "The owner calls a scoped callback and commits on success. Failure attempts rollback and attaches a distinct SQL exception. The same primary exception reaches the boundary.",
+  "effect": "Retain the initiating exception and attach secondary recovery errors.",
+  "reference_code": "interface Posting { void apply(Connection c) throws SQLException; }\nvoid finish(Connection c, Posting job) throws SQLException {\n    try {\n        job.apply(c);\n        c.commit();\n    } catch (SQLException | RuntimeException primary) {\n        try { c.rollback(); }\n        catch (SQLException secondary) {\n            if (secondary != primary) primary.addSuppressed(secondary);\n        }\n        throw primary;\n    }\n}",
+  "mapping": "",
+  "related": "jdbc-stream"
+}

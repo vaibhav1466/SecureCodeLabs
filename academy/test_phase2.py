@@ -151,7 +151,7 @@ class PhaseTwo(TestCase):
         self.assertContains(self.client.get(path), b["translations"]["hi"]["text"])
         with override_settings(PREVIEW=False):
             self.assertNotContains(
-                self.client.get(path), b["translations"]["hi"]["text"]
+                self.client.get(path), b["translations"]["hi"]["text"], status_code=404
             )
 
     def test_unprivileged_staff(self):

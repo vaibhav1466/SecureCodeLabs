@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "asp-currency",
+  "title": "Reject culture-dependent price spellings",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "C#",
+  "framework": ".NET 10",
+  "topic": "Input validation",
+  "mode": "Secure design decision",
+  "level": "Advanced",
+  "minutes": 22,
+  "prerequisites": "C# request and response processing",
+  "files": {
+    "example.cs": "static decimal Price(string? raw)\n{\n    if (raw is null || !System.Text.RegularExpressions.Regex.IsMatch(raw, @\"\\A[0-9]{1,6}\\.[0-9]{2}\\z\"))\n        throw new FormatException();\n    if (!decimal.TryParse(raw, System.Globalization.NumberStyles.AllowDecimalPoint,\n        System.Globalization.CultureInfo.InvariantCulture, out var price) || price <= 0)\n        throw new FormatException();\n    return price;\n}"
+  },
+  "line": 1,
+  "end": 9,
+  "concept": "Check the textual grammar before parsing with an invariant decimal policy.",
+  "requirement": "A machine feed sends positive prices with one to six whole digits and exactly two decimal places. Thousands separators, signs and culture-dependent delimiters are forbidden.",
+  "guide": "C# on .NET 10. Imports include System, System.Text.Json and the namespaces named in the example.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "The current server culture chooses the decimal marker",
+    "The expression excludes whitespace",
+    "TryParse receives an explicit culture",
+    "A zero amount fails"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Inspect the whole-string anchors.",
+    "Read NumberStyles.",
+    "Separate grammar from positivity"
+  ],
+  "explanation": "A numeric parser often accepts more forms than a wire format intends. The bounded pattern checks ASCII digits and a literal period before decimal conversion. Invariant culture makes the result stable on different hosts.",
+  "walkthrough": "The method rejects absent or malformed strings. Only decimal-point parsing is enabled. A successful zero conversion still fails the business rule.",
+  "reason": "The method rejects absent or malformed strings. Only decimal-point parsing is enabled. A successful zero conversion still fails the business rule.",
+  "boundary": "A machine feed sends positive prices with one to six whole digits and exactly two decimal places. Thousands separators, signs and culture-dependent delimiters are forbidden.",
+  "effect": "Check the textual grammar before parsing with an invariant decimal policy.",
+  "test": "Run under fr-FR and en-US. Assert 12.30 succeeds identically. Reject 12,30, 12.3, trailing newline, 0.00 and seven whole digits.",
+  "revision": "Why use decimal here?",
+  "answer": "Base-ten prices with this bounded scale can be represented without a binary floating-point conversion.",
+  "alternative": "Exchange integer cents with an explicitly bounded range.",
+  "mistake": "Assuming that the current server culture chooses the decimal marker.",
+  "reference_code": "static decimal Price(string? raw)\n{\n    if (raw is null || !System.Text.RegularExpressions.Regex.IsMatch(raw, @\"\\A[0-9]{1,6}\\.[0-9]{2}\\z\"))\n        throw new FormatException();\n    if (!decimal.TryParse(raw, System.Globalization.NumberStyles.AllowDecimalPoint,\n        System.Globalization.CultureInfo.InvariantCulture, out var price) || price <= 0)\n        throw new FormatException();\n    return price;\n}",
+  "reference": "https://learn.microsoft.com/en-us/dotnet/api/system.decimal.tryparse?view=net-10.0",
+  "mapping": "validation",
+  "related": "asp-seat"
+}

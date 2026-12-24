@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "asp-seat",
+  "title": "Make absence visible to validation",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "C#",
+  "framework": "ASP.NET Core 10",
+  "topic": "Input validation",
+  "mode": "Regression design",
+  "level": "Intermediate",
+  "minutes": 16,
+  "prerequisites": "C# error handling and data types",
+  "files": {
+    "example.cs": "public sealed class SeatRequest\n{\n    [System.ComponentModel.DataAnnotations.Required]\n    [System.ComponentModel.DataAnnotations.Range(1, 6)]\n    public int? Count { get; init; }\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "concept": "Use a nullable value type with separate presence and range rules.",
+  "requirement": "An API controller accepts a seat count from one through six. Omitted or explicit null counts must produce a required-field error.",
+  "guide": "ASP.NET Core MVC with standard model validation. The controller checks validation before calling application services.",
+  "question": "Which outcomes should your tests require?",
+  "choices": [
+    "A missing count silently becomes one",
+    "Zero violates Range",
+    "A null value fails Required",
+    "Six exceeds the maximum"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Compare int and nullable int.",
+    "Read both annotations.",
+    "Check API controller behavior"
+  ],
+  "explanation": "A nullable integer can represent a missing count. Required handles that case and Range handles an actual integer. Under standard ApiController behavior invalid model state produces a 400 before the action.",
+  "walkthrough": "The model exposes one initialization property. The deserializer supplies null when absent and the validator applies both annotations before business logic.",
+  "reason": "The model exposes one initialization property. The deserializer supplies null when absent and the validator applies both annotations before business logic.",
+  "boundary": "An API controller accepts a seat count from one through six. Omitted or explicit null counts must produce a required-field error.",
+  "effect": "Use a nullable value type with separate presence and range rules.",
+  "test": "Post an empty object, null count, zero, six and seven. Verify only six enters the handler and missing input produces a required error.",
+  "revision": "Do annotations run automatically when constructing the object with new?",
+  "answer": "No. The MVC validation pipeline or an explicit validation call must run.",
+  "alternative": "Use an explicit command factory with an error result.",
+  "mistake": "Assuming that a missing count silently becomes one.",
+  "reference_code": "public sealed class SeatRequest\n{\n    [System.ComponentModel.DataAnnotations.Required]\n    [System.ComponentModel.DataAnnotations.Range(1, 6)]\n    public int? Count { get; init; }\n}",
+  "reference": "https://learn.microsoft.com/en-us/aspnet/core/mvc/models/validation?view=aspnetcore-10.0",
+  "mapping": "validation",
+  "related": "net-enum"
+}

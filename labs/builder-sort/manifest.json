@@ -1,0 +1,53 @@
+{
+  "id": "builder-sort",
+  "title": "Translate a storefront sort preference",
+  "language": "PHP",
+  "framework": "Laravel 12 · PHP 8.4",
+  "topic": "Order clauses",
+  "mode": "Remediation explanation",
+  "files": {
+    "review.php": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction shelf(string $sort) {\n    $column = match ($sort) {\n        'price' => 'cents', 'label' => 'name',\n        default => throw new InvalidArgumentException(),\n    };\n    return DB::table('products')->where('visible', true)\n        ->orderBy($column)->orderBy('id')->limit(24)->get(['name', 'cents']);\n}"
+  },
+  "line": 1,
+  "end": 10,
+  "requirement": "A catalogue offers two sort preferences for visible products. Reject unknown preferences and use unique ids for ties.",
+  "concept": "Choose trusted column names before calling the Laravel query builder.",
+  "question": "Which details explain why this remedy works?",
+  "choices": [
+    "PDO can bind an order column",
+    "The match expression selects a fixed column",
+    "Unrecognized keys throw before query construction"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Locate the match.",
+    "Separate columns from values.",
+    "Inspect the final sort key."
+  ],
+  "explanation": "A placeholder binds data inside a statement. Ordering requires a known identifier. A closed match restricts the identifier choices and the final id establishes a stable order.",
+  "walkthrough": "The switch maps product terms to database names. The builder filters visible rows, orders using the mapped name and selects only public fields.",
+  "test": "Test both preferences on tied rows. Confirm hidden products stay absent and an unsupported preference never executes SQL.",
+  "revision": "How should descending order be supported?",
+  "answer": "Map an explicit preference to a controlled direction alongside the column.",
+  "alternative": "Use separate named scopes for each ordering.",
+  "mistake": "Sending a column name to PDO as a data parameter.",
+  "guide": "Laravel 12 with MySQL 8.4 InnoDB. The service supplies authenticated scope. Use the default database connection throughout each transaction.",
+  "reference": "https://laravel.com/docs/12.x/queries",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 20,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and parameter binding and result sets",
+  "boundary": "A catalogue offers two sort preferences for visible products. Reject unknown preferences and use unique ids for ties.",
+  "reason": "The switch maps product terms to database names. The builder filters visible rows, orders using the mapped name and selects only public fields.",
+  "effect": "Choose trusted column names before calling the Laravel query builder.",
+  "reference_code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction shelf(string $sort) {\n    $column = match ($sort) {\n        'price' => 'cents', 'label' => 'name',\n        default => throw new InvalidArgumentException(),\n    };\n    return DB::table('products')->where('visible', true)\n        ->orderBy($column)->orderBy('id')->limit(24)->get(['name', 'cents']);\n}",
+  "mapping": "sql",
+  "related": "pdo-stream"
+}

@@ -1,0 +1,57 @@
+{
+  "id": "typed-release",
+  "title": "Approve a versioned consent export",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Privacy capstone",
+  "mode": "Assessment",
+  "files": {
+    "review.ts": "import type { DatabaseSync } from \"node:sqlite\";\ntype Contact = { handle: string; channel: \"mail\" | \"sms\" };\nexport function contacts(db: DatabaseSync, clinic: string): Contact[] {\n  const sql = `SELECT a.handle, c.channel FROM appointments a\n    JOIN consents c ON c.clinic=a.clinic AND c.patient=a.patient\n    WHERE a.clinic=? AND c.active=1 ORDER BY a.handle LIMIT 25`;\n  return db.prepare(sql).all(clinic).map(({handle, channel}): Contact => {\n    if (typeof handle !== \"string\" || (channel !== \"mail\" && channel !== \"sms\")) throw Error(\"invalid contact\");\n    return { handle, channel };\n  });\n}",
+    "contract.md": "Consent has one row per (clinic, patient). Appointment handles are unique opaque text. The service derives clinic from authenticated scheduling permissions. Export covers only the first page and writes nothing during decoding.",
+    "brief.md": "A healthcare scheduling portal exports preferred contact channels for consenting patients in a verified clinic. Reject the entire page on an unknown channel. Only appointment handles and channels may leave the repository.\nReview assumption: the contact list remains accurate for subsequent deliveries.\nExplain the decision, identify the owning component and specify a regression check."
+  },
+  "line": 1,
+  "end": 11,
+  "requirement": "A healthcare scheduling portal exports preferred contact channels for consenting patients in a verified clinic. Reject the entire page on an unknown channel. Only appointment handles and channels may leave the repository.",
+  "concept": "Combine scoped consent filtering, an exact response shape and fail-closed decoding in one review.",
+  "question": "Which release conclusions can you defend?",
+  "choices": [
+    "The response type alone enforces consent",
+    "The join includes clinic and patient",
+    "One unknown channel aborts the page",
+    "Private patient ids stay out of the result"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Trace each join key.",
+    "List the runtime response fields.",
+    "Follow a failure on the final row."
+  ],
+  "explanation": "A clinic-local patient number needs its clinic discriminator in every join. The active consent predicate is part of the same statement, so the result reflects one read. Mapping to fresh objects prevents unselected fields from crossing the service boundary.",
+  "walkthrough": "The SQL selects only two columns and caps the page. Each row is narrowed against approved values. map throws before the caller receives a partial array. Delivery still needs a fresh consent decision if delayed.",
+  "test": "Reuse a patient number in two clinics and revoke only one consent. Assert exact keys for the authorized clinic. Add an invalid final channel and confirm the caller receives no page.",
+  "revision": "Does this authorize delivery tomorrow?",
+  "answer": "Consent may have changed. Recheck before dispatch and avoid retaining stale exports.",
+  "alternative": "Use a restricted view with the same composite join and runtime decoder.",
+  "mistake": "Assuming that the response type alone enforces consent.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 55,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and database error handling and consistency",
+  "boundary": "A healthcare scheduling portal exports preferred contact channels for consenting patients in a verified clinic. Reject the entire page on an unknown channel. Only appointment handles and channels may leave the repository.",
+  "reason": "The SQL selects only two columns and caps the page. Each row is narrowed against approved values. map throws before the caller receives a partial array. Delivery still needs a fresh consent decision if delayed.",
+  "effect": "Combine scoped consent filtering, an exact response shape and fail-closed decoding in one review.",
+  "reference_code": "import type { DatabaseSync } from \"node:sqlite\";\ntype Contact = { handle: string; channel: \"mail\" | \"sms\" };\nexport function contacts(db: DatabaseSync, clinic: string): Contact[] {\n  const sql = `SELECT a.handle, c.channel FROM appointments a\n    JOIN consents c ON c.clinic=a.clinic AND c.patient=a.patient\n    WHERE a.clinic=? AND c.active=1 ORDER BY a.handle LIMIT 25`;\n  return db.prepare(sql).all(clinic).map(({handle, channel}): Contact => {\n    if (typeof handle !== \"string\" || (channel !== \"mail\" && channel !== \"sms\")) throw Error(\"invalid contact\");\n    return { handle, channel };\n  });\n}",
+  "mapping": "projection",
+  "related": "typed-state"
+}

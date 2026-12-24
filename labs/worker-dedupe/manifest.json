@@ -1,0 +1,55 @@
+{
+  "id": "worker-dedupe",
+  "title": "Keep the first signed delivery receipt",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Idempotency",
+  "mode": "Secure design decision",
+  "files": {
+    "review.js": "function remember(db, carrier, number, payload) {\n  const insert = db.prepare(\"INSERT INTO receipts(carrier,num,body) VALUES (?,?,?) ON CONFLICT(carrier,num) DO NOTHING\");\n  return insert.run(carrier, number, payload).changes === 1;\n}",
+    "contract.md": "All three columns are NOT NULL. A unique constraint covers (carrier,num). Authentication and signature checks run before this repository call."
+  },
+  "line": 1,
+  "end": 4,
+  "requirement": "Store the first verified receipt for each carrier and delivery number. A duplicate should leave the original payload unchanged. Unrelated constraint errors must surface.",
+  "concept": "Choose the exact conflict that represents a replay.",
+  "question": "Which design decisions support this contract?",
+  "choices": [
+    "Every database error is treated as a replay",
+    "The conflict target includes carrier",
+    "A duplicate preserves the original payload",
+    "The code validates the signature"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the unique key.",
+    "Compare two carriers sharing a number.",
+    "Separate conflict handling from validation."
+  ],
+  "explanation": "A targeted conflict clause handles the intended uniqueness violation. Replacing the row would destroy evidence of the original receipt. Other invalid data should still raise errors.",
+  "walkthrough": "The caller supplies verified data. A fresh insertion changes one row. The selected conflict does nothing and reports zero.",
+  "test": "Submit a changed payload with the same key, then reuse the number under a different carrier. Expect false then true. Null payload on a fresh key must fail.",
+  "revision": "Can false prove equal payloads?",
+  "answer": "It proves a key conflict only. Compare stored content separately when equality matters.",
+  "alternative": "Persist mismatched retries to a separate review queue.",
+  "mistake": "Assuming that every database error is treated as a replay.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://www.sqlite.org/lang_upsert.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 30,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and database error handling and consistency",
+  "boundary": "Store the first verified receipt for each carrier and delivery number. A duplicate should leave the original payload unchanged. Unrelated constraint errors must surface.",
+  "reason": "The caller supplies verified data. A fresh insertion changes one row. The selected conflict does nothing and reports zero.",
+  "effect": "Choose the exact conflict that represents a replay.",
+  "reference_code": "function remember(db, carrier, number, payload) {\n  const insert = db.prepare(\"INSERT INTO receipts(carrier,num,body) VALUES (?,?,?) ON CONFLICT(carrier,num) DO NOTHING\");\n  return insert.run(carrier, number, payload).changes === 1;\n}",
+  "mapping": "",
+  "related": "worker-toggle"
+}

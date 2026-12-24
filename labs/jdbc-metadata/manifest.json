@@ -1,0 +1,55 @@
+{
+  "id": "jdbc-metadata",
+  "title": "Verify an export view before streaming",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Schema drift",
+  "mode": "Configuration review",
+  "files": {
+    "Review.java": "void checkExport(ResultSet rows) throws SQLException {\n    var m = rows.getMetaData();\n    if (m.getColumnCount() != 2 || !\"code\".equals(m.getColumnLabel(1))\n        || !\"cents\".equals(m.getColumnLabel(2)) || m.getColumnType(2) != Types.INTEGER)\n        throw new SQLException(\"unexpected export schema\");\n}",
+    "contract.md": "The driver preserves quoted lowercase labels. The serializer accepts only a validated open cursor. The service owns the cursor and closes it on rejection."
+  },
+  "line": 1,
+  "end": 6,
+  "requirement": "A partner import expects exactly two columns in a fixed order and a numeric second column. Stop before writing the first byte on schema drift.",
+  "concept": "Check JDBC result labels, position and type before delegating to a serializer.",
+  "question": "Which statements describe the configured behavior?",
+  "choices": [
+    "An empty cursor has no metadata",
+    "An extra column fails validation",
+    "Column labels are checked in order",
+    "Labels establish data provenance"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the number check.",
+    "Compare label and position.",
+    "Inspect the JDBC type constant."
+  ],
+  "explanation": "An export with extra columns or shifted positions can violate a consumer contract even if all rows are empty. Result metadata describes the selected output independently of cursor position.",
+  "walkthrough": "The method checks the count before indexing. It uses the driver-reported aliases and integer type. It cannot verify that the aliases contain the intended business values.",
+  "test": "Check empty conforming data, a third column, swapped labels and cents reported as text. Require validation failure before the writer starts for all drift cases.",
+  "revision": "Could a misleading alias pass?",
+  "answer": "Yes. The query definition still requires an independent review.",
+  "alternative": "Select only approved fields from a versioned database view.",
+  "mistake": "Assuming that an empty cursor has no metadata.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/ResultSetMetaData.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 30,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and database error handling and consistency",
+  "boundary": "A partner import expects exactly two columns in a fixed order and a numeric second column. Stop before writing the first byte on schema drift.",
+  "reason": "The method checks the count before indexing. It uses the driver-reported aliases and integer type. It cannot verify that the aliases contain the intended business values.",
+  "effect": "Check JDBC result labels, position and type before delegating to a serializer.",
+  "reference_code": "void checkExport(ResultSet rows) throws SQLException {\n    var m = rows.getMetaData();\n    if (m.getColumnCount() != 2 || !\"code\".equals(m.getColumnLabel(1))\n        || !\"cents\".equals(m.getColumnLabel(2)) || m.getColumnType(2) != Types.INTEGER)\n        throw new SQLException(\"unexpected export schema\");\n}",
+  "mapping": "",
+  "related": "jdbc-owner"
+}

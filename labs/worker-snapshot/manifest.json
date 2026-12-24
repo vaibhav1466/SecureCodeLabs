@@ -1,0 +1,56 @@
+{
+  "id": "worker-snapshot",
+  "title": "Keep a count and subtotal in one snapshot",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Read consistency",
+  "mode": "Regression design",
+  "files": {
+    "review.js": "function approved(db) {\n  db.exec(\"BEGIN\");\n  try {\n    const count = db.prepare(\"SELECT count(*) AS n FROM claims WHERE approved=1\").get();\n    const sum = db.prepare(\"SELECT coalesce(sum(cents),0) AS total FROM claims WHERE approved=1\").get();\n    db.exec(\"COMMIT\");\n    return { ...count, ...sum };\n  } catch (error) {\n    if (db.isTransaction) db.exec(\"ROLLBACK\");\n    throw error;\n  }\n}",
+    "contract.md": "No ambient transaction. Monetary totals fit safe integers. The worker discards a connection if rollback fails."
+  },
+  "line": 1,
+  "end": 12,
+  "requirement": "Two report components count and price approved claims. They must observe one committed state despite concurrent approvals.",
+  "concept": "Bind multiple reads to the same connection and transaction lifetime.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "BEGIN immediately fixes a deferred read snapshot",
+    "The first read establishes the snapshot",
+    "Both components use the same handle",
+    "The result leaves only after COMMIT"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Identify the first actual read.",
+    "Follow the handle through both queries.",
+    "Find every exit after BEGIN."
+  ],
+  "explanation": "A deferred transaction starts its read snapshot at the first read. Keeping that transaction open across the second statement preserves consistency. An intervening writer may be delayed depending on journal mode.",
+  "walkthrough": "The synchronous function holds a private handle. It materializes both results before committing and rolls back failures while a transaction remains active.",
+  "test": "In WAL mode approve another claim from a second connection after the first read. Verify both results reflect the earlier set. A later run must see the new approval.",
+  "revision": "Can two pooled connections share this guarantee automatically?",
+  "answer": "Each connection has its own transaction state.",
+  "alternative": "Combine the two aggregates into one SELECT when the report permits.",
+  "mistake": "Assuming a deferred BEGIN fixes the snapshot before the first read.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://www.sqlite.org/lang_transaction.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 40,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and database error handling and consistency",
+  "boundary": "Two report components count and price approved claims. They must observe one committed state despite concurrent approvals.",
+  "reason": "The synchronous function holds a private handle. It materializes both results before committing and rolls back failures while a transaction remains active.",
+  "effect": "Bind multiple reads to the same connection and transaction lifetime.",
+  "reference_code": "function approved(db) {\n  db.exec(\"BEGIN\");\n  try {\n    const count = db.prepare(\"SELECT count(*) AS n FROM claims WHERE approved=1\").get();\n    const sum = db.prepare(\"SELECT coalesce(sum(cents),0) AS total FROM claims WHERE approved=1\").get();\n    db.exec(\"COMMIT\");\n    return { ...count, ...sum };\n  } catch (error) {\n    if (db.isTransaction) db.exec(\"ROLLBACK\");\n    throw error;\n  }\n}",
+  "mapping": "",
+  "related": "worker-chunk"
+}

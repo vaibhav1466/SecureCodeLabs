@@ -1,0 +1,59 @@
+{
+  "id": "meter-bigint",
+  "title": "Deliver exact meter readings to a JSON queue",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Integer fidelity",
+  "mode": "Regression design",
+  "files": {
+    "review.js": "function reading(db, id) {\n  const stmt = db.prepare(\"SELECT total FROM meters WHERE id = ?\");\n  stmt.setReadBigInts(true);\n  return stmt.get(id).total.toString();\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "Energy meters store non-null signed 64-bit totals. The queue accepts decimal strings. Keep every digit for a known meter.",
+  "concept": "Choose the result representation before fetching a large integer.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "The queue receives a raw bigint",
+    "The read setting precedes get",
+    "Adjacent large integers yield distinct strings"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the conversion boundary.",
+    "JavaScript numbers have limited integer precision.",
+    "Read as bigint before calling toString."
+  ],
+  "explanation": "A string made from an already rounded value cannot recover its original digits. Configuring this statement changes integer decoding before JavaScript receives the total.",
+  "walkthrough": "The first call prepares an exact lookup. setReadBigInts changes the result type. Decimal conversion produces JSON-compatible text.",
+  "test": "Store 9007199254740992 and 9007199254740993 on two meters. Verify distinct decimal strings survive JSON serialization.",
+  "revision": "Does this change other statements?",
+  "answer": "The setting belongs to the individual prepared statement.",
+  "alternative": "Project CAST(total AS TEXT) from SQLite.",
+  "mistake": "Assuming that the queue receives a raw bigint.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 12,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and SQL predicates",
+  "boundary": "Energy meters store non-null signed 64-bit totals. The queue accepts decimal strings. Keep every digit for a known meter.",
+  "reason": "The first call prepares an exact lookup. setReadBigInts changes the result type. Decimal conversion produces JSON-compatible text.",
+  "effect": "Choose the result representation before fetching a large integer.",
+  "reference_code": "function reading(db, id) {\n  const stmt = db.prepare(\"SELECT total FROM meters WHERE id = ?\");\n  stmt.setReadBigInts(true);\n  return stmt.get(id).total.toString();\n}",
+  "mapping": "",
+  "related": "vacant-seat",
+  "citation": {
+    "file": "review.js",
+    "line": 3,
+    "prompt": "Where is the integer result mode selected?",
+    "reason": "The switch is set before SQLite decodes the integer."
+  }
+}

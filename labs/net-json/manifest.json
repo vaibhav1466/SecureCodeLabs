@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "net-json",
+  "title": "Preserve Unicode in a JSON-only response",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "C#",
+  "framework": ".NET 10",
+  "topic": "Output encoding",
+  "mode": "Configuration review",
+  "level": "Expert",
+  "minutes": 28,
+  "prerequisites": "C# framework configuration and testing",
+  "files": {
+    "example.cs": "static byte[] Payload(string label) =>\n    JsonSerializer.SerializeToUtf8Bytes(new { label });"
+  },
+  "line": 1,
+  "end": 2,
+  "concept": "Choose regression expectations based on JSON meaning instead of a particular escape spelling.",
+  "requirement": "An integration handles JSON as UTF-8. Consumers compare decoded labels, including non-Latin characters. The response is never inserted into HTML.",
+  "guide": "C# on .NET 10. Imports include System, System.Text.Json and the namespaces named in the example.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Every non-ASCII character must be lost",
+    "UTF-8 bytes contain valid JSON",
+    "Unicode escapes recover the original string after parsing"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the serializer method.",
+    "Separate transport bytes from parsed strings.",
+    "Inspect the anonymous object’s keys"
+  ],
+  "explanation": "System.Text.Json can represent characters with escape sequences. Those sequences are part of the JSON grammar. A conforming decoder reconstructs the same well-formed Unicode string, so tests should compare decoded values.",
+  "walkthrough": "The method selects a single public label and produces bytes using standard serializer settings. The HTTP adapter supplies application/json and sends the bytes without another transformation.",
+  "reason": "The method selects a single public label and produces bytes using standard serializer settings. The HTTP adapter supplies application/json and sends the bytes without another transformation.",
+  "boundary": "An integration handles JSON as UTF-8. Consumers compare decoded labels, including non-Latin characters. The response is never inserted into HTML.",
+  "effect": "Choose regression expectations based on JSON meaning instead of a particular escape spelling.",
+  "test": "Round-trip Japanese text, an emoji, quotes and a newline through JsonDocument. Assert one label with the original value and verify the HTTP media type.",
+  "revision": "Does valid JSON imply safe HTML embedding?",
+  "answer": "No. A browser embedding context has additional parsing rules.",
+  "alternative": "Use the framework JSON result helper with an explicit response DTO.",
+  "mistake": "Assuming that every non-ASCII character must be lost.",
+  "reference_code": "static byte[] Payload(string label) =>\n    JsonSerializer.SerializeToUtf8Bytes(new { label });",
+  "reference": "https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/character-encoding",
+  "mapping": "",
+  "related": "net-builder"
+}

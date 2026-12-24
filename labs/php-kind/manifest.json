@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "php-kind",
+  "title": "Reject a non-list seating request",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "PHP",
+  "framework": "Native PHP 8.4",
+  "topic": "Input validation",
+  "mode": "Guided review",
+  "level": "Beginner",
+  "minutes": 12,
+  "prerequisites": "PHP conditionals and collections",
+  "files": {
+    "example.php": "<?php\nfunction seatNumbers(mixed $seats): array {\n    if (!is_array($seats) || !array_is_list($seats) || !$seats)\n        throw new InvalidArgumentException();\n    foreach ($seats as $seat) {\n        if (!is_int($seat) || $seat <= 0) throw new InvalidArgumentException();\n    }\n    return $seats;\n}"
+  },
+  "line": 1,
+  "end": 9,
+  "concept": "Distinguish PHP list structure from arbitrary array membership.",
+  "requirement": "A booking form supplies ordered seat numbers as a PHP array. Reject gaps and associative keys before checking the positive integer values.",
+  "guide": "PHP 8.4. The domain service receives a decoded PHP array. This check defines in-memory structure only.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Every PHP array is a list",
+    "An empty list fails",
+    "Sparse numeric keys fail"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Inspect the shape predicate.",
+    "Consider keys starting at one.",
+    "Check the independent empty case."
+  ],
+  "explanation": "PHP arrays can represent maps and lists. array_is_list requires consecutive integer keys starting at zero. It also accepts an empty list, so the product’s minimum size needs its own test.",
+  "walkthrough": "The guard checks container type, list order and nonempty input. The loop rejects numeric strings and nonpositive numbers.",
+  "reason": "The guard checks container type, list order and nonempty input. The loop rejects numeric strings and nonpositive numbers.",
+  "boundary": "A booking form supplies ordered seat numbers as a PHP array. Reject gaps and associative keys before checking the positive integer values.",
+  "effect": "Distinguish PHP list structure from arbitrary array membership.",
+  "test": "Test [4,8], an array beginning at key one, an empty array and a string element. Only the dense integer list passes.",
+  "revision": "Can this recover the original JSON container type?",
+  "answer": "Associative JSON decoding may erase that distinction. Validate the wire shape before such conversion when required.",
+  "alternative": "Represent ordered seats with a typed collection factory.",
+  "mistake": "Assuming that every PHP array is a list.",
+  "reference_code": "<?php\nfunction seatNumbers(mixed $seats): array {\n    if (!is_array($seats) || !array_is_list($seats) || !$seats)\n        throw new InvalidArgumentException();\n    foreach ($seats as $seat) {\n        if (!is_int($seat) || $seat <= 0) throw new InvalidArgumentException();\n    }\n    return $seats;\n}",
+  "reference": "https://www.php.net/manual/en/function.array-is-list.php",
+  "mapping": "validation",
+  "related": "php-zero"
+}

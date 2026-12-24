@@ -1,0 +1,53 @@
+{
+  "id": "jdbc-deadline",
+  "title": "Budget rows and query time independently",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Statement budgets",
+  "mode": "Configuration review",
+  "files": {
+    "Review.java": "List<Long> tickets(Connection c) throws SQLException {\n    try (var p = c.prepareStatement(\"SELECT id FROM tickets WHERE closed IS NULL ORDER BY id\")) {\n        p.setMaxRows(25);\n        p.setQueryTimeout(3);\n        var ids = new ArrayList<Long>();\n        try (var r = p.executeQuery()) {\n            while (r.next()) ids.add(r.getLong(1));\n        }\n        return ids;\n    }\n}"
+  },
+  "line": 1,
+  "end": 11,
+  "requirement": "An operations console lists at most 25 unresolved tickets in unique id order. Request a three-second JDBC timeout from a compatible driver.",
+  "concept": "Distinguish a result cap from an execution deadline.",
+  "question": "Which statements describe the configured behavior?",
+  "choices": [
+    "The row cap guarantees a three-second response",
+    "Both settings precede execution",
+    "A timeout exception propagates to the service"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Inspect each setter.",
+    "Identify which units are seconds.",
+    "Separate execution from network delivery."
+  ],
+  "explanation": "A row limit bounds exposed result size. A query timeout asks the driver to interrupt long execution. Neither bounds queue time, connection acquisition and response serialization together.",
+  "walkthrough": "Both controls are set before the cursor opens. Local resources close on failure. Only a fully collected list is returned.",
+  "test": "Use 30 matching tickets and assert the first 25 ids. Simulate a driver timeout and expect an exception with no partial list.",
+  "revision": "Can setFetchSize replace setMaxRows?",
+  "answer": "Fetch size hints at transfer chunks and does not define a result cap.",
+  "alternative": "Add a database-level row limit as well.",
+  "mistake": "Assuming that the row cap guarantees a three-second response.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Statement.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 18,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and parameter binding and result sets",
+  "boundary": "An operations console lists at most 25 unresolved tickets in unique id order. Request a three-second JDBC timeout from a compatible driver.",
+  "reason": "Both controls are set before the cursor opens. Local resources close on failure. Only a fully collected list is returned.",
+  "effect": "Distinguish a result cap from an execution deadline.",
+  "reference_code": "List<Long> tickets(Connection c) throws SQLException {\n    try (var p = c.prepareStatement(\"SELECT id FROM tickets WHERE closed IS NULL ORDER BY id\")) {\n        p.setMaxRows(25);\n        p.setQueryTimeout(3);\n        var ids = new ArrayList<Long>();\n        try (var r = p.executeQuery()) {\n            while (r.next()) ids.add(r.getLong(1));\n        }\n        return ids;\n    }\n}",
+  "mapping": "limit",
+  "related": "jdbc-currency"
+}

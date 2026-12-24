@@ -1,0 +1,54 @@
+{
+  "id": "builder-lease",
+  "title": "Serialize a locker assignment",
+  "language": "PHP",
+  "framework": "Laravel 12 · PHP 8.4",
+  "topic": "Pessimistic locking",
+  "mode": "Secure design decision",
+  "files": {
+    "review.php": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction allocate(int $depot, int $id, int $member): bool {\n    return DB::transaction(function () use ($depot, $id, $member) {\n        $row = DB::table('lockers')->where('depot', $depot)->where('id', $id)\n            ->lockForUpdate()->first();\n        if (!$row || $row->member !== null) return false;\n        DB::table('lockers')->where('id', $id)->update(['member' => $member]);\n        DB::table('checkout')->insert(['locker' => $id, 'member' => $member]);\n        return true;\n    });\n}",
+    "contract.md": "Authorized clerks supply an eligible member. Locker ids are globally unique. Both tables use the same transactional connection. Lock timeouts propagate as failures."
+  },
+  "line": 1,
+  "end": 12,
+  "requirement": "A depot must allocate a particular locker only once. The allocation and checkout journal entry are one unit. Contending clerks should see the committed assignment.",
+  "concept": "Hold a row lock across the decision and the journal write.",
+  "question": "Which design decisions support this contract?",
+  "choices": [
+    "The lock persists after the transaction callback returns",
+    "The second clerk waits for a conflicting row lock",
+    "A journal exception triggers rollback"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the callback boundary.",
+    "Trace an already occupied locker.",
+    "Follow the final insert failure."
+  ],
+  "explanation": "A locking read inside the transaction keeps competing writers from making the same decision on the selected row. Locking outside a transaction would not cover subsequent operations.",
+  "walkthrough": "The method scopes the lookup by depot and id, checks occupancy and changes the locked record. A thrown insert error unwinds the transaction before a true result reaches the caller.",
+  "test": "Run two connections against a free locker. Expect one assignment and journal record. Force journal rejection and verify no assignment persists.",
+  "revision": "Why does the update use id alone?",
+  "answer": "The contract guarantees a globally unique immutable locker id already checked under lock.",
+  "alternative": "Use an atomic conditional update and verify its count in the same transaction.",
+  "mistake": "Assuming that the lock persists after the transaction callback returns.",
+  "guide": "Laravel 12 with MySQL 8.4 InnoDB. The service supplies authenticated scope. Use the default database connection throughout each transaction.",
+  "reference": "https://laravel.com/docs/12.x/queries",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 40,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and database error handling and consistency",
+  "boundary": "A depot must allocate a particular locker only once. The allocation and checkout journal entry are one unit. Contending clerks should see the committed assignment.",
+  "reason": "The method scopes the lookup by depot and id, checks occupancy and changes the locked record. A thrown insert error unwinds the transaction before a true result reaches the caller.",
+  "effect": "Hold a row lock across the decision and the journal write.",
+  "reference_code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction allocate(int $depot, int $id, int $member): bool {\n    return DB::transaction(function () use ($depot, $id, $member) {\n        $row = DB::table('lockers')->where('depot', $depot)->where('id', $id)\n            ->lockForUpdate()->first();\n        if (!$row || $row->member !== null) return false;\n        DB::table('lockers')->where('id', $id)->update(['member' => $member]);\n        DB::table('checkout')->insert(['locker' => $id, 'member' => $member]);\n        return true;\n    });\n}",
+  "mapping": "",
+  "related": "builder-chunks"
+}

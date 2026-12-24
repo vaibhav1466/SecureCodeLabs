@@ -1,0 +1,54 @@
+{
+  "id": "typed-report",
+  "title": "Pass a restricted reader to a report plugin",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Capability boundaries",
+  "mode": "Architecture review",
+  "files": {
+    "review.ts": "import type { DatabaseSync } from \"node:sqlite\";\nexport function reader(db: DatabaseSync, workspace: string) {\n  const q = db.prepare(\"SELECT count(*) AS n FROM tasks WHERE workspace=? AND closed IS NULL\");\n  return Object.freeze({ open: () => q.get(workspace)?.n });\n}",
+    "contract.md": "The host owns the database. Plugins are trusted internal modules with no direct database dependency. Workspace is an immutable authenticated identifier."
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "An internal reporting component needs an open-task count for its own workspace. Its API must offer no general query method.",
+  "concept": "Capture the trusted workspace in a closure and expose only one aggregate.",
+  "question": "Which guarantees follow from these component boundaries?",
+  "choices": [
+    "Readonly alone prevents arbitrary SQL",
+    "No workspace argument is accepted by the returned method",
+    "The caller receives no database field"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Inspect the factory parameters.",
+    "List returned properties.",
+    "Determine which id the method binds."
+  ],
+  "explanation": "A narrow interface only constrains type-checked use. The runtime object here also omits the handle and closes over the selected workspace. This limits accidental authority in cooperating code.",
+  "walkthrough": "The factory prepares one operation. Its method binds a captured string. Freezing prevents object-property replacement but does not sandbox code.",
+  "test": "Create readers for two workspaces with different counts. Check exact public keys and verify each count remains scoped after creating the other reader.",
+  "revision": "Is this safe isolation for hostile plugins?",
+  "answer": "No. Same-process code can access other capabilities. Isolate untrusted components separately.",
+  "alternative": "Provide a service endpoint returning only the aggregate.",
+  "mistake": "Confusing a Readonly annotation with a runtime capability boundary.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 28,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and database error handling and consistency",
+  "boundary": "An internal reporting component needs an open-task count for its own workspace. Its API must offer no general query method.",
+  "reason": "The factory prepares one operation. Its method binds a captured string. Freezing prevents object-property replacement but does not sandbox code.",
+  "effect": "Capture the trusted workspace in a closure and expose only one aggregate.",
+  "reference_code": "import type { DatabaseSync } from \"node:sqlite\";\nexport function reader(db: DatabaseSync, workspace: string) {\n  const q = db.prepare(\"SELECT count(*) AS n FROM tasks WHERE workspace=? AND closed IS NULL\");\n  return Object.freeze({ open: () => q.get(workspace)?.n });\n}",
+  "mapping": "",
+  "related": "typed-patch"
+}

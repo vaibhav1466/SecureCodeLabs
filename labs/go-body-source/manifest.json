@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "go-body-source",
+  "title": "Keep route and form identities separate",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Go",
+  "framework": "Go 1.26 · net/http",
+  "topic": "Input validation",
+  "mode": "Architecture review",
+  "level": "Professional",
+  "minutes": 34,
+  "prerequisites": "Go service boundaries and regression testing",
+  "files": {
+    "example.go": "var destination = regexp.MustCompile(`^[A-Z]{3}[0-9]{4}$`)\nfunc transferPreview(w http.ResponseWriter, r *http.Request) {\n    typ, _, err := mime.ParseMediaType(r.Header.Get(\"Content-Type\"))\n    if r.Method != http.MethodPost || err != nil || typ != \"application/x-www-form-urlencoded\" {\n        w.WriteHeader(400); return\n    }\n    r.Body = http.MaxBytesReader(w, r.Body, 2048)\n    if err := r.ParseForm(); err != nil { w.WriteHeader(400); return }\n    values := r.PostForm[\"destination\"]\n    if len(r.PostForm) != 1 || len(values) != 1 || !destination.MatchString(values[0]) {\n        w.WriteHeader(400); return\n    }\n    w.WriteHeader(204)\n}"
+  },
+  "line": 1,
+  "end": 14,
+  "concept": "Choose the authoritative input source before enforcing cardinality and syntax.",
+  "requirement": "A transfer preview accepts only a URL-encoded POST body containing exactly one destination field. Query parameters may carry navigation settings but must never supply the destination. Limit reads to 2 KiB.",
+  "guide": "Go HTTP handler excerpt with standard library imports. Validation finishes before sending a success response.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "A query-only destination satisfies this handler",
+    "PostForm isolates body parameters",
+    "Body parse failures stop processing",
+    "Unexpected body fields fail"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Identify the media type gate.",
+    "Compare Form with PostForm.",
+    "Check both map size and slice length"
+  ],
+  "explanation": "ParseForm populates merged and body-only collections. Reading PostForm avoids accidental fallback to query values. Both the key count and number of values matter because a repeated key still occupies one map entry.",
+  "walkthrough": "The handler verifies method and media type, installs the byte budget and rejects parsing errors. It reads only the body collection and requires one well-formed destination. Account authorization remains downstream.",
+  "reason": "The handler verifies method and media type, installs the byte budget and rejects parsing errors. It reads only the body collection and requires one well-formed destination. Account authorization remains downstream.",
+  "boundary": "A transfer preview accepts only a URL-encoded POST body containing exactly one destination field. Query parameters may carry navigation settings but must never supply the destination. Limit reads to 2 KiB.",
+  "effect": "Choose the authoritative input source before enforcing cardinality and syntax.",
+  "test": "Send a query-only destination, a conflicting query and valid body, repeated body keys, an extra key and an oversized body. Only the request with one valid body field succeeds regardless of query.",
+  "revision": "Would PostFormValue preserve these guarantees?",
+  "answer": "It returns one string and ignores parsing errors. Explicit parsing is required here.",
+  "alternative": "Use a typed, size-limited single-source JSON command contract.",
+  "mistake": "Assuming that a query-only destination satisfies this handler.",
+  "reference_code": "var destination = regexp.MustCompile(`^[A-Z]{3}[0-9]{4}$`)\nfunc transferPreview(w http.ResponseWriter, r *http.Request) {\n    typ, _, err := mime.ParseMediaType(r.Header.Get(\"Content-Type\"))\n    if r.Method != http.MethodPost || err != nil || typ != \"application/x-www-form-urlencoded\" {\n        w.WriteHeader(400); return\n    }\n    r.Body = http.MaxBytesReader(w, r.Body, 2048)\n    if err := r.ParseForm(); err != nil { w.WriteHeader(400); return }\n    values := r.PostForm[\"destination\"]\n    if len(r.PostForm) != 1 || len(values) != 1 || !destination.MatchString(values[0]) {\n        w.WriteHeader(400); return\n    }\n    w.WriteHeader(204)\n}",
+  "reference": "https://pkg.go.dev/net/http",
+  "mapping": "validation",
+  "related": "go-decoder",
+  "citation": {
+    "file": "example.go",
+    "line": 9,
+    "prompt": "Where does the handler choose body data over merged parameters?",
+    "reason": "PostForm supplies only parsed form-body values."
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "go-consistent",
+  "title": "Reconcile a ledger in a read-only snapshot",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Isolation levels",
+  "mode": "Regression design",
+  "files": {
+    "review.go": "func balanced(ctx context.Context, db *sql.DB, account int64) (bool, error) {\n    opts := &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true}\n    tx, err := db.BeginTx(ctx, opts)\n    if err != nil { return false, err }\n    defer tx.Rollback()\n    var stored, actual int64\n    err = tx.QueryRowContext(ctx, \"SELECT cents FROM accounts WHERE id=$1\", account).Scan(&stored)\n    if err != nil { return false, err }\n    err = tx.QueryRowContext(ctx, \"SELECT coalesce(sum(delta),0) FROM journal WHERE account=$1\", account).Scan(&actual)\n    if err != nil { return false, err }\n    if err := tx.Commit(); err != nil { return false, err }\n    return stored == actual, nil\n}",
+    "contract.md": "The reconciliation job has read-only authorization. Balances begin at zero. Every delta is represented in the journal and totals fit signed 64-bit integers."
+  },
+  "line": 1,
+  "end": 13,
+  "requirement": "A nightly check compares a stored account total with its journal. Writers update both atomically. Do not raise an alert because a writer committed between the reads.",
+  "concept": "Ask the driver for one repeatable read transaction and reject unsupported isolation.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "Two ordinary pooled reads provide one snapshot",
+    "The comparison uses one transaction",
+    "A rejected isolation level prevents a misleading result"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Look at TxOptions.",
+    "Find the first read.",
+    "Compare both receivers with db"
+  ],
+  "explanation": "PostgreSQL repeatable read gives successive queries a consistent snapshot. Read-only intent also documents that reconciliation should not mutate the accounts. The driver must support both options.",
+  "walkthrough": "The code stops if BeginTx fails. Both scans use the transaction. Commit failure returns an error instead of reporting a mismatch.",
+  "test": "Commit a balanced journal update between reads and expect equality. Seed genuine drift and expect false without error. Reject unsupported isolation in a driver double.",
+  "revision": "Can repeatable read repair drift?",
+  "answer": "It makes the comparison coherent. Remediation still needs a separate audited operation.",
+  "alternative": "Compute both values in a single scoped statement.",
+  "mistake": "Assuming that two ordinary pooled reads provide one snapshot.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://go.dev/doc/database/execute-transactions",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 35,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and database error handling and consistency",
+  "boundary": "A nightly check compares a stored account total with its journal. Writers update both atomically. Do not raise an alert because a writer committed between the reads.",
+  "reason": "The code stops if BeginTx fails. Both scans use the transaction. Commit failure returns an error instead of reporting a mismatch.",
+  "effect": "Ask the driver for one repeatable read transaction and reject unsupported isolation.",
+  "reference_code": "func balanced(ctx context.Context, db *sql.DB, account int64) (bool, error) {\n    opts := &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true}\n    tx, err := db.BeginTx(ctx, opts)\n    if err != nil { return false, err }\n    defer tx.Rollback()\n    var stored, actual int64\n    err = tx.QueryRowContext(ctx, \"SELECT cents FROM accounts WHERE id=$1\", account).Scan(&stored)\n    if err != nil { return false, err }\n    err = tx.QueryRowContext(ctx, \"SELECT coalesce(sum(delta),0) FROM journal WHERE account=$1\", account).Scan(&actual)\n    if err != nil { return false, err }\n    if err := tx.Commit(); err != nil { return false, err }\n    return stored == actual, nil\n}",
+  "mapping": "",
+  "related": "go-pinned"
+}

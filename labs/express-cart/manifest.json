@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "express-cart",
+  "title": "Validate an entire shipment list",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "JavaScript",
+  "framework": "Express 5 · Node.js 22.18",
+  "topic": "Input validation",
+  "mode": "Control evidence",
+  "level": "Intermediate",
+  "minutes": 16,
+  "prerequisites": "JavaScript error handling and data types",
+  "files": {
+    "example.js": "function packing(req, res) {\n  const ids = req.body?.skus;\n  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 20)\n    return res.sendStatus(400);\n  if (!ids.every(x => typeof x === \"string\" && /^[A-Z]{4}$/.test(x))\n      || new Set(ids).size !== ids.length) return res.sendStatus(400);\n  return res.sendStatus(204);\n}"
+  },
+  "line": 1,
+  "end": 8,
+  "concept": "Check array shape, per-item format and uniqueness independently.",
+  "requirement": "The packing desk accepts one to twenty distinct uppercase SKU strings. Reject the whole list when any entry is invalid.",
+  "guide": "Express 5 handlers receive untrusted request data. Middleware is mounted on the intended route and the service handles errors centrally.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "An empty array passes every requirement",
+    "A repeated SKU fails",
+    "A nonstring member fails"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Start at Array.isArray.",
+    "Consider every on an empty array.",
+    "Compare Set size with input length."
+  ],
+  "explanation": "JavaScript every succeeds vacuously on an empty array. The explicit lower bound closes that gap. The item test constrains the alphabet before comparing exact identity.",
+  "walkthrough": "The early guard limits processing. every checks each decoded JSON element. A Set then removes duplicates for a size comparison.",
+  "reason": "The early guard limits processing. every checks each decoded JSON element. A Set then removes duplicates for a size comparison.",
+  "boundary": "The packing desk accepts one to twenty distinct uppercase SKU strings. Reject the whole list when any entry is invalid.",
+  "effect": "Check array shape, per-item format and uniqueness independently.",
+  "test": "Test empty, twenty unique codes, twenty-one codes, repeated strings and a mixed number. Accept only the bounded unique list.",
+  "revision": "What about sparse arrays?",
+  "answer": "JSON arrays decode densely. For arbitrary in-memory arrays use a dense copy before checking.",
+  "alternative": "Validate with a schema specifying minItems, maxItems and uniqueItems.",
+  "mistake": "Assuming that an empty array passes every requirement.",
+  "reference_code": "function packing(req, res) {\n  const ids = req.body?.skus;\n  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 20)\n    return res.sendStatus(400);\n  if (!ids.every(x => typeof x === \"string\" && /^[A-Z]{4}$/.test(x))\n      || new Set(ids).size !== ids.length) return res.sendStatus(400);\n  return res.sendStatus(204);\n}",
+  "reference": "https://expressjs.com/en/5x/api.html",
+  "mapping": "validation",
+  "related": "express-page"
+}

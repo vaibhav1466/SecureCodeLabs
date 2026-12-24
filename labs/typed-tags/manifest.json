@@ -1,0 +1,54 @@
+{
+  "id": "typed-tags",
+  "title": "Decode a stored array before rendering",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "JSON column decoding",
+  "mode": "Regression design",
+  "files": {
+    "review.ts": "export function tags(column: unknown): string[] {\n  if (typeof column !== \"string\" || column.length > 512) throw TypeError();\n  const result: unknown = JSON.parse(column);\n  if (!Array.isArray(result) || result.length > 5 ||\n      !result.every(v => typeof v === \"string\")) throw TypeError();\n  return result;\n}"
+  },
+  "line": 1,
+  "end": 7,
+  "requirement": "A saved search contains a JSON array of at most five strings. Parse only a bounded text field. Corrupt records must stop rendering.",
+  "concept": "Keep parsed data unknown until container and element checks pass.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "Any valid JSON is acceptable",
+    "Mixed arrays must fail",
+    "Parsing occurs after the text budget",
+    "The size limit counts UTF-8 bytes"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Look at the first guard.",
+    "Find the unknown annotation.",
+    "Check every array element."
+  ],
+  "explanation": "JSON syntax alone says nothing about the application shape. Explicit narrowing prevents an arbitrary decoded object from reaching the tag renderer. The preliminary budget counts UTF-16 code units.",
+  "walkthrough": "The function bounds a string before parsing. Array.isArray establishes the container. A size and element pass complete validation.",
+  "test": "Reject malformed JSON, a number inside a list, six tags and excess text. Accept an empty array and five ordinary tags.",
+  "revision": "Does this encode HTML?",
+  "answer": "No. The rendering layer must still use a text-safe output mechanism.",
+  "alternative": "Store tags as individual constrained rows.",
+  "mistake": "Assuming that any valid JSON is acceptable.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 22,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and parameter binding and result sets",
+  "boundary": "A saved search contains a JSON array of at most five strings. Parse only a bounded text field. Corrupt records must stop rendering.",
+  "reason": "The function bounds a string before parsing. Array.isArray establishes the container. A size and element pass complete validation.",
+  "effect": "Keep parsed data unknown until container and element checks pass.",
+  "reference_code": "export function tags(column: unknown): string[] {\n  if (typeof column !== \"string\" || column.length > 512) throw TypeError();\n  const result: unknown = JSON.parse(column);\n  if (!Array.isArray(result) || result.length > 5 ||\n      !result.every(v => typeof v === \"string\")) throw TypeError();\n  return result;\n}",
+  "mapping": "",
+  "related": "typed-sort"
+}

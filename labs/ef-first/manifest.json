@@ -1,0 +1,53 @@
+{
+  "id": "ef-first",
+  "title": "Keep missing rates distinct from free delivery",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Nullable aggregates",
+  "mode": "Regression design",
+  "files": {
+    "Review.cs": "Task<decimal?> Quote(int region, CancellationToken ct) =>\n    db.Routes.Where(r => r.RegionId == region)\n        .OrderBy(r => r.Fee).Select(r => (decimal?)r.Fee)\n        .FirstOrDefaultAsync(ct);"
+  },
+  "line": 1,
+  "end": 4,
+  "requirement": "A courier quotes the lowest available fee. Free routes cost zero. A region with no routes requires manual review.",
+  "concept": "Preserve absence through a nullable decimal projection.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "An empty region returns zero",
+    "A free route returns a present decimal",
+    "Filtering occurs before selecting the cheapest fee"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Inspect the return type.",
+    "Find the cast before materialization.",
+    "Compare default decimal with default nullable decimal."
+  ],
+  "explanation": "FirstOrDefaultAsync returns the default of its element type on an empty result. The nullable cast makes that default null and preserves zero as a valid quote.",
+  "walkthrough": "The region predicate scopes routes. Sorting by fee puts the cheapest first. Only one nullable fee is requested.",
+  "test": "Assert null with no matching routes, zero with a free route, and the lesser of two positive prices. Include a cheaper unrelated region.",
+  "revision": "Why cast before FirstOrDefaultAsync?",
+  "answer": "Casting afterwards cannot distinguish a zero produced by defaulting.",
+  "alternative": "Return an optional quote object containing a fee.",
+  "mistake": "Assuming that an empty region returns zero.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/querying/",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 14,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and SQL predicates",
+  "boundary": "A courier quotes the lowest available fee. Free routes cost zero. A region with no routes requires manual review.",
+  "reason": "The region predicate scopes routes. Sorting by fee puts the cheapest first. Only one nullable fee is requested.",
+  "effect": "Preserve absence through a nullable decimal projection.",
+  "reference_code": "Task<decimal?> Quote(int region, CancellationToken ct) =>\n    db.Routes.Where(r => r.RegionId == region)\n        .OrderBy(r => r.Fee).Select(r => (decimal?)r.Fee)\n        .FirstOrDefaultAsync(ct);",
+  "mapping": "",
+  "related": "ef-any"
+}

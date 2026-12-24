@@ -1,0 +1,55 @@
+{
+  "id": "typed-patch",
+  "title": "Distinguish an omitted nickname from a reset",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Patch semantics",
+  "mode": "Secure design decision",
+  "files": {
+    "review.ts": "import type { DatabaseSync } from \"node:sqlite\";\ntype Change = { op: \"keep\" } | { op: \"clear\" } | { op: \"set\"; text: string };\nexport function rename(db: DatabaseSync, self: number, change: Change) {\n  if (change.op === \"keep\") return;\n  const value = change.op === \"clear\" ? null : change.text;\n  db.prepare(\"UPDATE profiles SET nickname=? WHERE id=?\").run(value, self);\n}",
+    "contract.md": "The profile service authenticates self, confirms the row exists and supplies only decoded Change values."
+  },
+  "line": 1,
+  "end": 7,
+  "requirement": "A profile patch can leave a nickname untouched, clear it or assign a string. Never write an omitted value as null.",
+  "concept": "Model three update intents without implicit defaults.",
+  "question": "Which design decisions support this contract?",
+  "choices": [
+    "An omitted change clears the column",
+    "The keep branch makes no query",
+    "The clear branch binds null",
+    "Empty text silently becomes null"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "List the operation tags.",
+    "Follow the earliest return.",
+    "Inspect the conditional binding."
+  ],
+  "explanation": "An optional property often conflates absence with clearing. A validated discriminated union encodes the product decision before reaching SQL. Explicit null has a separate meaning from empty text.",
+  "walkthrough": "The keep branch exits. The clear and set branches share a fixed statement and bind different representations.",
+  "test": "Start with Ada. Keep must preserve it. Clear must store SQL NULL. Setting empty text must store a non-null empty string.",
+  "revision": "Does the union validate a network body?",
+  "answer": "A runtime decoder must construct the union before the repository receives it.",
+  "alternative": "Use separate validated commands for rename and clear.",
+  "mistake": "Assuming that an omitted change clears the column.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 25,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and database error handling and consistency",
+  "boundary": "A profile patch can leave a nickname untouched, clear it or assign a string. Never write an omitted value as null.",
+  "reason": "The keep branch exits. The clear and set branches share a fixed statement and bind different representations.",
+  "effect": "Model three update intents without implicit defaults.",
+  "reference_code": "import type { DatabaseSync } from \"node:sqlite\";\ntype Change = { op: \"keep\" } | { op: \"clear\" } | { op: \"set\"; text: string };\nexport function rename(db: DatabaseSync, self: number, change: Change) {\n  if (change.op === \"keep\") return;\n  const value = change.op === \"clear\" ? null : change.text;\n  db.prepare(\"UPDATE profiles SET nickname=? WHERE id=?\").run(value, self);\n}",
+  "mapping": "",
+  "related": "typed-tags"
+}

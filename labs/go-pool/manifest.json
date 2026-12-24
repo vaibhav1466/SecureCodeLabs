@@ -1,0 +1,54 @@
+{
+  "id": "go-pool",
+  "title": "Cap connection pressure across replicas",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Pool configuration",
+  "mode": "Configuration review",
+  "files": {
+    "review.go": "func configure(db *sql.DB) {\n    db.SetMaxOpenConns(10)\n    db.SetMaxIdleConns(3)\n    db.SetConnMaxLifetime(10 * time.Minute)\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "Four fixed reporting replicas share a budget of forty database connections. Keep at most three idle connections per replica and retire old connections.",
+  "concept": "Distinguish the pool ceiling, idle allowance and lifetime.",
+  "question": "Which statements describe the configured behavior?",
+  "choices": [
+    "The pool always opens ten connections immediately",
+    "Four such pools can use up to forty connections",
+    "Idle connections count toward the open ceiling",
+    "Lifetime interrupts every query at ten minutes"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Count pools across replicas.",
+    "Distinguish idle from open.",
+    "Check the unit of the lifetime."
+  ],
+  "explanation": "MaxOpenConns limits total open connections per pool, including idle ones. A positive idle cap controls retained capacity. Expiry allows old connections to be discarded rather than imposing a query deadline.",
+  "walkthrough": "The service applies all settings once before accepting work. Four pools of ten fit the assigned budget only while replica count remains fixed.",
+  "test": "Inspect Stats for the configured ceiling and use a driver double to verify waiting at capacity. Recalculate before adding a fifth replica.",
+  "revision": "Why set query deadlines separately?",
+  "answer": "Connection reuse lifetime does not define how long a request may execute.",
+  "alternative": "Budget pool capacity dynamically at deployment time.",
+  "mistake": "Assuming that the pool always opens ten connections immediately.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://go.dev/doc/database/manage-connections",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 20,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and parameter binding and result sets",
+  "boundary": "Four fixed reporting replicas share a budget of forty database connections. Keep at most three idle connections per replica and retire old connections.",
+  "reason": "The service applies all settings once before accepting work. Four pools of ten fit the assigned budget only while replica count remains fixed.",
+  "effect": "Distinguish the pool ceiling, idle allowance and lifetime.",
+  "reference_code": "func configure(db *sql.DB) {\n    db.SetMaxOpenConns(10)\n    db.SetMaxIdleConns(3)\n    db.SetConnMaxLifetime(10 * time.Minute)\n}",
+  "mapping": "limit",
+  "related": "go-bytecopy"
+}

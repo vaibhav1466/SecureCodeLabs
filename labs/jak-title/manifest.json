@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "jak-title",
+  "title": "Reject blank workshop names",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Java",
+  "framework": "Jakarta EE 11 · Validation 3.1",
+  "topic": "Input validation",
+  "mode": "Concept explanation",
+  "level": "Apprentice",
+  "minutes": 8,
+  "prerequisites": "Java values and function calls",
+  "files": {
+    "example.java": "class Workshop {\n    @jakarta.validation.constraints.NotBlank\n    String title;\n}"
+  },
+  "line": 1,
+  "end": 4,
+  "concept": "Distinguish NotBlank from a simple presence check.",
+  "requirement": "Workshop names must contain a non-whitespace character. Null is invalid. Use Jakarta’s definition of whitespace.",
+  "guide": "A Jakarta Validation provider checks the Default group. The service stops before persistence if violations are present.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "A spaces-only title passes",
+    "A null title fails",
+    "A title containing letters is eligible"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the annotation name.",
+    "Try an empty string.",
+    "Consider spaces without letters."
+  ],
+  "explanation": "NotBlank combines non-nullness with a requirement for non-whitespace content. NotNull alone accepts an empty string. The annotation requires an actual validation step.",
+  "walkthrough": "The provider inspects the title property when the DTO is validated, before the service stores it.",
+  "reason": "The provider inspects the title property when the DTO is validated, before the service stores it.",
+  "boundary": "Workshop names must contain a non-whitespace character. Null is invalid. Use Jakarta’s definition of whitespace.",
+  "effect": "Distinguish NotBlank from a simple presence check.",
+  "test": "Validate null, empty text, spaces and a padded word. Only the word should pass this constraint.",
+  "revision": "Does the annotation trim stored values?",
+  "answer": "It checks validity without rewriting the field.",
+  "alternative": "Normalize outer whitespace separately if required.",
+  "mistake": "Assuming that a spaces-only title passes.",
+  "reference_code": "class Workshop {\n    @jakarta.validation.constraints.NotBlank\n    String title;\n}",
+  "reference": "https://jakarta.ee/specifications/bean-validation/3.1/",
+  "mapping": "validation",
+  "related": "jak-bounds"
+}

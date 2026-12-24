@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "jak-window",
+  "title": "Validate a conditional maintenance interval",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Java",
+  "framework": "Jakarta EE 11 · Validation 3.1",
+  "topic": "Input validation",
+  "mode": "Secure design decision",
+  "level": "Expert",
+  "minutes": 28,
+  "prerequisites": "Java framework configuration and testing",
+  "files": {
+    "example.java": "import jakarta.validation.constraints.*;\nimport java.time.*;\nclass Maintenance {\n    @NotNull Instant start;\n    @NotNull Instant end;\n    @AssertTrue\n    public boolean isWindowValid() {\n        if (start == null || end == null) return true;\n        return end.isAfter(start) &&\n            Duration.between(start, end).compareTo(Duration.ofHours(2)) <= 0;\n    }\n}"
+  },
+  "line": 1,
+  "end": 12,
+  "concept": "Coordinate property validation and a derived assertion without depending on constraint order.",
+  "requirement": "Maintenance scheduling requires two instants. The end must follow the start by no more than two hours. Avoid duplicate cross-field errors for absent values.",
+  "guide": "A Jakarta Validation provider checks the Default group. The service stops before persistence if violations are present.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Validation always stops at the first null",
+    "The assertion tolerates missing fields",
+    "The duration check permits exactly two hours",
+    "Equal endpoints are allowed"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the required properties.",
+    "Consider an assertion running before NotNull.",
+    "Inspect the strict comparison."
+  ],
+  "explanation": "Constraint order is not an execution contract. A null-tolerant assertion lets presence constraints report the missing fields. Comparing elapsed duration between instants avoids local daylight-saving ambiguity.",
+  "walkthrough": "The derived JavaBeans property returns true for incomplete input. For present instants it combines strict ordering and an inclusive maximum duration.",
+  "reason": "The derived JavaBeans property returns true for incomplete input. For present instants it combines strict ordering and an inclusive maximum duration.",
+  "boundary": "Maintenance scheduling requires two instants. The end must follow the start by no more than two hours. Avoid duplicate cross-field errors for absent values.",
+  "effect": "Coordinate property validation and a derived assertion without depending on constraint order.",
+  "test": "Validate absent start, equal endpoints, exactly two hours and two hours plus one nanosecond. Check that absent start produces only its presence error.",
+  "revision": "Should the derived property be accepted from the client?",
+  "answer": "No. Compute it from trusted object state and keep it out of input binding.",
+  "alternative": "Use a dedicated class-level constraint with a custom violation path.",
+  "mistake": "Assuming that validation always stops at the first null.",
+  "reference_code": "import jakarta.validation.constraints.*;\nimport java.time.*;\nclass Maintenance {\n    @NotNull Instant start;\n    @NotNull Instant end;\n    @AssertTrue\n    public boolean isWindowValid() {\n        if (start == null || end == null) return true;\n        return end.isAfter(start) &&\n            Duration.between(start, end).compareTo(Duration.ofHours(2)) <= 0;\n    }\n}",
+  "reference": "https://jakarta.ee/specifications/bean-validation/3.1/",
+  "mapping": "validation",
+  "related": "spring-items"
+}

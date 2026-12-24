@@ -1,0 +1,55 @@
+{
+  "id": "typed-snapshot",
+  "title": "Capture authorization before an async handoff",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Mutable context",
+  "mode": "Control evidence",
+  "files": {
+    "review.ts": "import type { DatabaseSync } from \"node:sqlite\";\nexport async function history(db: DatabaseSync, session: Readonly<{account: string}>,\n  quota: (key: string) => Promise<void>) {\n  const account = session.account;\n  await quota(account);\n  return db.prepare(\"SELECT event FROM audit WHERE account=? ORDER BY id DESC LIMIT 10\").all(account);\n}",
+    "contract.md": "The request is authorized for the original account throughout its lifetime. UI selection changes are independent of permissions."
+  },
+  "line": 1,
+  "end": 7,
+  "requirement": "An audit request waits for quota before reading. The UI can change the selected account during that wait. Charge and query the same original account.",
+  "concept": "Capture primitive scope before yielding to another task.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "Readonly freezes the original object",
+    "Both operations use the captured account",
+    "A rejected quota promise prevents the read",
+    "This rechecks revocation after waiting"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the await.",
+    "Consider an alias of session.",
+    "Check the argument used twice."
+  ],
+  "explanation": "A read-only reference can still point to an object another component mutates. Capturing the string before yielding prevents scope drift between quota accounting and the query.",
+  "walkthrough": "The local constant holds the initial primitive. Await completes the quota operation before the bound read. Failure aborts the sequence.",
+  "test": "Suspend quota for A, change the UI to B and resume. Verify only A is charged and read. Reject quota and verify no database work.",
+  "revision": "What if permissions can expire during the wait?",
+  "answer": "Add a freshness check for the captured account before reading.",
+  "alternative": "Pass an immutable account identifier as the method argument.",
+  "mistake": "Expecting Readonly to freeze an object shared by other components.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 30,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and database error handling and consistency",
+  "boundary": "An audit request waits for quota before reading. The UI can change the selected account during that wait. Charge and query the same original account.",
+  "reason": "The local constant holds the initial primitive. Await completes the quota operation before the bound read. Failure aborts the sequence.",
+  "effect": "Capture primitive scope before yielding to another task.",
+  "reference_code": "import type { DatabaseSync } from \"node:sqlite\";\nexport async function history(db: DatabaseSync, session: Readonly<{account: string}>,\n  quota: (key: string) => Promise<void>) {\n  const account = session.account;\n  await quota(account);\n  return db.prepare(\"SELECT event FROM audit WHERE account=? ORDER BY id DESC LIMIT 10\").all(account);\n}",
+  "mapping": "policy",
+  "related": "typed-report"
+}

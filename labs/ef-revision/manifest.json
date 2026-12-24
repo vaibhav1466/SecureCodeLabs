@@ -1,0 +1,59 @@
+{
+  "id": "ef-revision",
+  "title": "Guard an editorial update by revision",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Optimistic concurrency",
+  "mode": "Secure design decision",
+  "files": {
+    "Review.cs": "async Task<bool> Rename(int desk, int id, int revision, string title, CancellationToken ct)\n{\n    var n = await db.Articles\n        .Where(a => a.DeskId == desk && a.Id == id && a.Revision == revision)\n        .ExecuteUpdateAsync(set => set\n            .SetProperty(a => a.Title, title)\n            .SetProperty(a => a.Revision, a => a.Revision + 1), ct);\n    return n == 1;\n}"
+  },
+  "line": 1,
+  "end": 9,
+  "requirement": "Two editors revise a headline. Only one save against the same revision may succeed. Restrict changes to the editor’s desk and report a conflict without disclosing other desks.",
+  "concept": "Use a revision predicate and affected-row count for a set-based update.",
+  "question": "Which design decisions support this contract?",
+  "choices": [
+    "ExecuteUpdateAsync automatically checks every concurrency token",
+    "A winning update advances the revision",
+    "An unmatched desk returns false"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the original revision.",
+    "Locate the increment.",
+    "Compare a second call using the same original revision."
+  ],
+  "explanation": "A direct update skips tracked SaveChanges concurrency handling. Encoding the expected version in the predicate and increasing it in the same command closes the stale-write window.",
+  "walkthrough": "The filter combines unique id, trusted desk and caller revision. The setters update two columns together. Only one matched row counts as a save.",
+  "test": "Use separate contexts for two saves at version 4. Expect one success, one conflict and version 5. Verify a different desk changes nothing.",
+  "revision": "What about a tracked copy already loaded?",
+  "answer": "Its values may be stale. Reload it or isolate this operation in another context.",
+  "alternative": "Use a configured concurrency token with tracked SaveChanges.",
+  "mistake": "Assuming ExecuteUpdateAsync automatically applies tracked concurrency checks.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/saving/execute-insert-update-delete",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 18,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and parameter binding and result sets",
+  "boundary": "Two editors revise a headline. Only one save against the same revision may succeed. Restrict changes to the editor’s desk and report a conflict without disclosing other desks.",
+  "reason": "The filter combines unique id, trusted desk and caller revision. The setters update two columns together. Only one matched row counts as a save.",
+  "effect": "Use a revision predicate and affected-row count for a set-based update.",
+  "reference_code": "async Task<bool> Rename(int desk, int id, int revision, string title, CancellationToken ct)\n{\n    var n = await db.Articles\n        .Where(a => a.DeskId == desk && a.Id == id && a.Revision == revision)\n        .ExecuteUpdateAsync(set => set\n            .SetProperty(a => a.Title, title)\n            .SetProperty(a => a.Revision, a => a.Revision + 1), ct);\n    return n == 1;\n}",
+  "mapping": "",
+  "related": "ef-cancel",
+  "citation": {
+    "file": "Review.cs",
+    "line": 4,
+    "prompt": "Where is the previous revision a condition of eligibility?",
+    "reason": "The comparison is part of the database predicate alongside desk and id."
+  }
+}

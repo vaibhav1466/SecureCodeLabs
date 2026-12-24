@@ -1,0 +1,53 @@
+{
+  "id": "jdbc-zone",
+  "title": "Reset optional fields on a reused statement",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Parameter lifetime",
+  "mode": "Control evidence",
+  "files": {
+    "Review.java": "record Shipment(long id, String zone) {}\nvoid receive(Connection c, List<Shipment> batch) throws SQLException {\n    try (var p = c.prepareStatement(\"INSERT INTO shipments(id, zone) VALUES (?, ?)\")) {\n        for (Shipment s : batch) {\n            p.setLong(1, s.id());\n            if (s.zone() == null) p.setNull(2, Types.VARCHAR);\n            else p.setString(2, s.zone());\n            p.executeUpdate();\n        }\n    }\n}"
+  },
+  "line": 1,
+  "end": 11,
+  "requirement": "A depot imports shipments on one prepared statement. Some shipments have no zone. The caller rolls back the entire import on errors.",
+  "concept": "Assign every parameter on every iteration, including absent data.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "Execute automatically clears all bindings",
+    "Each shipment sets its own identifier",
+    "A missing zone explicitly binds SQL NULL"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Follow two iterations.",
+    "Consider what the statement retains.",
+    "Read the null branch for position two."
+  ],
+  "explanation": "A prepared statement keeps parameter values until changed or cleared. Skipping a setter could carry a previous shipment’s zone forward. The typed null branch replaces the previous value.",
+  "walkthrough": "Both paths assign slot two. The loop executes only after assigning both slots. Any SQL exception escapes to the transaction owner.",
+  "test": "Import north, null and south in that order. Read all three rows and verify the middle zone is SQL NULL.",
+  "revision": "Why supply Types.VARCHAR?",
+  "answer": "The driver receives the intended SQL type even when no Java value exists.",
+  "alternative": "Use two separate prepared statements for zoned and unzoned rows.",
+  "mistake": "Leaving a parameter unset because the previous execution appeared to finish cleanly.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 14,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and SQL predicates",
+  "boundary": "A depot imports shipments on one prepared statement. Some shipments have no zone. The caller rolls back the entire import on errors.",
+  "reason": "Both paths assign slot two. The loop executes only after assigning both slots. Any SQL exception escapes to the transaction owner.",
+  "effect": "Assign every parameter on every iteration, including absent data.",
+  "reference_code": "record Shipment(long id, String zone) {}\nvoid receive(Connection c, List<Shipment> batch) throws SQLException {\n    try (var p = c.prepareStatement(\"INSERT INTO shipments(id, zone) VALUES (?, ?)\")) {\n        for (Shipment s : batch) {\n            p.setLong(1, s.id());\n            if (s.zone() == null) p.setNull(2, Types.VARCHAR);\n            else p.setString(2, s.zone());\n            p.executeUpdate();\n        }\n    }\n}",
+  "mapping": "sql",
+  "related": "jdbc-temperature"
+}

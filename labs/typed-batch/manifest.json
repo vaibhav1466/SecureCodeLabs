@@ -1,0 +1,59 @@
+{
+  "id": "typed-batch",
+  "title": "Keep batch reads inside the current studio",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Tenant predicates",
+  "mode": "Control evidence",
+  "files": {
+    "review.ts": "import type { DatabaseSync } from \"node:sqlite\";\nexport function designs(db: DatabaseSync, studio: string, ids: readonly string[]) {\n  if (!Array.isArray(ids) || ids.length > 12) throw RangeError();\n  const values = Array.from(ids);\n  if (values.some(v => typeof v !== \"string\")) throw TypeError();\n  if (!values.length) return [];\n  const marks = values.map(() => \"?\").join(\",\");\n  return db.prepare(`SELECT id FROM designs WHERE studio = ? AND id IN (${marks})`).all(studio, ...values);\n}"
+  },
+  "line": 1,
+  "end": 9,
+  "requirement": "A studio dashboard reads up to twelve design ids. The studio comes from verified membership. An empty selection must never request the entire studio.",
+  "concept": "Combine runtime list checks, placeholder construction and an independent scope constraint.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "An empty list removes the filter",
+    "The first binding fixes the studio",
+    "Only placeholder punctuation is generated"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Count the fixed parameters.",
+    "Find the empty path.",
+    "Compare placeholder order with the spread operation."
+  ],
+  "explanation": "Each requested item needs its own binding. A bounded dense copy stabilizes the list for validation and binding. The extra predicate prevents a valid design id from crossing studios.",
+  "walkthrough": "Array.from exposes holes as undefined. The guard rejects those values. map emits constant markers while the spread supplies values after studio.",
+  "test": "Test empty, sparse, thirteen-item and mixed-studio lists. Expect no query, rejection, rejection and only local ids respectively.",
+  "revision": "Should duplicates produce duplicate rows?",
+  "answer": "Membership in an IN list selects each matching row once. Preserve request multiplicity separately if needed.",
+  "alternative": "Load a scoped selection table for larger batches.",
+  "mistake": "Assuming that an empty list removes the filter.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 18,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and parameter binding and result sets",
+  "boundary": "A studio dashboard reads up to twelve design ids. The studio comes from verified membership. An empty selection must never request the entire studio.",
+  "reason": "Array.from exposes holes as undefined. The guard rejects those values. map emits constant markers while the spread supplies values after studio.",
+  "effect": "Combine runtime list checks, placeholder construction and an independent scope constraint.",
+  "reference_code": "import type { DatabaseSync } from \"node:sqlite\";\nexport function designs(db: DatabaseSync, studio: string, ids: readonly string[]) {\n  if (!Array.isArray(ids) || ids.length > 12) throw RangeError();\n  const values = Array.from(ids);\n  if (values.some(v => typeof v !== \"string\")) throw TypeError();\n  if (!values.length) return [];\n  const marks = values.map(() => \"?\").join(\",\");\n  return db.prepare(`SELECT id FROM designs WHERE studio = ? AND id IN (${marks})`).all(studio, ...values);\n}",
+  "mapping": "policy",
+  "related": "typed-stock",
+  "citation": {
+    "file": "review.ts",
+    "line": 8,
+    "prompt": "Which line binds the trusted studio alongside all ids?",
+    "reason": "The first positional argument scopes the list to the caller’s studio."
+  }
+}

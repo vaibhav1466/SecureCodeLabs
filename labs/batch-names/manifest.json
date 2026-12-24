@@ -36,7 +36,7 @@
   "version": "1.0.0",
   "license": "MIT",
   "synthetic": true,
-  "level": "Advanced",
+  "level": "Intermediate",
   "minutes": 23,
   "schema": 2,
   "status": "DRAFT",
@@ -51,5 +51,6 @@
   "walkthrough": "Lines 2–5 handle the two boundaries. Line 6 emits punctuation determined only by length. Line 7 sends the tuple separately.",
   "mapping": "sql",
   "alternatives": [],
-  "api": "sqlite3 IN parameters"
+  "api": "sqlite3 IN parameters",
+  "snippet_source": "def selected(db, pair):\n    if len(pair) != 2:\n        raise ValueError(\"two codes required\")\n    return db.execute(\"SELECT code FROM plans WHERE code IN (?, ?)\", pair).fetchall()"
 }

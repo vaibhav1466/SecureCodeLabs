@@ -1,0 +1,55 @@
+{
+  "id": "go-time-null",
+  "title": "Clear an optional shipment timestamp",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Nullable writes",
+  "mode": "Regression design",
+  "files": {
+    "review.go": "func updateETA(ctx context.Context, db *sql.DB, id int, when *time.Time) error {\n    var eta sql.NullTime\n    if when != nil { eta = sql.NullTime{Time: when.UTC(), Valid: true} }\n    _, err := db.ExecContext(ctx, \"UPDATE shipments SET eta=$1 WHERE id=$2\", eta, id)\n    return err\n}",
+    "contract.md": "The caller has verified shipment ownership. The nullable eta uses timestamptz. A missing id is an accepted no-op."
+  },
+  "line": 1,
+  "end": 6,
+  "requirement": "A shipment can lose its estimated arrival time. Nil clears the estimate. A non-nil timestamp is stored in UTC.",
+  "concept": "Translate absence into an explicit SQL NULL argument.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "Nil stores the zero date",
+    "A nil estimate binds SQL NULL",
+    "A present estimate preserves its instant",
+    "A nil error proves a matching shipment exists"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the zero value of NullTime.",
+    "Trace the non-nil branch.",
+    "Inspect the query arguments."
+  ],
+  "explanation": "NullTime implements the driver value contract. When Valid is false it supplies SQL NULL. A present timestamp is normalized to UTC without changing its instant.",
+  "walkthrough": "A fresh zero value starts invalid. Only a non-nil pointer sets Valid. ExecContext returns an execution error independently of the number of matched rows.",
+  "test": "Save a non-UTC instant and compare UTC values. Clear it and verify SQL NULL. Test the documented missing-id behavior.",
+  "revision": "How would a required update differ?",
+  "answer": "Inspect RowsAffected and require one matched shipment.",
+  "alternative": "Pass a nil interface value explicitly for a cleared estimate.",
+  "mistake": "Treating a nil estimate as a real zero timestamp.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://pkg.go.dev/database/sql",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 22,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and parameter binding and result sets",
+  "boundary": "A shipment can lose its estimated arrival time. Nil clears the estimate. A non-nil timestamp is stored in UTC.",
+  "reason": "A fresh zero value starts invalid. Only a non-nil pointer sets Valid. ExecContext returns an execution error independently of the number of matched rows.",
+  "effect": "Translate absence into an explicit SQL NULL argument.",
+  "reference_code": "func updateETA(ctx context.Context, db *sql.DB, id int, when *time.Time) error {\n    var eta sql.NullTime\n    if when != nil { eta = sql.NullTime{Time: when.UTC(), Valid: true} }\n    _, err := db.ExecContext(ctx, \"UPDATE shipments SET eta=$1 WHERE id=$2\", eta, id)\n    return err\n}",
+  "mapping": "sql",
+  "related": "go-pool"
+}

@@ -1,0 +1,54 @@
+{
+  "id": "ef-fresh",
+  "title": "Read the last committed address for confirmation",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Change tracking",
+  "mode": "False-positive review",
+  "files": {
+    "Review.cs": "async Task<string> ConfirmCity(Guid self, CancellationToken ct)\n{\n    var row = await db.Profiles.AsNoTracking().SingleAsync(p => p.Id == self, ct);\n    return row.City;\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "A confirmation screen must show persisted city data rather than a pending edit in a tracked entity. Normal read-committed isolation applies.",
+  "concept": "Separate context identity resolution from a new untracked database read.",
+  "question": "Which facts resolve the review concern?",
+  "choices": [
+    "A tracked pending edit must appear in this result",
+    "The query reads without tracking",
+    "The pending entity can remain tracked",
+    "No tracking bypasses transaction isolation"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Compare Find with a query.",
+    "Locate AsNoTracking.",
+    "Distinguish pending edits from committed rows."
+  ],
+  "explanation": "A tracking query may reuse a tracked instance. An untracked query materializes the database result independently. It neither saves pending edits nor detaches the original instance.",
+  "walkthrough": "The query filters on the authenticated profile id and requires exactly one record. The service reads City from the untracked instance.",
+  "test": "Track city Lyon, change it locally to Nice and read before saving. Expect Lyon while the tracked entity retains Nice. Save then read again.",
+  "revision": "Is this a guarantee about future reads?",
+  "answer": "Other transactions can change the city after this query returns.",
+  "alternative": "Project the city scalar directly without loading an entity.",
+  "mistake": "Assuming that a tracked pending edit must appear in this result.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/querying/tracking",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 25,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and database error handling and consistency",
+  "boundary": "A confirmation screen must show persisted city data rather than a pending edit in a tracked entity. Normal read-committed isolation applies.",
+  "reason": "The query filters on the authenticated profile id and requires exactly one record. The service reads City from the untracked instance.",
+  "effect": "Separate context identity resolution from a new untracked database read.",
+  "reference_code": "async Task<string> ConfirmCity(Guid self, CancellationToken ct)\n{\n    var row = await db.Profiles.AsNoTracking().SingleAsync(p => p.Id == self, ct);\n    return row.City;\n}",
+  "mapping": "",
+  "related": "ef-scope-names"
+}

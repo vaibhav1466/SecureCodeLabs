@@ -6,10 +6,10 @@
 <section><small>02 · Read the code</small><h2>Follow one value</h2><p>Start with the function signature. Circle the input, then follow each assignment up to the output. A trust boundary is a handoff where assumptions change, such as private records becoming a shared file.</p><p>Leave the control in place when it already meets the requirement. If the assignment asks for a change, describe what must stay the same and compare your edit with the reference after submission.</p><a href="/languages/">Read a language primer →</a></section>
 <section><small>03 · Verify</small><h2>Write an observable check</h2><p>Choose an ordinary case and a boundary case. Write the expected result for each. For the roster, add an internal contact field and check that the exported row still has exactly two columns. Save your reasoning, read the solution and complete revision.</p><a class="btn" href="/paths/">Start Foundations →</a></section>
 {% elif page == "Frameworks" %}
-<p>These reading guides include frameworks without dedicated exercises. Linked examples illustrate the concept.</p>
+<a class="btn" href="/paths/?browse=framework">Browse framework exercises →</a><p>These reading guides include frameworks without dedicated exercises. Linked examples illustrate the concept.</p>
 {% for name,mechanism,limit,url,slug in frameworks %}<section id="{{ name|slugify }}"><h2>{{ name }}</h2><p>{{ mechanism }}</p><p><strong>Scope</strong> · {{ limit }}</p><a href="{{ url }}">Official documentation ↗</a>{% if slug in items %} · <a href="/labs/{{ slug }}/">Related example</a>{% endif %}</section>{% endfor %}
 {% else %}
-{% if page == "Compare" %}<p>Compare the same requirement across different languages. Check each implementation’s assumptions before adapting it.</p>{% endif %}
+{% if page == "Topics" %}<a class="btn" href="/paths/?browse=subject">Browse topic series →</a>{% endif %}{% if page == "Compare" %}<p>Compare the same requirement across different languages. Check each implementation’s assumptions before adapting it.</p>{% endif %}
 <div class="tools">{% for key,intro,rows in sections %}{% if page != "Compare" or rows|length > 1 %}<a href="#{{ key|slugify }}">{{ key }}</a>{% endif %}{% endfor %}</div>
 {% for key,intro,rows in sections %}{% if page != "Compare" or rows|length > 1 %}
 <section id="{{ key|slugify }}"><h2>{{ key }}</h2>{{ intro }}

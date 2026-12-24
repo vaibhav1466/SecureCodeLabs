@@ -54,5 +54,6 @@
   "alternatives": [
     "from django.db import connection\n\ndef total(owner_id):\n    with connection.cursor() as cursor:\n        sql = \"SELECT COUNT(*) FROM folders WHERE owner_id = %s\"\n        cursor.execute(sql, (owner_id,))\n        return cursor.fetchone()[0]"
   ],
-  "api": "Django connection.cursor"
+  "api": "Django connection.cursor",
+  "snippet_source": "from django.db import connection\n\ndef published(category):\n    with connection.cursor() as cur:\n        cur.execute(\"SELECT title FROM public_books WHERE category = %s\", [category])\n        return cur.fetchall()"
 }

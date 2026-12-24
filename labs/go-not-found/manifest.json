@@ -1,0 +1,53 @@
+{
+  "id": "go-not-found",
+  "title": "Separate absent parcels from unavailable storage",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Error translation",
+  "mode": "Regression design",
+  "files": {
+    "review.go": "func known(ctx context.Context, db *sql.DB, tracking string) (bool, error) {\n    var one int\n    err := db.QueryRowContext(ctx, \"SELECT 1 FROM parcels WHERE tracking=$1\", tracking).Scan(&one)\n    if errors.Is(err, sql.ErrNoRows) { return false, nil }\n    return err == nil, err\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "requirement": "A sorting desk treats missing tracking numbers as routine. Connection failures must stop routing.",
+  "concept": "Translate only the driver’s no-row condition into a normal absence.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "All errors become a missing parcel",
+    "A missing row produces false and nil",
+    "Other failures reach the caller"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify the sentinel.",
+    "Trace both return paths.",
+    "Inspect err alongside the boolean."
+  ],
+  "explanation": "Only a successful query can establish a known outcome. Treating storage failure as absence would trigger an incorrect routing decision. errors.Is also handles a wrapped sentinel.",
+  "walkthrough": "The query reads a constant for an existing parcel. The explicit branch normalizes ErrNoRows. The final pair is true only on success.",
+  "test": "Test known and unknown tracking numbers and a connection error. Expect true with nil, false with nil and false with a non-nil error.",
+  "revision": "Why select a constant?",
+  "answer": "Existence needs no address or recipient data.",
+  "alternative": "Use SELECT EXISTS and scan its boolean result.",
+  "mistake": "Assuming that all errors become a missing parcel.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://pkg.go.dev/database/sql",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 12,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and SQL predicates",
+  "boundary": "A sorting desk treats missing tracking numbers as routine. Connection failures must stop routing.",
+  "reason": "The query reads a constant for an existing parcel. The explicit branch normalizes ErrNoRows. The final pair is true only on success.",
+  "effect": "Translate only the driver’s no-row condition into a normal absence.",
+  "reference_code": "func known(ctx context.Context, db *sql.DB, tracking string) (bool, error) {\n    var one int\n    err := db.QueryRowContext(ctx, \"SELECT 1 FROM parcels WHERE tracking=$1\", tracking).Scan(&one)\n    if errors.Is(err, sql.ErrNoRows) { return false, nil }\n    return err == nil, err\n}",
+  "mapping": "",
+  "related": "go-null"
+}

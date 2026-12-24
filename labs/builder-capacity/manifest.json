@@ -1,0 +1,57 @@
+{
+  "id": "builder-capacity",
+  "title": "Approve a workshop enrollment release",
+  "language": "PHP",
+  "framework": "Laravel 12 · PHP 8.4",
+  "topic": "Enrollment capstone",
+  "mode": "Assessment",
+  "files": {
+    "review.php": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction enroll(int $school, int $workshop, int $student): void {\n    DB::transaction(function () use ($school, $workshop, $student) {\n        $n = DB::table('workshops')->where('school', $school)->where('id', $workshop)\n            ->where('open', true)->where('seats', '>', 0)->decrement('seats');\n        if ($n !== 1) throw new DomainException('unavailable');\n        DB::table('enrollments')->insert(compact('school', 'workshop', 'student'));\n    });\n}",
+    "contract.md": "The caller derives school and eligible student from authenticated membership. Workshop key is (school,id). Enrollment key is (school,workshop,student). Both tables use the same InnoDB connection. No external work runs inside the callback.",
+    "brief.md": "A school enrolls an authenticated student in an open workshop with remaining seats. Duplicate enrollment, foreign schools and full workshops must leave capacity unchanged.\nReview assumption: the controller may translate a duplicate error before the callback returns.\nExplain the decision, identify the owning component and specify a regression check."
+  },
+  "line": 1,
+  "end": 10,
+  "requirement": "A school enrolls an authenticated student in an open workshop with remaining seats. Duplicate enrollment, foreign schools and full workshops must leave capacity unchanged.",
+  "concept": "Combine a scoped conditional decrement, a unique enrollment and transactional rollback.",
+  "question": "Which release conclusions can you defend?",
+  "choices": [
+    "A duplicate registration permanently removes a seat",
+    "The capacity check participates in the write",
+    "The school is present in both records",
+    "Duplicate insertion must abort the transaction"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Read the schema contract.",
+    "Force failure after decrement.",
+    "Compare a full class with a concurrent last-seat race."
+  ],
+  "explanation": "The update requires positive capacity in an open workshop for the verified school. It changes exactly one row under the composite key. A uniqueness error on the subsequent insertion escapes the closure, allowing Laravel to roll back the decrement.",
+  "walkthrough": "A zero count raises a domain rejection. A successful enrollment commits both changes. Error translation belongs outside the transaction so a database conflict cannot become a successful callback return.",
+  "test": "Test a duplicate with capacity still available and verify the exact previous count. Compete two eligible students for the last seat. Check one committed enrollment. Test closed and foreign classes.",
+  "revision": "What if the controller catches a duplicate inside the callback and returns normally?",
+  "answer": "That can commit the decrement without a new enrollment. Let the exception leave the transaction first.",
+  "alternative": "Maintain an allocation ledger with a constrained seat record per assignment.",
+  "mistake": "Assuming that a duplicate registration permanently removes a seat.",
+  "guide": "Laravel 12 with MySQL 8.4 InnoDB. The service supplies authenticated scope. Use the default database connection throughout each transaction.",
+  "reference": "https://laravel.com/docs/12.x/database",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 55,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and database error handling and consistency",
+  "boundary": "A school enrolls an authenticated student in an open workshop with remaining seats. Duplicate enrollment, foreign schools and full workshops must leave capacity unchanged.",
+  "reason": "A zero count raises a domain rejection. A successful enrollment commits both changes. Error translation belongs outside the transaction so a database conflict cannot become a successful callback return.",
+  "effect": "Combine a scoped conditional decrement, a unique enrollment and transactional rollback.",
+  "reference_code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction enroll(int $school, int $workshop, int $student): void {\n    DB::transaction(function () use ($school, $workshop, $student) {\n        $n = DB::table('workshops')->where('school', $school)->where('id', $workshop)\n            ->where('open', true)->where('seats', '>', 0)->decrement('seats');\n        if ($n !== 1) throw new DomainException('unavailable');\n        DB::table('enrollments')->insert(compact('school', 'workshop', 'student'));\n    });\n}",
+  "mapping": "",
+  "related": "builder-retries"
+}

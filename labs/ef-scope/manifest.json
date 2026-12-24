@@ -1,0 +1,54 @@
+{
+  "id": "ef-scope",
+  "title": "Carry tenant identity into the context",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Global filters",
+  "mode": "Configuration review",
+  "files": {
+    "Review.cs": "sealed class Notes : DbContext\n{\n    private readonly Guid tenant;\n    public Notes(DbContextOptions<Notes> options, Guid tenant) : base(options)\n    {\n        this.tenant = tenant != Guid.Empty ? tenant : throw new ArgumentException();\n    }\n    protected override void OnModelCreating(ModelBuilder model) =>\n        model.Entity<Note>().HasQueryFilter(n => n.TenantId == tenant);\n}"
+  },
+  "line": 1,
+  "end": 10,
+  "requirement": "A hosted notes service creates a context per authenticated tenant. Apply the tenant restriction to ordinary entity queries.",
+  "concept": "Reference instance-specific scope in a global query filter.",
+  "question": "Which statements describe the configured behavior?",
+  "choices": [
+    "The filter validates every inserted tenant id",
+    "The tenant is captured from the context instance",
+    "An empty tenant fails construction",
+    "The filter is a database permission"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the constructor.",
+    "Check which value the expression references.",
+    "Separate reads from SaveChanges."
+  ],
+  "explanation": "The expression references a field of the current context, allowing ordinary queries to use that instance’s scope. An empty identifier is rejected. Write validation needs a separate rule.",
+  "walkthrough": "The constructor receives verified scope. Model creation registers the predicate. A context must never cross tenants or be reused without a safe reset.",
+  "test": "Create separate contexts for tenants A and B using the same model. Verify each sees only its own notes and an empty id fails.",
+  "revision": "Can this replace write checks?",
+  "answer": "New entities still require an enforced tenant assignment.",
+  "alternative": "Enforce database-level row policies as an additional boundary.",
+  "mistake": "Assuming that the filter validates every inserted tenant id.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/querying/filters",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 20,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and parameter binding and result sets",
+  "boundary": "A hosted notes service creates a context per authenticated tenant. Apply the tenant restriction to ordinary entity queries.",
+  "reason": "The constructor receives verified scope. Model creation registers the predicate. A context must never cross tenants or be reused without a safe reset.",
+  "effect": "Reference instance-specific scope in a global query filter.",
+  "reference_code": "sealed class Notes : DbContext\n{\n    private readonly Guid tenant;\n    public Notes(DbContextOptions<Notes> options, Guid tenant) : base(options)\n    {\n        this.tenant = tenant != Guid.Empty ? tenant : throw new ArgumentException();\n    }\n    protected override void OnModelCreating(ModelBuilder model) =>\n        model.Entity<Note>().HasQueryFilter(n => n.TenantId == tenant);\n}",
+  "mapping": "policy",
+  "related": "ef-revision"
+}

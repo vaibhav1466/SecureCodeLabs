@@ -1,0 +1,55 @@
+{
+  "id": "worker-outbox",
+  "title": "Commit a shipment and its notification intent",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Transactional outbox",
+  "mode": "Architecture review",
+  "files": {
+    "review.js": "function ship(db, id) {\n  db.exec(\"BEGIN IMMEDIATE\");\n  try {\n    const move = db.prepare(\"UPDATE parcels SET state='sent' WHERE id=? AND state='open'\");\n    if (move.run(id).changes !== 1) throw Error(\"transition declined\");\n    db.prepare(\"INSERT INTO shipping_outbox(parcel) VALUES (?)\").run(id);\n    db.exec(\"COMMIT\");\n  } catch (error) {\n    if (db.isTransaction) db.exec(\"ROLLBACK\");\n    throw error;\n  }\n}",
+    "contract.md": "The worker receives authorized parcel ids. The outbox has a unique parcel column. No ambient transaction. Discard the handle on rollback failure."
+  },
+  "line": 1,
+  "end": 12,
+  "requirement": "Shipping an open parcel must register exactly one pending notification intent in the same database. A separate relay handles network delivery.",
+  "concept": "Separate atomic persistence from remote delivery guarantees.",
+  "question": "Which guarantees follow from these component boundaries?",
+  "choices": [
+    "Commit proves the customer received a message",
+    "The state transition is conditional",
+    "An outbox failure cancels the shipment",
+    "The relay needs no duplicate handling"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Follow a second shipping attempt.",
+    "Locate the second write.",
+    "Compare a durable intent with a sent message."
+  ],
+  "explanation": "A single database transaction covers the state and intent. No remote service participates. The relay can fail between sending and marking an event complete, so downstream deduplication still matters.",
+  "walkthrough": "BEGIN IMMEDIATE acquires write intent. A missing transition throws. The insert and state change commit together. The failure path aborts active work.",
+  "test": "Force the intent insert to violate a fixture constraint. Confirm the parcel remains open. Repeat a completed shipment and verify one outbox record.",
+  "revision": "What should identify retries to the relay?",
+  "answer": "Use the stable event identity, here the unique parcel id for the one shipment event.",
+  "alternative": "Use a database trigger to create the intent under the same transaction.",
+  "mistake": "Assuming that commit proves the customer received a message.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://www.sqlite.org/lang_transaction.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 45,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and database error handling and consistency",
+  "boundary": "Shipping an open parcel must register exactly one pending notification intent in the same database. A separate relay handles network delivery.",
+  "reason": "BEGIN IMMEDIATE acquires write intent. A missing transition throws. The insert and state change commit together. The failure path aborts active work.",
+  "effect": "Separate atomic persistence from remote delivery guarantees.",
+  "reference_code": "function ship(db, id) {\n  db.exec(\"BEGIN IMMEDIATE\");\n  try {\n    const move = db.prepare(\"UPDATE parcels SET state='sent' WHERE id=? AND state='open'\");\n    if (move.run(id).changes !== 1) throw Error(\"transition declined\");\n    db.prepare(\"INSERT INTO shipping_outbox(parcel) VALUES (?)\").run(id);\n    db.exec(\"COMMIT\");\n  } catch (error) {\n    if (db.isTransaction) db.exec(\"ROLLBACK\");\n    throw error;\n  }\n}",
+  "mapping": "",
+  "related": "worker-snapshot"
+}

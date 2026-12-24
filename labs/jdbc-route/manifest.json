@@ -1,0 +1,53 @@
+{
+  "id": "jdbc-route",
+  "title": "Bind the two ends of a rail route",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Positional binding",
+  "mode": "Concept explanation",
+  "files": {
+    "Review.java": "long trips(Connection c, String from, String to) throws SQLException {\n    try (var p = c.prepareStatement(\"SELECT COUNT(*) FROM trips WHERE origin=? AND destination=?\")) {\n        p.setString(1, from);\n        p.setString(2, to);\n        try (var r = p.executeQuery()) {\n            r.next();\n            return r.getLong(1);\n        }\n    }\n}"
+  },
+  "line": 1,
+  "end": 10,
+  "requirement": "A railway board counts departures from one town to another. Reversing towns changes the answer.",
+  "concept": "Match JDBC parameter positions to directional predicates.",
+  "question": "Which statements explain this behavior?",
+  "choices": [
+    "JDBC starts parameter numbering at zero",
+    "Position one supplies origin",
+    "The second setter supplies destination"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the predicates left to right.",
+    "Locate both setString calls.",
+    "Compare the route in each direction."
+  ],
+  "explanation": "JDBC setters use one-based indexes. Swapping the arguments is still valid SQL but answers the reverse journey. Distinct directional fixtures catch this error.",
+  "walkthrough": "Preparing fixes both predicates. The two setters preserve direction. COUNT yields one row which next positions before reading.",
+  "test": "Seed three outbound services and one return. Verify 3, 1 and 0 for an unrelated route.",
+  "revision": "Why call next for an aggregate?",
+  "answer": "A new result cursor starts before its first row even for a single count.",
+  "alternative": "Wrap the two arguments in a named route record.",
+  "mistake": "Starting JDBC parameter positions at zero.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Apprentice",
+  "minutes": 8,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java basics and SQL SELECT",
+  "boundary": "A railway board counts departures from one town to another. Reversing towns changes the answer.",
+  "reason": "Preparing fixes both predicates. The two setters preserve direction. COUNT yields one row which next positions before reading.",
+  "effect": "Match JDBC parameter positions to directional predicates.",
+  "reference_code": "long trips(Connection c, String from, String to) throws SQLException {\n    try (var p = c.prepareStatement(\"SELECT COUNT(*) FROM trips WHERE origin=? AND destination=?\")) {\n        p.setString(1, from);\n        p.setString(2, to);\n        try (var r = p.executeQuery()) {\n            r.next();\n            return r.getLong(1);\n        }\n    }\n}",
+  "mapping": "sql",
+  "related": "jdbc-borrowed"
+}

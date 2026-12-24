@@ -1,0 +1,53 @@
+{
+  "id": "pdo-count",
+  "title": "Measure pending work with an aggregate",
+  "language": "PHP",
+  "framework": "Native PHP 8.4 · PDO",
+  "topic": "Portable counts",
+  "mode": "Regression design",
+  "files": {
+    "review.php": "<?php\nfunction waiting(PDO $db, int $account): int {\n    $s = $db->prepare('SELECT COUNT(*) FROM mail WHERE account = ? AND sent_at IS NULL');\n    $s->execute([$account]);\n    return (int) $s->fetchColumn();\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "requirement": "A mail queue reports the number of unprocessed messages for one verified account. Counts fit PHP integers.",
+  "concept": "Use an aggregate instead of a driver-dependent SELECT row count.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "rowCount on SELECT is portable",
+    "An empty queue returns zero",
+    "The account condition applies before counting"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the aggregate.",
+    "Distinguish result rows from counted records.",
+    "Inspect the WHERE clause."
+  ],
+  "explanation": "A SELECT cursor can report different row counts across drivers. COUNT returns one result whose first column holds the desired cardinality. Conversion handles drivers returning decimal text.",
+  "walkthrough": "The account and null predicate narrow the input. fetchColumn reads the aggregate, which remains available for an empty set.",
+  "test": "Seed two accounts and a processed message. Verify only pending rows in the active account count, including zero.",
+  "revision": "Why avoid COUNT(sent_at) here?",
+  "answer": "The filter selects null sent_at values and COUNT(column) ignores them.",
+  "alternative": "Use an existence query if the UI needs only a pending flag.",
+  "mistake": "Assuming that rowCount on SELECT is portable.",
+  "guide": "Use PDO with exceptions and native prepares on MySQL 8.4. Assume associative fetch keys preserve column case and the caller owns the connection.",
+  "reference": "https://www.php.net/manual/en/pdostatement.rowcount.php",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 14,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and SQL predicates",
+  "boundary": "A mail queue reports the number of unprocessed messages for one verified account. Counts fit PHP integers.",
+  "reason": "The account and null predicate narrow the input. fetchColumn reads the aggregate, which remains available for an empty set.",
+  "effect": "Use an aggregate instead of a driver-dependent SELECT row count.",
+  "reference_code": "<?php\nfunction waiting(PDO $db, int $account): int {\n    $s = $db->prepare('SELECT COUNT(*) FROM mail WHERE account = ? AND sent_at IS NULL');\n    $s->execute([$account]);\n    return (int) $s->fetchColumn();\n}",
+  "mapping": "",
+  "related": "pdo-cutoff"
+}

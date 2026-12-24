@@ -1,0 +1,52 @@
+{
+  "id": "worker-readonly",
+  "title": "Open a read-only museum snapshot",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Connection policy",
+  "mode": "Configuration review",
+  "files": {
+    "review.js": "const { DatabaseSync } = require(\"node:sqlite\");\nfunction museum() {\n  return new DatabaseSync(\"/catalogue/exhibits.db\", { readOnly: true });\n}"
+  },
+  "line": 1,
+  "end": 4,
+  "requirement": "A kiosk worker opens an existing local catalogue. Missing files must fail startup. Prevent SQL writes through this handle.",
+  "concept": "Choose permissions when opening a connection and keep the file path trusted.",
+  "question": "Which statements describe the configured behavior?",
+  "choices": [
+    "Opening creates an empty missing catalogue",
+    "The handle requests read-only access",
+    "The option authenticates visitors"
+  ],
+  "key": [
+    1
+  ],
+  "hints": [
+    "Check the constructor.",
+    "Identify the file owner.",
+    "Separate write permission from row access."
+  ],
+  "explanation": "SQLite opens the existing file without requesting write access. Opening a missing file fails. The flag cannot decide which exhibits a visitor may see.",
+  "walkthrough": "The path is application-owned. The worker returns only after the synchronous constructor succeeds.",
+  "test": "Open a fixture copy, read a known exhibit and confirm an attempted test write fails. A missing copy must stay absent.",
+  "revision": "Who closes the database?",
+  "answer": "The kiosk worker closes its owned handle at shutdown.",
+  "alternative": "Mount the catalogue on a read-only filesystem as a second control.",
+  "mistake": "Assuming that opening creates an empty missing catalogue.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 20,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and parameter binding and result sets",
+  "boundary": "A kiosk worker opens an existing local catalogue. Missing files must fail startup. Prevent SQL writes through this handle.",
+  "reason": "The path is application-owned. The worker returns only after the synchronous constructor succeeds.",
+  "effect": "Choose permissions when opening a connection and keep the file path trusted.",
+  "reference_code": "const { DatabaseSync } = require(\"node:sqlite\");\nfunction museum() {\n  return new DatabaseSync(\"/catalogue/exhibits.db\", { readOnly: true });\n}",
+  "mapping": "",
+  "related": "single-claim"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "typed-policy",
+  "title": "Select an approved retention predicate",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Policy dispatch",
+  "mode": "False-positive review",
+  "files": {
+    "review.ts": "import type { DatabaseSync } from \"node:sqlite\";\nexport function contracts(db: DatabaseSync, view: \"live\" | \"archive\") {\n  let predicate: string;\n  switch (view) {\n    case \"live\": predicate = \"retired IS NULL\"; break;\n    case \"archive\": predicate = \"retired IS NOT NULL\"; break;\n    default: throw RangeError();\n  }\n  return db.prepare(`SELECT id FROM contracts WHERE ${predicate} ORDER BY id LIMIT 30`).all();\n}"
+  },
+  "line": 1,
+  "end": 10,
+  "requirement": "A records browser permits only live or archived contracts. Unknown filters must fail even if a JavaScript caller skips type checks.",
+  "concept": "Use exhaustive application branches for SQL structure.",
+  "question": "Which facts resolve the review concern?",
+  "choices": [
+    "The caller supplies the column expression",
+    "Both predicates are constant SQL",
+    "The fallback rejects unknown values"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Locate the switch.",
+    "Follow both legal branches.",
+    "Read the default before inspecting all."
+  ],
+  "explanation": "A string union helps TypeScript callers but types disappear at runtime. The switch selects constant null tests and the fallback rejects anything else.",
+  "walkthrough": "Each legal case assigns the entire predicate. Only that local fragment enters the template literal. The result is capped and ordered by unique id.",
+  "test": "Verify both filters with one null retirement date and one date. Call from JavaScript with a third value and expect a RangeError.",
+  "revision": "Why avoid binding the predicate as a value?",
+  "answer": "A bound string cannot take the place of a SQL condition.",
+  "alternative": "Select between two complete statement strings.",
+  "mistake": "Assuming that the caller supplies the column expression.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 14,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and SQL predicates",
+  "boundary": "A records browser permits only live or archived contracts. Unknown filters must fail even if a JavaScript caller skips type checks.",
+  "reason": "Each legal case assigns the entire predicate. Only that local fragment enters the template literal. The result is capped and ordered by unique id.",
+  "effect": "Use exhaustive application branches for SQL structure.",
+  "reference_code": "import type { DatabaseSync } from \"node:sqlite\";\nexport function contracts(db: DatabaseSync, view: \"live\" | \"archive\") {\n  let predicate: string;\n  switch (view) {\n    case \"live\": predicate = \"retired IS NULL\"; break;\n    case \"archive\": predicate = \"retired IS NOT NULL\"; break;\n    default: throw RangeError();\n  }\n  return db.prepare(`SELECT id FROM contracts WHERE ${predicate} ORDER BY id LIMIT 30`).all();\n}",
+  "mapping": "sql",
+  "related": "typed-flag"
+}

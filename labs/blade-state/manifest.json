@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "blade-state",
+  "title": "Transfer chart labels into a script expression",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "PHP",
+  "framework": "Laravel 12 · Blade",
+  "topic": "Output encoding",
+  "mode": "Control evidence",
+  "level": "Advanced",
+  "minutes": 22,
+  "prerequisites": "PHP request and response processing",
+  "files": {
+    "example.blade.php": "<script>\n    const chartLabels = {{ Illuminate\\Support\\Js::from($labels) }};\n</script>"
+  },
+  "line": 1,
+  "end": 3,
+  "concept": "Use Laravel’s HTML-aware JavaScript serialization for an existing variable.",
+  "requirement": "A trusted Blade page initializes a chart from a server-side array of public labels. Preserve quotes and line breaks in JavaScript data. The deployment permits this specific script.",
+  "guide": "A trusted Blade template receives untrusted ordinary strings. No Htmlable instances or custom escaping handlers.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "An ordinary HTML text echo produces a JavaScript array",
+    "Js::from receives the complete array",
+    "The surrounding expression belongs to the application"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify both parsing contexts.",
+    "Inspect the helper argument.",
+    "Separate data from executable code"
+  ],
+  "explanation": "The browser processes HTML before JavaScript. Js::from prepares a JavaScript value with escaping appropriate for embedding in the page. A plain HTML encoder alone does not serialize an array as JavaScript.",
+  "walkthrough": "Blade passes a precomputed variable to the helper. The application controls the expression. Only public labels are included because the result is visible to the browser.",
+  "reason": "Blade passes a precomputed variable to the helper. The application controls the expression. Only public labels are included because the result is visible to the browser.",
+  "boundary": "A trusted Blade page initializes a chart from a server-side array of public labels. Preserve quotes and line breaks in JavaScript data. The deployment permits this specific script.",
+  "effect": "Use Laravel’s HTML-aware JavaScript serialization for an existing variable.",
+  "test": "Render quotes, newlines and repeated angle brackets. Verify the document retains one intended script block and the decoded array matches the original strings.",
+  "revision": "Does this authorize inline scripts under CSP?",
+  "answer": "No. Script permission and serialization are independent controls.",
+  "alternative": "Fetch labels from a standalone JSON endpoint when inline scripts are disabled.",
+  "mistake": "Assuming that an ordinary HTML text echo produces a JavaScript array.",
+  "reference_code": "<script>\n    const chartLabels = {{ Illuminate\\Support\\Js::from($labels) }};\n</script>",
+  "reference": "https://laravel.com/docs/12.x/blade",
+  "mapping": "text",
+  "related": "twig-filter"
+}

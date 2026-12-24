@@ -1,0 +1,55 @@
+{
+  "id": "builder-chunks",
+  "title": "Process a shrinking cleanup queue",
+  "language": "PHP",
+  "framework": "Laravel 12 · PHP 8.4",
+  "topic": "Stable batch processing",
+  "mode": "Regression design",
+  "files": {
+    "review.php": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction archiveDue(DateTimeImmutable $cutoff): void {\n    DB::table('reminders')->where('archived', false)->where('expiry', '<', $cutoff)\n        ->chunkById(100, function ($rows) use ($cutoff) {\n            DB::table('reminders')->whereIn('id', $rows->pluck('id'))\n                ->where('archived', false)->where('expiry', '<', $cutoff)\n                ->update(['archived' => true]);\n        });\n}",
+    "contract.md": "One maintenance role handles the full table. Ids are immutable and unique. A subsequent sweep covers newly eligible records."
+  },
+  "line": 1,
+  "end": 10,
+  "requirement": "A cleanup job marks expired reminders archived. Processing changes the filter. Each pass must advance over the original eligible ids without offset skips.",
+  "concept": "Use keyset chunks and repeat eligibility at update time.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "Offset pagination stays stable as rows disappear",
+    "The cursor uses immutable ids",
+    "A changed expiry is rechecked",
+    "All chunks share one snapshot"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Remove the first page mentally.",
+    "Compare offsets with the last id.",
+    "Inspect the second query’s conditions."
+  ],
+  "explanation": "Offset pagination over a shrinking set can skip rows. chunkById advances from the last key. A worker that changes an expiry between read and write is respected by the repeated guard.",
+  "walkthrough": "Both phases use the same fixed cutoff. The id list bounds the update and no cursor column is modified. Re-running safely skips archived rows.",
+  "test": "Seed 205 eligible records and verify all are archived across three pages. Extend one expiry before its write and confirm it remains active.",
+  "revision": "What about a row becoming eligible behind the cursor?",
+  "answer": "A later scheduled run must pick it up.",
+  "alternative": "Claim immutable job ids in a separate bounded work queue.",
+  "mistake": "Assuming that offset pagination stays stable as rows disappear.",
+  "guide": "Laravel 12 with MySQL 8.4 InnoDB. The service supplies authenticated scope. Use the default database connection throughout each transaction.",
+  "reference": "https://laravel.com/docs/12.x/queries",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 35,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and database error handling and consistency",
+  "boundary": "A cleanup job marks expired reminders archived. Processing changes the filter. Each pass must advance over the original eligible ids without offset skips.",
+  "reason": "Both phases use the same fixed cutoff. The id list bounds the update and no cursor column is modified. Re-running safely skips archived rows.",
+  "effect": "Use keyset chunks and repeat eligibility at update time.",
+  "reference_code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction archiveDue(DateTimeImmutable $cutoff): void {\n    DB::table('reminders')->where('archived', false)->where('expiry', '<', $cutoff)\n        ->chunkById(100, function ($rows) use ($cutoff) {\n            DB::table('reminders')->whereIn('id', $rows->pluck('id'))\n                ->where('archived', false)->where('expiry', '<', $cutoff)\n                ->update(['archived' => true]);\n        });\n}",
+  "mapping": "",
+  "related": "builder-exists"
+}

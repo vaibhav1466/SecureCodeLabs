@@ -1,0 +1,55 @@
+{
+  "id": "worker-chunk",
+  "title": "Bound a scanner’s work per event-loop turn",
+  "language": "JavaScript",
+  "framework": "Node.js 22.18 · node:sqlite",
+  "topic": "Worker scheduling",
+  "mode": "Architecture review",
+  "files": {
+    "review.js": "async function scan(db, copy, signal) {\n  const read = db.prepare(\"SELECT id, label FROM tags WHERE id > ? ORDER BY id LIMIT 32\");\n  let after = 0;\n  for (;;) {\n    signal.throwIfAborted();\n    const rows = read.all(after);\n    if (!rows.length) return;\n    for (const row of rows) copy(row);\n    after = rows.at(-1).id;\n    await new Promise(resolve => setImmediate(resolve));\n  }\n}",
+    "contract.md": "Tags are indexed by positive safe-integer primary key. copy is synchronous, bounded and throws on failure. The export reads a changing feed."
+  },
+  "line": 1,
+  "end": 12,
+  "requirement": "A scanner worker shares its event loop with cancellation messages. Process no more than 32 indexed rows before yielding. A failed copy stops the scan.",
+  "concept": "Preserve the continuation point while yielding between synchronous SQLite reads.",
+  "question": "Which guarantees follow from these component boundaries?",
+  "choices": [
+    "Awaiting the query makes DatabaseSync asynchronous",
+    "setImmediate creates a scheduling break",
+    "The next window starts after the last copied id",
+    "The loop creates a stable snapshot"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the synchronous section.",
+    "Inspect the cursor assignment.",
+    "Locate the only await."
+  ],
+  "explanation": "A synchronous read blocks its worker until it returns. Bounded keyset pages and a deliberate scheduling break give other callbacks an opportunity to run. A page can still be slow.",
+  "walkthrough": "The signal is checked before each query. The last id advances only after every synchronous copy succeeds. An empty page ends the scan.",
+  "test": "Use 65 rows and abort during the first yield. Confirm 32 copies and no second read. With no cancellation expect all 65 once.",
+  "revision": "Why require immutable ids?",
+  "answer": "Changing a key can move a row into an already processed range.",
+  "alternative": "Use a dedicated short-lived worker for each bounded export.",
+  "mistake": "Assuming that awaiting the query makes DatabaseSync asynchronous.",
+  "guide": "Use DatabaseSync on a worker with a dedicated SQLite connection. Statements execute synchronously. The caller supplies authorized scope and owns the connection.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 35,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "JavaScript functions and database error handling and consistency",
+  "boundary": "A scanner worker shares its event loop with cancellation messages. Process no more than 32 indexed rows before yielding. A failed copy stops the scan.",
+  "reason": "The signal is checked before each query. The last id advances only after every synchronous copy succeeds. An empty page ends the scan.",
+  "effect": "Preserve the continuation point while yielding between synchronous SQLite reads.",
+  "reference_code": "async function scan(db, copy, signal) {\n  const read = db.prepare(\"SELECT id, label FROM tags WHERE id > ? ORDER BY id LIMIT 32\");\n  let after = 0;\n  for (;;) {\n    signal.throwIfAborted();\n    const rows = read.all(after);\n    if (!rows.length) return;\n    for (const row of rows) copy(row);\n    after = rows.at(-1).id;\n    await new Promise(resolve => setImmediate(resolve));\n  }\n}",
+  "mapping": "limit",
+  "related": "worker-dedupe"
+}

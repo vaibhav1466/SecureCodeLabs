@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "go-text",
+  "title": "Print a visitor name in a trusted template",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Go",
+  "framework": "Go 1.26 · html/template",
+  "topic": "Output encoding",
+  "mode": "Concept explanation",
+  "level": "Apprentice",
+  "minutes": 8,
+  "prerequisites": "Go values and function calls",
+  "files": {
+    "example.go": "var guest = template.Must(template.New(\"guest\").Parse(\"<li>{{.}}</li>\"))\nfunc showGuest(w io.Writer, name string) error {\n    return guest.Execute(w, name)\n}"
+  },
+  "line": 1,
+  "end": 4,
+  "concept": "Choose html/template for contextual HTML escaping.",
+  "requirement": "A guestbook renders an untrusted name inside a fixed list item. Keep names as literal text.",
+  "guide": "The program imports html/template. Templates are trusted constants, and incoming values are ordinary Go strings.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Parse receives the visitor name",
+    "The template source is constant",
+    "The name arrives as execution data"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read Parse first.",
+    "Locate the dot action.",
+    "Check the package assumption"
+  ],
+  "explanation": "html/template analyzes the location of each action. An ordinary string in HTML text is escaped for that context. The visitor does not supply template instructions.",
+  "walkthrough": "The application parses a trusted constant at initialization. Execute applies the name to the action and reports errors to its caller.",
+  "reason": "The application parses a trusted constant at initialization. Execute applies the name to the action and reports errors to its caller.",
+  "boundary": "A guestbook renders an untrusted name inside a fixed list item. Keep names as literal text.",
+  "effect": "Choose html/template for contextual HTML escaping.",
+  "test": "Render a name with brackets, quotes and an ampersand. Parse the document fragment and verify one item with matching visible text.",
+  "revision": "Would text/template give the same escaping?",
+  "answer": "It does not provide automatic HTML-context escaping.",
+  "alternative": "Use a dedicated HTML view component that encodes plain strings.",
+  "mistake": "Combining visitor text with template source before Parse.",
+  "reference_code": "var guest = template.Must(template.New(\"guest\").Parse(\"<li>{{.}}</li>\"))\nfunc showGuest(w io.Writer, name string) error {\n    return guest.Execute(w, name)\n}",
+  "reference": "https://pkg.go.dev/html/template",
+  "mapping": "text",
+  "related": "gin-json"
+}

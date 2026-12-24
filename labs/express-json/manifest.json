@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "express-json",
+  "title": "Serve a standalone lookup response",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "JavaScript",
+  "framework": "Express 5 · Node.js 22.18",
+  "topic": "Output encoding",
+  "mode": "Configuration review",
+  "level": "Expert",
+  "minutes": 28,
+  "prerequisites": "JavaScript framework configuration and testing",
+  "files": {
+    "example.js": "const express = require(\"express\");\nconst app = express();\napp.set(\"json escape\", true);\napp.get(\"/word/:term\", (req, res) => {\n  res.json({ term: req.params.term });\n});"
+  },
+  "line": 1,
+  "end": 6,
+  "concept": "Distinguish Express JSON escaping from rendering a decoded string in the browser.",
+  "requirement": "A dictionary endpoint serves JSON containing arbitrary definitions. Retain the original string while escaping HTML-sensitive characters in the serialized transport.",
+  "guide": "Express 5 handlers receive untrusted request data. Middleware is mounted on the intended route and the service handles errors centrally.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Escaped JSON authorizes arbitrary HTML insertion",
+    "The endpoint responds as JSON",
+    "The client recovers the original string after parsing"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify the response helper.",
+    "Look up the json escape setting.",
+    "Consider a second rendering step."
+  ],
+  "explanation": "Express can emit Unicode escape sequences for angle brackets and ampersands in JSON. Parsing recovers the original characters. The consumer must still use a text-safe display operation.",
+  "walkthrough": "The application setting applies to its JSON responses. res.json selects the JSON representation. No HTML document is built.",
+  "reason": "The application setting applies to its JSON responses. res.json selects the JSON representation. No HTML document is built.",
+  "boundary": "A dictionary endpoint serves JSON containing arbitrary definitions. Retain the original string while escaping HTML-sensitive characters in the serialized transport.",
+  "effect": "Distinguish Express JSON escaping from rendering a decoded string in the browser.",
+  "test": "Return a definition containing an ampersand and angle brackets. Verify JSON media type, escaped transport and exact decoded text. Inspect the consuming view separately.",
+  "revision": "Does this encoding protect a different HTML document automatically?",
+  "answer": "No. The new output context needs its own safe rendering API.",
+  "alternative": "Return plain text for endpoints that expose a single literal string.",
+  "mistake": "Assuming that escaped JSON authorizes arbitrary HTML insertion.",
+  "reference_code": "const express = require(\"express\");\nconst app = express();\napp.set(\"json escape\", true);\napp.get(\"/word/:term\", (req, res) => {\n  res.json({ term: req.params.term });\n});",
+  "reference": "https://expressjs.com/en/5x/api.html",
+  "mapping": "text",
+  "related": "react-filter"
+}

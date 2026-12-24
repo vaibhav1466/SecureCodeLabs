@@ -1,0 +1,57 @@
+{
+  "id": "jdbc-settle",
+  "title": "Review a two-account settlement protocol",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Settlement capstone",
+  "mode": "Assessment",
+  "files": {
+    "Review.java": "void move(Connection c, long coop, long from, long to, long amount) throws SQLException {\n    if (c.getAutoCommit() || from == to || amount <= 0) throw new SQLException(\"invalid transfer\");\n    String debit = \"UPDATE accounts SET balance=balance-? WHERE coop=? AND id=? AND active AND balance>=?\";\n    String credit = \"UPDATE accounts SET balance=balance+? WHERE coop=? AND id=? AND active\";\n    try (var d = c.prepareStatement(debit); var a = c.prepareStatement(credit)) {\n        d.setLong(1, amount); d.setLong(2, coop); d.setLong(3, from); d.setLong(4, amount);\n        if (d.executeUpdate() != 1) throw new SQLException(\"declined\");\n        a.setLong(1, amount); a.setLong(2, coop); a.setLong(3, to);\n        if (a.executeUpdate() != 1) throw new SQLException(\"declined\");\n    }\n}",
+    "contract.md": "PostgreSQL accounts have a unique (coop,id) key and nonnegative BIGINT balances. The service authorizes the debit, supplies coop, owns the transaction and rolls back every failure. Retry processing is outside this release.",
+    "brief.md": "A cooperative transfers positive integer credits between two active accounts in the same cooperative. Reject insufficient funds and inactive destinations. No debit may survive a failed credit.\nReview assumption: the transfer helper owns the entire transaction.\nExplain the decision, identify the owning component and specify a regression check."
+  },
+  "line": 1,
+  "end": 11,
+  "requirement": "A cooperative transfers positive integer credits between two active accounts in the same cooperative. Reject insufficient funds and inactive destinations. No debit may survive a failed credit.",
+  "concept": "Evaluate guarded balance arithmetic, tenant scope and the caller’s rollback obligation together.",
+  "question": "Which release conclusions can you defend?",
+  "choices": [
+    "The two statements alone guarantee atomic settlement",
+    "Both statements bind the cooperative",
+    "A missing destination throws after the debit",
+    "The caller must roll back a failed credit"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Check the entry guard.",
+    "Trace the two parameter orders.",
+    "Follow failure after the first update."
+  ],
+  "explanation": "A conditional debit lets the database check the current balance as part of the write. Both commands include active status and cooperative scope. Transaction ownership is essential because the destination can fail after a successful debit.",
+  "walkthrough": "The helper rejects auto-commit, self-transfers and nonpositive amounts. Each update must affect exactly one row. The service commits once or rolls back all changes, including on overflow and deadlock.",
+  "test": "Verify total conservation on success. Test a foreign destination, insufficient funds and overflow with independent reads after rollback. Compete two transfers against a balance sufficient for only one.",
+  "revision": "Does this make a client retry idempotent?",
+  "answer": "No. Require a unique transfer identity and reconciliation before replaying an uncertain outcome.",
+  "alternative": "Encapsulate the transfer in a reviewed transactional procedure with the same invariants.",
+  "mistake": "Assuming that the two statements alone guarantee atomic settlement.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 55,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and database error handling and consistency",
+  "boundary": "A cooperative transfers positive integer credits between two active accounts in the same cooperative. Reject insufficient funds and inactive destinations. No debit may survive a failed credit.",
+  "reason": "The helper rejects auto-commit, self-transfers and nonpositive amounts. Each update must affect exactly one row. The service commits once or rolls back all changes, including on overflow and deadlock.",
+  "effect": "Evaluate guarded balance arithmetic, tenant scope and the caller’s rollback obligation together.",
+  "reference_code": "void move(Connection c, long coop, long from, long to, long amount) throws SQLException {\n    if (c.getAutoCommit() || from == to || amount <= 0) throw new SQLException(\"invalid transfer\");\n    String debit = \"UPDATE accounts SET balance=balance-? WHERE coop=? AND id=? AND active AND balance>=?\";\n    String credit = \"UPDATE accounts SET balance=balance+? WHERE coop=? AND id=? AND active\";\n    try (var d = c.prepareStatement(debit); var a = c.prepareStatement(credit)) {\n        d.setLong(1, amount); d.setLong(2, coop); d.setLong(3, from); d.setLong(4, amount);\n        if (d.executeUpdate() != 1) throw new SQLException(\"declined\");\n        a.setLong(1, amount); a.setLong(2, coop); a.setLong(3, to);\n        if (a.executeUpdate() != 1) throw new SQLException(\"declined\");\n    }\n}",
+  "mapping": "",
+  "related": "jdbc-rollback"
+}

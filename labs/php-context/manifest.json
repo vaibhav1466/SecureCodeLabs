@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "php-context",
+  "title": "Compose a local link in two encoding stages",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "PHP",
+  "framework": "Native PHP 8.4",
+  "topic": "Output encoding",
+  "mode": "Secure design decision",
+  "level": "Expert",
+  "minutes": 28,
+  "prerequisites": "PHP framework configuration and testing",
+  "files": {
+    "example.php": "<?php\nfunction reportLink(string $partner): string {\n    $query = http_build_query(['name' => $partner, 'quarter' => 2], '', '&', PHP_QUERY_RFC3986);\n    $escape = fn(string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n    return '<a href=\"' . $escape('/reports?' . $query) . '\">' . $escape($partner) . '</a>';\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "concept": "Build a query string before escaping the final attribute and independently encode visible text.",
+  "requirement": "A partner dashboard links to a local report using an opaque name and a fixed quarter. Preserve both query parameters and display the original partner name exactly once.",
+  "guide": "PHP 8.4 with UTF-8 requests and responses. No automatic HTML escaping occurs outside the shown code.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "One HTML encoding pass on the input solves both contexts",
+    "RFC3986 encoding applies to the query",
+    "The completed URL is HTML-escaped",
+    "The link text uses the original name"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Separate route and label.",
+    "Find the literal ampersand argument.",
+    "Trace the completed href through the HTML encoder"
+  ],
+  "explanation": "URL syntax defines query values and separators. HTML syntax defines the quoted attribute. Building them in that order prevents the browser and query parser from interpreting the partner name as structure. The visible text needs only HTML escaping.",
+  "walkthrough": "The query builder emits a literal separator and encoded values. The fixed path is concatenated once. The two final HTML values are escaped independently.",
+  "reason": "The query builder emits a literal separator and encoded values. The fixed path is concatenated once. The two final HTML values are escaped independently.",
+  "boundary": "A partner dashboard links to a local report using an opaque name and a fixed quarter. Preserve both query parameters and display the original partner name exactly once.",
+  "effect": "Build a query string before escaping the final attribute and independently encode visible text.",
+  "test": "Use a partner named A+B & Co with quotes. Parse the HTML then the URL. Require two query keys, exact decoded name, fixed quarter and matching text.",
+  "revision": "Why specify a raw separator in http_build_query?",
+  "answer": "An already entity-encoded separator would be escaped a second time by htmlspecialchars.",
+  "alternative": "Use a router and an autoescaping template, preserving the same order.",
+  "mistake": "Assuming that one HTML encoding pass on the input solves both contexts.",
+  "reference_code": "<?php\nfunction reportLink(string $partner): string {\n    $query = http_build_query(['name' => $partner, 'quarter' => 2], '', '&', PHP_QUERY_RFC3986);\n    $escape = fn(string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n    return '<a href=\"' . $escape('/reports?' . $query) . '\">' . $escape($partner) . '</a>';\n}",
+  "reference": "https://www.php.net/manual/en/function.http-build-query.php",
+  "mapping": "text",
+  "related": "blade-state",
+  "citation": {
+    "file": "example.php",
+    "line": 3,
+    "prompt": "Which line constructs the query string before HTML escaping?",
+    "reason": "The query builder serializes both fields using RFC3986 encoding."
+  }
+}

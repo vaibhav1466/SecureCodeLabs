@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<h1>Skill matrix</h1>
+<p class="lede">Your own ratings across {{ count }} reviewed exercise version{{ count|pluralize }}. Each average uses the latest saved self-assessment per version. These scores do not certify professional competence.</p>
+{% if not count %}<section class="spot"><div><h2>Start a self-assessment</h2>Submit an exercise, compare your work with the solution and score your reasoning in Revision.</div><a class="btn" href="/continue/">Continue →</a></section>{% endif %}
+<div class="grid">{% for name,description,limit,value in dimensions %}
+<section class="pathcard"><h2>{{ name|capfirst }}</h2><p>{{ description }}</p>{% if value != None %}<strong>{{ value }} / {{ limit }}</strong><progress aria-label="{{ name }}" value="{{ value }}" max="{{ limit }}"></progress>{% else %}<small>Unrated</small>{% endif %}</section>
+{% endfor %}</div>
+<section><h2>Practice history</h2><p>Counts use distinct completed exercises. A multi-file assessment contributes to both relevant rows.</p>{% for label,n in activities.items %}<p class="tools">{{ label }} <span class="spacer"></span><strong>{{ n }}</strong></p>{% endfor %}<a href="/reports/">See individual reviews →</a></section>
+<h2>Topic progress</h2><p>A pass is a perfect structured score on the current version. Repeated passes count once. Written work still needs review.</p>
+<div class="grid">{% for t in tracks %}<section class="pathcard"><small>{{ t.first.language }}</small><h2><a href="{{ t.first.url }}">{{ t.first.subject }}</a></h2>{{ t.done }}/{{ t.items|length }} passed · {{ t.percent }}%
+<progress aria-label="{{ t.first.language }} {{ t.first.subject }}" max="{{ t.items|length }}" value="{{ t.done }}"></progress>
+{% if t.percent < 100 %}<a href="/labs/{{ t.start.id }}/">Next · {{ t.start.title }}</a>{% endif %}</section>{% endfor %}</div>
+{% endblock %}

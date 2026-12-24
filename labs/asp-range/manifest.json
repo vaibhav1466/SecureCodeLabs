@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "asp-range",
+  "title": "Check delivery windows across differing offsets",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "C#",
+  "framework": "ASP.NET Core 10",
+  "topic": "Input validation",
+  "mode": "Architecture review",
+  "level": "Professional",
+  "minutes": 34,
+  "prerequisites": "C# service boundaries and regression testing",
+  "files": {
+    "example.cs": "using System.ComponentModel.DataAnnotations;\npublic sealed class Window : IValidatableObject\n{\n    [Required] public DateTimeOffset? Start { get; init; }\n    [Required] public DateTimeOffset? End { get; init; }\n    public IEnumerable<ValidationResult> Validate(ValidationContext context)\n    {\n        if (Start is not { } a || End is not { } b) yield break;\n        var length = b - a;\n        if (length < TimeSpan.FromMinutes(15) || length > TimeSpan.FromHours(4))\n            yield return new ValidationResult(\"Invalid interval\", new[] { nameof(Start), nameof(End) });\n    }\n}"
+  },
+  "line": 1,
+  "end": 13,
+  "concept": "Express a cross-property invariant separately from required-field validation and compare absolute instants.",
+  "requirement": "A courier accepts start and end timestamps with explicit offsets. The API must validate elapsed time from fifteen minutes to four hours, even when the local offsets differ. A strict timestamp converter has already checked the wire format.",
+  "guide": "ASP.NET Core MVC with standard model validation. The controller checks validation before calling application services. Standard generic collection imports are available.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Local clock digits alone decide duration",
+    "Offset-aware subtraction compares instants",
+    "The error is associated with both fields",
+    "Absent endpoints rely on Required"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Identify the timestamp type.",
+    "Inspect the null branch.",
+    "Check both duration inequalities"
+  ],
+  "explanation": "DateTimeOffset subtraction measures elapsed time across offsets. Two clock readings can differ while representing the same instant. A model-level rule owns the relationship and property-level annotations handle missing data.",
+  "walkthrough": "The validator skips the relationship when a field is absent. It reports out-of-range duration against both names. Equality with either bound is valid. The surrounding API must still enforce authenticated booking rights.",
+  "reason": "The validator skips the relationship when a field is absent. It reports out-of-range duration against both names. Equality with either bound is valid. The surrounding API must still enforce authenticated booking rights.",
+  "boundary": "A courier accepts start and end timestamps with explicit offsets. The API must validate elapsed time from fifteen minutes to four hours, even when the local offsets differ. A strict timestamp converter has already checked the wire format.",
+  "effect": "Express a cross-property invariant separately from required-field validation and compare absolute instants.",
+  "test": "Test equivalent instants with opposite offsets, a fifteen-minute interval crossing offsets, exactly four hours and a missing endpoint. Check both field associations on invalid duration.",
+  "revision": "Is a valid interval sufficient to schedule a delivery?",
+  "answer": "Availability and overlap checks still belong to transactional scheduling.",
+  "alternative": "Translate input to UTC instants before a domain-level interval factory.",
+  "mistake": "Assuming that local clock digits alone decide duration.",
+  "reference_code": "using System.ComponentModel.DataAnnotations;\npublic sealed class Window : IValidatableObject\n{\n    [Required] public DateTimeOffset? Start { get; init; }\n    [Required] public DateTimeOffset? End { get; init; }\n    public IEnumerable<ValidationResult> Validate(ValidationContext context)\n    {\n        if (Start is not { } a || End is not { } b) yield break;\n        var length = b - a;\n        if (length < TimeSpan.FromMinutes(15) || length > TimeSpan.FromHours(4))\n            yield return new ValidationResult(\"Invalid interval\", new[] { nameof(Start), nameof(End) });\n    }\n}",
+  "reference": "https://learn.microsoft.com/en-us/aspnet/core/mvc/models/validation?view=aspnetcore-10.0",
+  "mapping": "validation",
+  "related": "asp-exact",
+  "citation": {
+    "file": "example.cs",
+    "line": 9,
+    "prompt": "Which line computes the offset-aware interval?",
+    "reason": "The subtraction works on the two present DateTimeOffset values."
+  }
+}

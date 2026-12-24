@@ -1,0 +1,60 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "net-builder",
+  "title": "Compose a badge using an HTML content builder",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "C#",
+  "framework": "ASP.NET Core 10",
+  "topic": "Output encoding",
+  "mode": "False-positive review",
+  "level": "Advanced",
+  "minutes": 22,
+  "prerequisites": "C# request and response processing",
+  "files": {
+    "example.cs": "static Microsoft.AspNetCore.Html.IHtmlContent Badge(string name)\n{\n    var content = new Microsoft.AspNetCore.Html.HtmlContentBuilder();\n    content.AppendHtml(\"<strong>\");\n    content.Append(name);\n    content.AppendHtml(\"</strong>\");\n    return content;\n}"
+  },
+  "line": 1,
+  "end": 8,
+  "concept": "Compare Append with AppendHtml when creating an IHtmlContent value.",
+  "requirement": "A reviewer questions predefined tags in a badge helper. Only the fixed wrapper may be treated as trusted markup. The badge name is plain customer text.",
+  "guide": "ASP.NET Core 10 helper in a service class. The view writes returned IHtmlContent using the standard HTML encoder.",
+  "question": "Which facts resolve the review concern?",
+  "choices": [
+    "Every builder method treats strings as pre-encoded",
+    "The two literal fragments are trusted source",
+    "Append defers encoding the name to rendering",
+    "The builder validates the meaning of the name"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify the source of each string.",
+    "Compare method names.",
+    "Check the final rendering boundary"
+  ],
+  "explanation": "AppendHtml accepts already trusted HTML. Append treats its argument as unencoded content that will be encoded when written. Returning IHtmlContent delegates those distinctions to the builder.",
+  "walkthrough": "Both wrapper strings are fixed application text. Only the name comes from the caller and it goes through Append. Razor invokes the content writer with an encoder.",
+  "reason": "Both wrapper strings are fixed application text. Only the name comes from the caller and it goes through Append. Razor invokes the content writer with an encoder.",
+  "boundary": "A reviewer questions predefined tags in a badge helper. Only the fixed wrapper may be treated as trusted markup. The badge name is plain customer text.",
+  "effect": "Compare Append with AppendHtml when creating an IHtmlContent value.",
+  "test": "Render a badge with angles and an ampersand using the standard encoder. Assert a single strong element and original visible name. Check that no entity spelling appears unexpectedly.",
+  "revision": "What if the wrapper becomes configurable by ordinary users?",
+  "answer": "It would no longer be trusted literal markup. Restrict choices to reviewed application templates.",
+  "alternative": "Use a partial Razor view with a string model.",
+  "mistake": "Assuming that every builder method treats strings as pre-encoded.",
+  "reference_code": "static Microsoft.AspNetCore.Html.IHtmlContent Badge(string name)\n{\n    var content = new Microsoft.AspNetCore.Html.HtmlContentBuilder();\n    content.AppendHtml(\"<strong>\");\n    content.Append(name);\n    content.AppendHtml(\"</strong>\");\n    return content;\n}",
+  "reference": "https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.html.htmlcontentbuilder.append?view=aspnetcore-10.0",
+  "mapping": "text",
+  "related": "razor-bridge",
+  "citation": {
+    "file": "example.cs",
+    "line": 5,
+    "prompt": "Which line appends the name as unencoded content?",
+    "reason": "Append retains a string for encoding by the output writer."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "go-result",
+  "title": "Confirm exactly one lease renewal",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Write outcomes",
+  "mode": "Guided review",
+  "files": {
+    "review.go": "func renew(ctx context.Context, db *sql.DB, device, gen int64) (bool, error) {\n    result, err := db.ExecContext(ctx,\n        \"UPDATE leases SET generation=generation+1 WHERE device=$1 AND generation=$2\", device, gen)\n    if err != nil { return false, err }\n    n, err := result.RowsAffected()\n    if err != nil { return false, err }\n    return n == 1, nil\n}",
+    "contract.md": "Device identity is verified. Each device has at most one lease. Generations are monotonically increasing integers."
+  },
+  "line": 1,
+  "end": 8,
+  "requirement": "A device renews its lease only while it holds the current generation. Competing renewals return a conflict. A driver that cannot report counts must surface an error.",
+  "concept": "Check both phases of ExecContext and RowsAffected before interpreting a write.",
+  "question": "Which conclusions follow from the implementation?",
+  "choices": [
+    "A nil execution error proves renewal",
+    "A count error propagates",
+    "An old generation cannot increment again",
+    "A count error proves no write occurred"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the generation predicate.",
+    "Read the second error result.",
+    "Consider a lost count after execution."
+  ],
+  "explanation": "Execution can succeed with no matching row. The driver may also fail to provide a count after executing. Treat that as uncertainty rather than ordinary contention.",
+  "walkthrough": "The single update advances the current generation. The unique key permits at most one match. A successful count of one indicates renewal.",
+  "test": "Run two calls with generation 3 on one device. Expect one success and stored generation 4. Simulate a RowsAffected error and require error handling.",
+  "revision": "Should the client blindly retry an uncertain result?",
+  "answer": "Read the current scoped generation before deciding how to recover.",
+  "alternative": "Use UPDATE RETURNING with a driver supporting it.",
+  "mistake": "Assuming that a nil execution error proves renewal.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://pkg.go.dev/database/sql",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 28,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and database error handling and consistency",
+  "boundary": "A device renews its lease only while it holds the current generation. Competing renewals return a conflict. A driver that cannot report counts must surface an error.",
+  "reason": "The single update advances the current generation. The unique key permits at most one match. A successful count of one indicates renewal.",
+  "effect": "Check both phases of ExecContext and RowsAffected before interpreting a write.",
+  "reference_code": "func renew(ctx context.Context, db *sql.DB, device, gen int64) (bool, error) {\n    result, err := db.ExecContext(ctx,\n        \"UPDATE leases SET generation=generation+1 WHERE device=$1 AND generation=$2\", device, gen)\n    if err != nil { return false, err }\n    n, err := result.RowsAffected()\n    if err != nil { return false, err }\n    return n == 1, nil\n}",
+  "mapping": "",
+  "related": "go-limit"
+}

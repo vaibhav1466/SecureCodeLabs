@@ -1,0 +1,53 @@
+{
+  "id": "jdbc-currency",
+  "title": "Reject fractional cents without rounding",
+  "language": "Java",
+  "framework": "JDK 21 · JDBC",
+  "topic": "Decimal integrity",
+  "mode": "Secure design decision",
+  "files": {
+    "Review.java": "void donate(Connection c, java.math.BigDecimal amount) throws SQLException {\n    var exact = amount.setScale(2, java.math.RoundingMode.UNNECESSARY);\n    if (exact.signum() <= 0) throw new IllegalArgumentException();\n    try (var p = c.prepareStatement(\"INSERT INTO gifts(amount) VALUES (?)\")) {\n        p.setBigDecimal(1, exact);\n        p.executeUpdate();\n    }\n}"
+  },
+  "line": 1,
+  "end": 8,
+  "requirement": "A donation receipt writes a positive DECIMAL(12,2). Reject excess precision before contacting the database. The database enforces the maximum amount.",
+  "concept": "Normalize an exact decimal without accepting a rounding loss.",
+  "question": "Which design decisions support this contract?",
+  "choices": [
+    "Every third fractional digit causes rejection",
+    "Trailing fractional zeros can be removed",
+    "A nonzero fractional cent fails before prepare"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Inspect the scale.",
+    "Compare 2.300 and 2.301.",
+    "Check the selected rounding mode."
+  ],
+  "explanation": "UNNECESSARY requires an exact scale change. Dropping zeros preserves value while dropping a nonzero digit raises ArithmeticException. Decimal binding avoids a binary floating conversion.",
+  "walkthrough": "The method reduces scale before opening a statement, checks positivity, then passes the adjusted BigDecimal directly to JDBC.",
+  "test": "Accept 2.300 as 2.30. Reject 2.301, zero and negatives before preparing anything. Verify database rejection for overflow.",
+  "revision": "Does scale constrain total precision?",
+  "answer": "Scale governs fractional places. The column precision still constrains the overall size.",
+  "alternative": "Accept bounded integer cents at the service boundary.",
+  "mistake": "Assuming that every third fractional digit causes rejection.",
+  "guide": "Method in a repository class with java.sql.* and java.util.* imported. The caller owns the connection. Transactions are caller-managed unless explicitly stated.",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 15,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Java functions and SQL predicates",
+  "boundary": "A donation receipt writes a positive DECIMAL(12,2). Reject excess precision before contacting the database. The database enforces the maximum amount.",
+  "reason": "The method reduces scale before opening a statement, checks positivity, then passes the adjusted BigDecimal directly to JDBC.",
+  "effect": "Normalize an exact decimal without accepting a rounding loss.",
+  "reference_code": "void donate(Connection c, java.math.BigDecimal amount) throws SQLException {\n    var exact = amount.setScale(2, java.math.RoundingMode.UNNECESSARY);\n    if (exact.signum() <= 0) throw new IllegalArgumentException();\n    try (var p = c.prepareStatement(\"INSERT INTO gifts(amount) VALUES (?)\")) {\n        p.setBigDecimal(1, exact);\n        p.executeUpdate();\n    }\n}",
+  "mapping": "",
+  "related": "jdbc-zone"
+}

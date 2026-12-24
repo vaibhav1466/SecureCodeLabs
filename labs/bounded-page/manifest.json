@@ -36,7 +36,7 @@
   "version": "1.0.0",
   "license": "MIT",
   "synthetic": true,
-  "level": "Intermediate",
+  "level": "Beginner",
   "minutes": 17,
   "schema": 2,
   "status": "DRAFT",
@@ -50,5 +50,6 @@
   "reference_code": "def page(db, size, offset):\n    if type(size) is not int or not 1 <= size <= 50:\n        raise ValueError(\"size\")\n    if type(offset) is not int or not 0 <= offset <= 5000:\n        raise ValueError(\"offset\")\n    sql = \"SELECT sku FROM stock ORDER BY sku LIMIT ? OFFSET ?\"\n    return db.execute(sql, (size, offset)).fetchall()",
   "walkthrough": "Lines 2–5 reject booleans and out-of-range integers. Line 6 orders by a unique key. Line 7 binds both validated values in SQL order.",
   "mapping": "",
-  "alternatives": []
+  "alternatives": [],
+  "snippet_source": "def first_page(db, count):\n    if type(count) is not int or not 1 <= count <= 10:\n        raise ValueError(\"count\")\n    return db.execute(\"SELECT id FROM events ORDER BY id LIMIT ?\", (count,)).fetchall()"
 }

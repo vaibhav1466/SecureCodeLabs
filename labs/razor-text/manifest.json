@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "razor-text",
+  "title": "Keep a service message inside a paragraph",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "C#",
+  "framework": "ASP.NET Core 10 · Razor",
+  "topic": "Output encoding",
+  "mode": "Concept explanation",
+  "level": "Apprentice",
+  "minutes": 8,
+  "prerequisites": "C# values and function calls",
+  "files": {
+    "example.cshtml": "<p class=\"status\">@Model.Message</p>"
+  },
+  "line": 1,
+  "end": 1,
+  "concept": "Use Razor’s default encoding for a string expression.",
+  "requirement": "A status page renders a supplier message as plain text. Preserve intentional punctuation without giving it control over page elements.",
+  "guide": "A Razor view with default encoders renders ordinary string model properties into UTF-8 HTML.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "The message is rendered as an HTML fragment",
+    "Razor encodes the string",
+    "The template defines the paragraph"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Identify the expression.",
+    "Check the type assumption.",
+    "Consider angle brackets after HTML parsing"
+  ],
+  "explanation": "Razor encodes ordinary strings when writing them into HTML. The browser then displays the original characters instead of creating elements from them.",
+  "walkthrough": "Model.Message is an unencoded string. The template supplies the element around the value. Encoding happens at rendering time.",
+  "reason": "Model.Message is an unencoded string. The template supplies the element around the value. Encoding happens at rendering time.",
+  "boundary": "A status page renders a supplier message as plain text. Preserve intentional punctuation without giving it control over page elements.",
+  "effect": "Use Razor’s default encoding for a string expression.",
+  "test": "Render ampersands, quotes and bracketed words. Inspect exact paragraph text and an empty children collection.",
+  "revision": "Why avoid Html.Raw for messages?",
+  "answer": "It bypasses the ordinary string encoding contract.",
+  "alternative": "Render a dedicated plain-text response for machine consumers.",
+  "mistake": "Assuming that the message is rendered as an HTML fragment.",
+  "reference_code": "<p class=\"status\">@Model.Message</p>",
+  "reference": "https://learn.microsoft.com/en-us/aspnet/core/security/cross-site-scripting?view=aspnetcore-10.0",
+  "mapping": "text",
+  "related": "blazor-label"
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "go-utf8",
+  "title": "Count decoded characters only after UTF-8 validation",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Go",
+  "framework": "Go 1.26 · net/http",
+  "topic": "Input validation",
+  "mode": "Regression design",
+  "level": "Intermediate",
+  "minutes": 16,
+  "prerequisites": "Go error handling and data types",
+  "files": {
+    "example.go": "func badge(raw []byte) bool {\n    if !utf8.Valid(raw) { return false }\n    n := utf8.RuneCount(raw)\n    return n >= 1 && n <= 16\n}"
+  },
+  "line": 1,
+  "end": 5,
+  "concept": "Separate well-formedness from length in bytes and runes.",
+  "requirement": "A badge endpoint accepts one to sixteen Unicode code points from a raw text field limited upstream to 64 bytes. Reject malformed UTF-8.",
+  "guide": "Go HTTP handler excerpt with standard library imports. Validation finishes before sending a success response.",
+  "question": "Which outcomes should your tests require?",
+  "choices": [
+    "A count alone proves valid UTF-8",
+    "A malformed byte sequence fails",
+    "Sixteen four-byte runes can fit"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Inspect the first guard.",
+    "Compare len with RuneCount.",
+    "Consider malformed input"
+  ],
+  "explanation": "RuneCount treats invalid sequences as replacement runes for counting purposes. Valid checks the encoding first. The resulting rune count measures code points rather than bytes or user-perceived characters.",
+  "walkthrough": "The function rejects invalid encoding before applying both bounds. Combining sequences can therefore occupy several positions in the product limit.",
+  "reason": "The function rejects invalid encoding before applying both bounds. Combining sequences can therefore occupy several positions in the product limit.",
+  "boundary": "A badge endpoint accepts one to sixteen Unicode code points from a raw text field limited upstream to 64 bytes. Reject malformed UTF-8.",
+  "effect": "Separate well-formedness from length in bytes and runes.",
+  "test": "Test empty bytes, a malformed sequence, sixteen supplementary characters and seventeen ASCII letters. Verify exactly the valid sixteen-rune sample passes.",
+  "revision": "Does a rune limit equal a grapheme limit?",
+  "answer": "No. A single visible symbol may contain several code points.",
+  "alternative": "Choose a grapheme-aware library if product limits refer to visible symbols.",
+  "mistake": "Assuming that a count alone proves valid UTF-8.",
+  "reference_code": "func badge(raw []byte) bool {\n    if !utf8.Valid(raw) { return false }\n    n := utf8.RuneCount(raw)\n    return n >= 1 && n <= 16\n}",
+  "reference": "https://pkg.go.dev/unicode/utf8",
+  "mapping": "validation",
+  "related": "gin-flag"
+}

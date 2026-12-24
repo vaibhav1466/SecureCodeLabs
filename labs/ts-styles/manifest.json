@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "ts-styles",
+  "title": "Keep chart annotations out of stylesheet syntax",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9",
+  "topic": "Output encoding",
+  "mode": "Architecture review",
+  "level": "Professional",
+  "minutes": 34,
+  "prerequisites": "TypeScript service boundaries and regression testing",
+  "files": {
+    "example.ts": "export function annotation(host: HTMLElement, status: string, label: string) {\n  const tag = document.createElement(\"span\");\n  tag.className = status === \"ready\" ? \"green\" : status === \"hold\" ? \"amber\" : \"neutral\";\n  tag.textContent = label;\n  host.replaceChildren(tag);\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "concept": "Route free text and style policy into separate DOM operations.",
+  "requirement": "A browser chart receives a label and status from a reporting service. The label must remain literal. Only three reviewed CSS classes may control appearance, including the fallback.",
+  "guide": "Strict TypeScript with browser DOM types. Elements belong to a trusted application page. Inputs are ordinary strings.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Any service status becomes a CSS class",
+    "Unknown status selects the neutral class",
+    "Label punctuation remains text",
+    "Previous children are replaced"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "List all class strings.",
+    "Trace an unknown status.",
+    "Read the replacement operation."
+  ],
+  "explanation": "CSS selectors and HTML content use different grammars. Mapping status to private class names avoids inventing a CSS escaping scheme. Text assignment then handles the independent free-form label.",
+  "walkthrough": "The function creates a new span and chooses a literal class in each branch. textContent creates a text child. replaceChildren removes stale content in the dedicated host.",
+  "reason": "The function creates a new span and chooses a literal class in each branch. textContent creates a text child. replaceChildren removes stale content in the dedicated host.",
+  "boundary": "A browser chart receives a label and status from a reporting service. The label must remain literal. Only three reviewed CSS classes may control appearance, including the fallback.",
+  "effect": "Route free text and style policy into separate DOM operations.",
+  "test": "Try an unknown multiword status and a label containing brackets. Verify exactly one neutral span and unchanged text. Update to ready and check that the old class is absent.",
+  "revision": "Why require a dedicated host?",
+  "answer": "Replacing children removes existing controls and handlers. Use a separate container for unrelated interactive content.",
+  "alternative": "Render the same mapping in an Angular component with fixed class bindings.",
+  "mistake": "Assuming that any service status becomes a CSS class.",
+  "reference_code": "export function annotation(host: HTMLElement, status: string, label: string) {\n  const tag = document.createElement(\"span\");\n  tag.className = status === \"ready\" ? \"green\" : status === \"hold\" ? \"amber\" : \"neutral\";\n  tag.textContent = label;\n  host.replaceChildren(tag);\n}",
+  "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent",
+  "mapping": "",
+  "related": "next-data"
+}

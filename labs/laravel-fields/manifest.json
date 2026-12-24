@@ -1,0 +1,60 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "laravel-fields",
+  "title": "Constrain the keys of a nested profile",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "PHP",
+  "framework": "Laravel 12 · PHP 8.4",
+  "topic": "Input validation",
+  "mode": "Control evidence",
+  "level": "Advanced",
+  "minutes": 22,
+  "prerequisites": "PHP request and response processing",
+  "files": {
+    "example.php": "<?php\nfunction profile(Illuminate\\Http\\Request $request): array {\n    $data = $request->validate([\n        'profile' => ['required', 'array:name,locale'],\n        'profile.name' => ['required', 'string', 'max:80'],\n        'profile.locale' => ['sometimes', 'string', 'in:en,fr'],\n    ]);\n    return $data['profile'];\n}"
+  },
+  "line": 1,
+  "end": 9,
+  "concept": "Enforce parent array keys separately from child field constraints.",
+  "requirement": "A profile endpoint accepts exactly a name and optional locale within profile. Reject additional nested keys and pass only validated profile data to the service.",
+  "guide": "Laravel 12 request validation runs before any writes. The route handles validation exceptions using Laravel’s standard response flow.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Validating only name excludes all unknown siblings",
+    "The parent explicitly limits allowed keys",
+    "The return value selects the validated profile",
+    "The locale is required"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the parent array rule.",
+    "Read the dotted child paths.",
+    "Compare sometimes and required"
+  ],
+  "explanation": "Child rules validate individual values. The parent array rule specifies which keys may appear and avoids accepting unexpected siblings. Selecting only the validated branch limits the handoff.",
+  "walkthrough": "Request validation throws before the return on invalid input. Name is mandatory. Locale, if present, must be in the configured set.",
+  "reason": "Request validation throws before the return on invalid input. Name is mandatory. Locale, if present, must be in the configured set.",
+  "boundary": "A profile endpoint accepts exactly a name and optional locale within profile. Reject additional nested keys and pass only validated profile data to the service.",
+  "effect": "Enforce parent array keys separately from child field constraints.",
+  "test": "Try a valid profile without locale, one with an extra nested property and one with an unsupported locale. Only the first should reach persistence.",
+  "revision": "Does this reject unrelated top-level keys?",
+  "answer": "The method ignores them by selecting profile. A fully strict envelope needs its own schema.",
+  "alternative": "Map validated fields into a dedicated immutable command.",
+  "mistake": "Assuming that validating only name excludes all unknown siblings.",
+  "reference_code": "<?php\nfunction profile(Illuminate\\Http\\Request $request): array {\n    $data = $request->validate([\n        'profile' => ['required', 'array:name,locale'],\n        'profile.name' => ['required', 'string', 'max:80'],\n        'profile.locale' => ['sometimes', 'string', 'in:en,fr'],\n    ]);\n    return $data['profile'];\n}",
+  "reference": "https://laravel.com/docs/12.x/validation",
+  "mapping": "validation",
+  "related": "sym-mode",
+  "citation": {
+    "file": "example.php",
+    "line": 4,
+    "prompt": "Where are unexpected keys inside profile rejected?",
+    "reason": "The parent array rule names every permitted key."
+  }
+}

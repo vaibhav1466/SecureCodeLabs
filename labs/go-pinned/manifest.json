@@ -1,0 +1,54 @@
+{
+  "id": "go-pinned",
+  "title": "Keep temporary reporting state on one connection",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Connection affinity",
+  "mode": "Architecture review",
+  "files": {
+    "review.go": "func peak(ctx context.Context, db *sql.DB, team int64) (int64, error) {\n    tx, err := db.BeginTx(ctx, nil)\n    if err != nil { return 0, err }\n    defer tx.Rollback()\n    _, err = tx.ExecContext(ctx, \"CREATE TEMP TABLE daily ON COMMIT DROP AS SELECT day,sum(units) AS n FROM usage_log WHERE team=$1 GROUP BY day\", team)\n    if err != nil { return 0, err }\n    var n int64\n    err = tx.QueryRowContext(ctx, \"SELECT coalesce(max(n),0) FROM pg_temp.daily\").Scan(&n)\n    if err != nil { return 0, err }\n    if err := tx.Commit(); err != nil { return 0, err }\n    return n, nil\n}",
+    "contract.md": "The reporting role has permission to create temporary tables. The service supplies the team. Daily totals fit int64."
+  },
+  "line": 1,
+  "end": 12,
+  "requirement": "A report materializes totals in a transaction-local temporary table before calculating a maximum. The temporary data must disappear on completion.",
+  "concept": "Keep session-dependent operations on the transaction handle instead of reacquiring a pool connection.",
+  "question": "Which guarantees follow from these component boundaries?",
+  "choices": [
+    "Two pool calls always share a session",
+    "The transaction pins both operations",
+    "The successful commit drops the temporary table"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Locate BeginTx.",
+    "Compare tx with db.",
+    "Read the ON COMMIT rule."
+  ],
+  "explanation": "A pool can route separate calls to different physical connections. A transaction keeps its commands together. PostgreSQL temporary table creation rolls back on failure and ON COMMIT DROP handles success.",
+  "walkthrough": "The create operation and the aggregate both use tx. The deferred rollback covers early exits. The result leaves only after commit succeeds.",
+  "test": "Use a pool with more than one connection and run overlapping reports for different teams. Confirm distinct maxima and an absent temporary table after commit.",
+  "revision": "Why avoid returning the maximum before Commit?",
+  "answer": "A failed transaction cannot certify a successful operation.",
+  "alternative": "Use a common table expression when no temporary reuse is needed.",
+  "mistake": "Assuming that two pool calls always share a session.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://www.postgresql.org/docs/15/sql-createtableas.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 30,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and database error handling and consistency",
+  "boundary": "A report materializes totals in a transaction-local temporary table before calculating a maximum. The temporary data must disappear on completion.",
+  "reason": "The create operation and the aggregate both use tx. The deferred rollback covers early exits. The result leaves only after commit succeeds.",
+  "effect": "Keep session-dependent operations on the transaction handle instead of reacquiring a pool connection.",
+  "reference_code": "func peak(ctx context.Context, db *sql.DB, team int64) (int64, error) {\n    tx, err := db.BeginTx(ctx, nil)\n    if err != nil { return 0, err }\n    defer tx.Rollback()\n    _, err = tx.ExecContext(ctx, \"CREATE TEMP TABLE daily ON COMMIT DROP AS SELECT day,sum(units) AS n FROM usage_log WHERE team=$1 GROUP BY day\", team)\n    if err != nil { return 0, err }\n    var n int64\n    err = tx.QueryRowContext(ctx, \"SELECT coalesce(max(n),0) FROM pg_temp.daily\").Scan(&n)\n    if err != nil { return 0, err }\n    if err := tx.Commit(); err != nil { return 0, err }\n    return n, nil\n}",
+  "mapping": "",
+  "related": "go-result"
+}

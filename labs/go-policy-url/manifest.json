@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "go-policy-url",
+  "title": "Allow only local help destinations",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Go",
+  "framework": "Go 1.26 · html/template",
+  "topic": "Output encoding",
+  "mode": "Secure design decision",
+  "level": "Advanced",
+  "minutes": 22,
+  "prerequisites": "Go request and response processing",
+  "files": {
+    "example.go": "var helpLink = template.Must(template.New(\"help\").Parse(\n    `<a href=\"{{.Path}}\">{{.Text}}</a>`))\nfunc help(w io.Writer, id, label string) error {\n    path, ok := map[string]string{\"orders\": \"/help/orders\", \"returns\": \"/help/returns\"}[id]\n    if !ok { return errors.New(\"unknown help topic\") }\n    return helpLink.Execute(w, struct{ Path, Text string }{path, label})\n}"
+  },
+  "line": 1,
+  "end": 7,
+  "concept": "Apply a destination policy before contextual escaping.",
+  "requirement": "A help widget receives a topic id. Choose from two local documentation pages and render a separate user-supplied caption. Unknown ids must fail.",
+  "guide": "The program imports html/template. Templates are trusted constants, and incoming values are ordinary Go strings.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Automatic URL escaping selects approved help topics",
+    "An unknown topic fails before rendering",
+    "Only fixed paths reach href",
+    "The caption remains plain data"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Locate the mapping.",
+    "Check the absent key branch.",
+    "Read the two template actions"
+  ],
+  "explanation": "The template engine handles output syntax. It cannot decide which documentation pages the product intends to offer. A closed mapping supplies that policy and keeps the caption independent.",
+  "walkthrough": "The lookup returns only application literals. The template receives a pair of ordinary strings. A missing topic returns an error without writing a partial link.",
+  "reason": "The lookup returns only application literals. The template receives a pair of ordinary strings. A missing topic returns an error without writing a partial link.",
+  "boundary": "A help widget receives a topic id. Choose from two local documentation pages and render a separate user-supplied caption. Unknown ids must fail.",
+  "effect": "Apply a destination policy before contextual escaping.",
+  "test": "Test both ids with a caption containing an ampersand. Verify local paths and original caption. An unrelated id must return an error and leave an empty buffer.",
+  "revision": "Why avoid template.URL for the caption or path?",
+  "answer": "Trusted types change escaping assumptions. Neither input requires that extra authority.",
+  "alternative": "Use a switch returning predeclared route constants.",
+  "mistake": "Assuming that automatic URL escaping selects approved help topics.",
+  "reference_code": "var helpLink = template.Must(template.New(\"help\").Parse(\n    `<a href=\"{{.Path}}\">{{.Text}}</a>`))\nfunc help(w io.Writer, id, label string) error {\n    path, ok := map[string]string{\"orders\": \"/help/orders\", \"returns\": \"/help/returns\"}[id]\n    if !ok { return errors.New(\"unknown help topic\") }\n    return helpLink.Execute(w, struct{ Path, Text string }{path, label})\n}",
+  "reference": "https://pkg.go.dev/html/template",
+  "mapping": "text",
+  "related": "go-context"
+}

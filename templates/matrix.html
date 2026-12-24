@@ -1,0 +1,7 @@
+<p>Coverage uses published exercises divided by the target. {% if preview %}Drafts and work in review count separately. {% else %}Only published material is visible. {% endif %}Filters narrow the counts. A dash means no match.</p>
+<div class="matrix" role="region" aria-label="Curriculum coverage" tabindex="0"><table><thead><tr><th scope="col">Security topic</th>{% for col in columns %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead><tbody>
+{% for name,row in matrix %}<tr><th scope="row">{{ name }}</th>{% for cell in row %}<td>{% if cell %}
+{% if cell.url %}<a href="{{ cell.url }}" aria-label="{{ cell.label }} · {{ cell.language }} · {{ name }}">{{ cell.label }} →</a>{% else %}<strong>{{ cell.label }}</strong>{% endif %}
+{% if cell.applicable %}<small>{{ cell.published }} published{% if preview %} · {{ cell.draft }} draft{% if cell.review %} · {{ cell.review }} in review{% endif %}{% endif %}<br>Target {{ cell.target }} · {{ cell.percent }}%</small>
+{% if cell.levels %}<small>{{ cell.levels|join:" · " }}</small>{% endif %}{% endif %}
+{% else %}—{% endif %}</td>{% endfor %}</tr>{% empty %}<tr><td>No matches</td></tr>{% endfor %}</tbody></table></div>

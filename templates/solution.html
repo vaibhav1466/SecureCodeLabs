@@ -2,13 +2,18 @@
 <small>Latest score · {{ latest.score }}/100</small>
 <h2>Review your reasoning</h2>
 <p>{% if latest.review.static_match == True %}Static reference matched · 25 implementation points.{% elif latest.review.static_match == False %}No exact match · 0 implementation points. Compare equivalent approaches manually.{% elif b.citation %}Citation · {% if latest.review.citation_match %}15/15{% else %}0/15{% endif %}. {{ b.citation.file }} L{{ b.citation.line }} · {{ b.citation.reason }}{% else %}Only the choice question contributes to this score.{% endif %} Use the rubric below for the written review.</p>
-{% for choice in correct %}<p>✓ {{ choice }}</p>{% endfor %}
+<h3>Statement feedback</h3>
+<ul>{% for statement,correct,selected in feedback %}
+<li><strong>{% if correct and selected %}Correct selection{% elif correct %}Missed{% elif selected %}Incorrect selection{% else %}Correctly excluded{% endif %}</strong> · {{ statement }}</li>
+{% endfor %}</ul>
 <p>{{ b.explanation }}</p>
 {% for locale,item in languages.items %}<details><summary>{{ locale }} · {{ item.status }}</summary><p lang="{{ locale }}">{{ item.text }}</p></details>{% endfor %}
-<div class="twin"><div><h3>Why it works</h3><p>{{ b.reason }}</p><p><strong>Boundary</strong> · {{ b.boundary }}</p></div><div><h3>What this protects</h3><p>{{ b.effect }}</p><p><strong>Assumptions</strong> · {{ b.guide }}</p></div></div>
+{% if b.reason != b.walkthrough %}<h3>Why it works</h3><p>{{ b.reason }}</p>{% endif %}
+<div class="twin"><div><h3>Requirement</h3><p>{{ b.requirement }}</p>{% if b.boundary != b.requirement %}<p><strong>Boundary</strong> · {{ b.boundary }}</p>{% endif %}</div>
+<div><h3>Key takeaway</h3><p>{{ b.effect }}</p><p><strong>Assumptions</strong> · {{ b.guide }}</p></div></div>
 <h3>{{ entry }} · L{{ b.line }}–{{ b.end }}</h3>
-<p>{{ b.requirement }}</p>
-<div class="twin" id="secure"><div><small>Exercise source</small><pre>{{ original }}</pre></div><div><small>Reference implementation</small><pre>{{ b.reference_code }}</pre></div></div>
+{% if original == b.reference_code %}<div id="secure"><small>Reviewed implementation</small><pre>{{ original }}</pre></div>
+{% else %}<div class="twin" id="secure"><div><small>Exercise source</small><pre>{{ original }}</pre></div><div><small>Reference implementation</small><pre>{{ b.reference_code }}</pre></div></div>{% endif %}
 {% if latest.review.proposal and latest.review.proposal != "{}" %}<details><summary>Your submitted changes · self-review required</summary><pre>{{ latest.review.proposal }}</pre></details>{% endif %}
 <h3 id="difference">Code difference</h3>
 {% if original == b.reference_code %}<p>No remediation required. The original satisfies the stated requirement.</p>{% else %}<pre class="delta">{% for flag,line in diff %}<span class="{% if flag == '+' %}added{% elif flag == '-' %}removed{% endif %}">{{ flag }} {{ line }}</span>{% endfor %}</pre>{% endif %}
@@ -16,8 +21,9 @@
 <h3 id="verification">Verification plan · not executed</h3><p>{{ b.test }}</p>
 
 <p><strong>Alternative</strong> · {{ b.alternative }}</p><p><strong>Common mistake</strong> · {{ b.mistake }}</p>
-<h3>Example review note</h3><blockquote>{{ b.topic }} · {{ entry }} L{{ b.line }}. {{ b.reason }} {{ b.effect }} {{ b.test }}</blockquote>
-<a id="references" href="{{ b.reference }}">Official reference ↗</a> {% if b.cwe %} · {{ b.cwe }}{% endif %} {{ b.standard }} {% if b.mapping == "sql" %} · <a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x10-V1-Encoding-and-Sanitization.md">ASVS v5.0.0-1.2.4</a>{% endif %}
+{% if b.reason != b.walkthrough %}<h3>Example review note</h3><blockquote>{{ b.topic }} · {{ entry }} L{{ b.line }}. {{ b.reason }} {{ b.effect }} {{ b.test }}</blockquote>{% endif %}
+<a id="references" href="{{ b.reference }}">Official reference ↗</a>
+{% for label,url in b.links.items %} · <a href="{{ url }}">{{ label }}</a>{% endfor %}
  · <a href="/snippets/#{{ b.id }}">Related snippet</a> · <a href="/reports/{{ latest.pk }}.html">View report</a></section>
 <section id="revision"><small>Revision · self-assessment</small><h2>{{ b.revision }}</h2>
 {% if latest.review.self_review %}<p>Your response · {{ latest.review.self_review.revision }}</p><p><strong>Reference answer</strong> · {{ b.answer }}</p><p>Self-assessed {{ latest.review.self_review.total }}/100 · independent of progress</p>

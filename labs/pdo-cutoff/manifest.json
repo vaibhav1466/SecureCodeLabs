@@ -1,0 +1,59 @@
+{
+  "id": "pdo-cutoff",
+  "title": "Freeze an import cutoff at binding time",
+  "language": "PHP",
+  "framework": "Native PHP 8.4 · PDO",
+  "topic": "Value lifetime",
+  "mode": "False-positive review",
+  "files": {
+    "review.php": "<?php\nfunction reconcile(PDO $db, int $cutoff): array {\n    $s = $db->prepare('SELECT COUNT(*) FROM entries WHERE seq <= ?');\n    $s->bindValue(1, $cutoff, PDO::PARAM_INT);\n    $cutoff += 100;\n    $s->execute();\n    return [$s->fetchColumn(), $cutoff];\n}"
+  },
+  "line": 1,
+  "end": 8,
+  "requirement": "A reconciliation task must read entries through the original cutoff while computing the next cutoff for a later run. A reviewer suspects reassignment changes this query.",
+  "concept": "Explain how PDO captures a bound scalar.",
+  "question": "Which facts resolve the review concern?",
+  "choices": [
+    "The reassignment advances this query’s cutoff",
+    "bindValue stores the original value",
+    "execute uses the existing binding"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the method name.",
+    "Compare binding time and execution time.",
+    "Contrast a value with a reference."
+  ],
+  "explanation": "bindValue takes a value at the call site. Later changes to the local variable leave that binding intact. Binding a variable by reference would have different timing.",
+  "walkthrough": "The first cutoff is bound as an integer. Reassignment prepares the next offset. The current execute receives no replacement array.",
+  "test": "With cutoff 50 and rows 49, 50 and 51, expect a count of two and next offset 150.",
+  "revision": "What changes with bindParam?",
+  "answer": "The variable is read at execution time, so reassignment would affect the query.",
+  "alternative": "Compute the next cutoff in a distinct variable.",
+  "mistake": "Assuming that the reassignment advances this query’s cutoff.",
+  "guide": "Use PDO with exceptions and native prepares on MySQL 8.4. Assume associative fetch keys preserve column case and the caller owns the connection.",
+  "reference": "https://www.php.net/manual/en/pdostatement.bindvalue.php",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 12,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and SQL predicates",
+  "boundary": "A reconciliation task must read entries through the original cutoff while computing the next cutoff for a later run. A reviewer suspects reassignment changes this query.",
+  "reason": "The first cutoff is bound as an integer. Reassignment prepares the next offset. The current execute receives no replacement array.",
+  "effect": "Explain how PDO captures a bound scalar.",
+  "reference_code": "<?php\nfunction reconcile(PDO $db, int $cutoff): array {\n    $s = $db->prepare('SELECT COUNT(*) FROM entries WHERE seq <= ?');\n    $s->bindValue(1, $cutoff, PDO::PARAM_INT);\n    $cutoff += 100;\n    $s->execute();\n    return [$s->fetchColumn(), $cutoff];\n}",
+  "mapping": "sql",
+  "related": "pdo-fetch",
+  "citation": {
+    "file": "review.php",
+    "line": 4,
+    "prompt": "Which call captures the original cutoff?",
+    "reason": "The value is copied when binding instead of at execution."
+  }
+}

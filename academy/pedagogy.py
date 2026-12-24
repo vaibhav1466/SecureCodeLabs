@@ -2,8 +2,16 @@
 
 import json
 from hashlib import sha256
+from urllib.parse import urlparse
 
+REVIEW_CHECKS = {
+    "automated": {"syntax", "regression", "duplicates"},
+    "technical": {"correctness", "framework", "solution", "references"},
+    "educational": {"objectives", "explanation", "difficulty", "accessibility"},
+}
 STATES = (
+    "REVIEW",
+    "ARCHIVED",
     "VALIDATED",
     "AWAITING_INDEPENDENT_REVIEW",
     "DRAFT",
@@ -24,6 +32,12 @@ MODES = (
     "Repository walkthrough",
     "Patch study",
     "Assessment",
+    "Concept explanation",
+    "Secure design decision",
+    "Knowledge assessment",
+    "Architecture review",
+    "Configuration review",
+    "Remediation explanation",
 )
 MAPPINGS = {
     "validation": ("CWE-20", ""),
@@ -79,23 +93,39 @@ def check_lesson(b, need):
             and b["before"].strip()
             and b["before"] != next(iter(b["files"].values()))
         )
-    stages = {"APPROVED": 2, "PUBLISHED": 2, "AWAITING_EDUCATIONAL_REVIEW": 1}.get(
-        b["status"], 0
-    )
+    # Legacy workflow labels remain usable. Review evidence belongs to one revision.
+    required = {
+        "AUTOMATED_VALIDATION_PASSED": 1,
+        "AWAITING_TECHNICAL_REVIEW": 1,
+        "AWAITING_EDUCATIONAL_REVIEW": 2,
+        "VALIDATED": 3,
+        "APPROVED": 3,
+        "PUBLISHED": 3,
+    }.get(b["status"], 0)
     reviewers = set()
-    for stage in ("technical", "educational")[:stages]:
-        review = b.get("reviews", {}).get(stage, {})
+    for stage in list(REVIEW_CHECKS)[:required]:
+        record = b.get("reviews", {}).get(stage, {})
         need(
-            review.get("digest") == fingerprint(b)
-            and review.get("decision") == "accept"
+            record.get("digest") == fingerprint(b)
+            and record.get("decision") == "accept"
         )
-        identity = review.get("reviewer", "").strip().casefold()
+        target = urlparse(record.get("record", ""))
         need(
-            identity
-            and identity not in reviewers
-            and review.get("record", "").startswith("https://")
+            target.scheme == "https"
+            and target.hostname
+            and not target.username
+            and target.path.strip("/")
         )
-        reviewers.add(identity)
+        need(
+            all(
+                record.get("checks", {}).get(check) is True
+                for check in REVIEW_CHECKS[stage]
+            )
+        )
+        if stage != "automated":
+            identity = record.get("reviewer", "").strip().casefold()
+            need(identity and identity not in reviewers)
+            reviewers.add(identity)
     for locale, item in b.get("translations", {}).items():
         need(
             locale.isalpha()

@@ -1,0 +1,54 @@
+{
+  "id": "builder-group",
+  "title": "Retain organization scope across alternatives",
+  "language": "PHP",
+  "framework": "Laravel 12 · PHP 8.4",
+  "topic": "Predicate grouping",
+  "mode": "Control evidence",
+  "files": {
+    "review.php": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction dispatchable(int $org, DateTimeImmutable $now) {\n    return DB::table('jobs')->where('org_id', $org)\n        ->where(function ($q) use ($now) {\n            $q->where('urgent', true)->orWhere('deadline', '<', $now);\n        })->orderBy('id')->limit(30)->pluck('id');\n}",
+    "contract.md": "The service verifies the selected organization. Database and supplied time use UTC seconds."
+  },
+  "line": 1,
+  "end": 8,
+  "requirement": "A dispatch console shows urgent or overdue jobs within the selected organization. Neither condition may admit another organization’s jobs.",
+  "concept": "Group disjunctions beneath a mandatory scope predicate.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "The overdue condition applies across all organizations",
+    "The nested closure groups the alternatives",
+    "Organization membership constrains both branches"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Write the outer predicate.",
+    "Find the inner orWhere.",
+    "Draw parentheses around the closure."
+  ],
+  "explanation": "AND binds more tightly than OR in SQL. A nested builder closure groups the alternatives so the organization predicate applies to the whole decision.",
+  "walkthrough": "The outer where fixes the organization. The nested builder checks urgent or a deadline before the captured time. The result exposes only bounded ids.",
+  "test": "Place urgent, overdue and normal jobs in two organizations. Verify only local qualifying rows appear. A nonurgent deadline exactly at now stays out.",
+  "revision": "What if a new alternative is introduced?",
+  "answer": "Keep it inside the same closure and repeat the cross-organization regression.",
+  "alternative": "Use a reviewed local scope that groups all due conditions.",
+  "mistake": "Assuming that the overdue condition applies across all organizations.",
+  "guide": "Laravel 12 with MySQL 8.4 InnoDB. The service supplies authenticated scope. Use the default database connection throughout each transaction.",
+  "reference": "https://laravel.com/docs/12.x/queries",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 25,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and database error handling and consistency",
+  "boundary": "A dispatch console shows urgent or overdue jobs within the selected organization. Neither condition may admit another organization’s jobs.",
+  "reason": "The outer where fixes the organization. The nested builder checks urgent or a deadline before the captured time. The result exposes only bounded ids.",
+  "effect": "Group disjunctions beneath a mandatory scope predicate.",
+  "reference_code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction dispatchable(int $org, DateTimeImmutable $now) {\n    return DB::table('jobs')->where('org_id', $org)\n        ->where(function ($q) use ($now) {\n            $q->where('urgent', true)->orWhere('deadline', '<', $now);\n        })->orderBy('id')->limit(30)->pluck('id');\n}",
+  "mapping": "policy",
+  "related": "builder-zero"
+}

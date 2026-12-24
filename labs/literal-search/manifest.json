@@ -53,5 +53,6 @@
   "alternatives": [
     "def search(db, term):\n    if not term:\n        return []\n    sql = \"SELECT title FROM catalog WHERE instr(title, ?) > 0\"\n    return db.execute(sql, [term]).fetchall()"
   ],
-  "api": "SQLite instr"
+  "api": "SQLite instr",
+  "snippet_source": "def contains(db, title, text):\n    if not text:\n        return False\n    return bool(db.execute(\"SELECT instr(?, ?) > 0\", (title, text)).fetchone()[0])"
 }

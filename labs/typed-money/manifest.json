@@ -1,0 +1,54 @@
+{
+  "id": "typed-money",
+  "title": "Keep exact account balances across a transport boundary",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "Big integer serialization",
+  "mode": "Regression design",
+  "files": {
+    "review.ts": "import type { DatabaseSync } from \"node:sqlite\";\nexport function balance(db: DatabaseSync, self: string) {\n  const query = db.prepare(\"SELECT cents FROM ledger WHERE owner=?\");\n  query.setReadBigInts(true);\n  const value = query.get(self)?.cents;\n  if (typeof value !== \"bigint\") throw Error(\"unexpected balance\");\n  return JSON.stringify({ cents: value.toString(10) });\n}",
+    "contract.md": "One balance row per owner. The consumer parses decimal text with an integer library. No floating point conversions are permitted."
+  },
+  "line": 1,
+  "end": 8,
+  "requirement": "An internal ledger stores signed integer cents. Emit canonical decimal text for a JSON client. Reject noninteger stored types.",
+  "concept": "Decode a wide integer and retain exactness through serialization.",
+  "question": "Which expectations belong in the regression suite?",
+  "choices": [
+    "A bigint can be serialized by default JSON.stringify",
+    "A stored REAL must fail decoding",
+    "No conversion through number occurs"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the statement setting.",
+    "Inspect the runtime type guard.",
+    "Check the object before JSON conversion."
+  ],
+  "explanation": "A number may lose precision before a string conversion. Reading integers as bigint retains the stored digits. A runtime guard distinguishes other SQLite storage classes despite the intended schema.",
+  "walkthrough": "The lookup is scoped to the caller. Missing or non-bigint values stop the operation. Only a base-ten string enters the object.",
+  "test": "Seed the signed 64-bit endpoints and verify exact JSON text. Test an absent row and a REAL fixture, expecting errors.",
+  "revision": "Why avoid accepting arbitrary numeric strings?",
+  "answer": "The service contract depends on the database storing integer cents, not ambiguous decimal formats.",
+  "alternative": "Enforce a STRICT integer column and retain the decoder.",
+  "mistake": "Assuming that a bigint can be serialized by default JSON.stringify.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Expert",
+  "minutes": 35,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and database error handling and consistency",
+  "boundary": "An internal ledger stores signed integer cents. Emit canonical decimal text for a JSON client. Reject noninteger stored types.",
+  "reason": "The lookup is scoped to the caller. Missing or non-bigint values stop the operation. Only a base-ten string enters the object.",
+  "effect": "Decode a wide integer and retain exactness through serialization.",
+  "reference_code": "import type { DatabaseSync } from \"node:sqlite\";\nexport function balance(db: DatabaseSync, self: string) {\n  const query = db.prepare(\"SELECT cents FROM ledger WHERE owner=?\");\n  query.setReadBigInts(true);\n  const value = query.get(self)?.cents;\n  if (typeof value !== \"bigint\") throw Error(\"unexpected balance\");\n  return JSON.stringify({ cents: value.toString(10) });\n}",
+  "mapping": "",
+  "related": "typed-snapshot"
+}

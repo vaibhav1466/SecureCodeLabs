@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "ts-pair",
+  "title": "Decode a bounded map coordinate",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9",
+  "topic": "Input validation",
+  "mode": "Regression design",
+  "level": "Intermediate",
+  "minutes": 16,
+  "prerequisites": "TypeScript error handling and data types",
+  "files": {
+    "example.ts": "export function point(value: unknown): [number, number] {\n  if (!Array.isArray(value) || value.length !== 2) throw TypeError();\n  const [lon, lat] = value;\n  if (!Number.isFinite(lon) || !Number.isFinite(lat) ||\n      Math.abs(lon) > 180 || Math.abs(lat) > 90) throw RangeError();\n  return [lon, lat];\n}"
+  },
+  "line": 1,
+  "end": 7,
+  "concept": "Check each coordinate using its own bound before returning a fresh tuple.",
+  "requirement": "A campus map accepts a two-element longitude and latitude tuple. Reject numeric text, nonfinite numbers and swapped ranges.",
+  "guide": "Strict TypeScript. API bodies are decoded JSON and enter the module as unknown. Ordinary JSON objects have no custom methods.",
+  "question": "Which outcomes should your tests require?",
+  "choices": [
+    "Three values are accepted if the first two fit",
+    "Longitude 180 is permitted",
+    "Latitude 91 is rejected",
+    "Numeric text converts automatically"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Check the array length.",
+    "Compare longitude and latitude limits.",
+    "Find the check for NaN."
+  ],
+  "explanation": "Range comparisons alone do not reject every nonfinite value, especially NaN. An explicit finite check precedes independent interval checks. Array order is part of the API contract.",
+  "walkthrough": "The function extracts exactly two coordinates and constructs a new pair after validation. Longitude has a wider domain than latitude.",
+  "reason": "The function extracts exactly two coordinates and constructs a new pair after validation. Longitude has a wider domain than latitude.",
+  "boundary": "A campus map accepts a two-element longitude and latitude tuple. Reject numeric text, nonfinite numbers and swapped ranges.",
+  "effect": "Check each coordinate using its own bound before returning a fresh tuple.",
+  "test": "Accept [180,-90]. Reject [20,91], a third element, NaN in direct calls and a string longitude.",
+  "revision": "Can ranges detect every swapped pair?",
+  "answer": "When both values are within ninety degrees, the contract needs named fields or external context.",
+  "alternative": "Accept a record with explicit latitude and longitude properties.",
+  "mistake": "Assuming that three values are accepted if the first two fit.",
+  "reference_code": "export function point(value: unknown): [number, number] {\n  if (!Array.isArray(value) || value.length !== 2) throw TypeError();\n  const [lon, lat] = value;\n  if (!Number.isFinite(lon) || !Number.isFinite(lat) ||\n      Math.abs(lon) > 180 || Math.abs(lat) > 90) throw RangeError();\n  return [lon, lat];\n}",
+  "reference": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+  "mapping": "validation",
+  "related": "ts-slot"
+}

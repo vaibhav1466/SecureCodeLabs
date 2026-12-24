@@ -1,0 +1,53 @@
+{
+  "id": "ef-postcard",
+  "title": "Project a postcard for public display",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Public projection",
+  "mode": "Concept explanation",
+  "files": {
+    "Review.cs": "record Card(string Slug, string Caption);\nTask<List<Card>> Cards(CancellationToken ct) =>\n    db.Postcards.AsNoTracking().Where(p => p.Published)\n        .OrderBy(p => p.Id).Take(20)\n        .Select(p => new Card(p.Slug, p.Caption)).ToListAsync(ct);"
+  },
+  "line": 1,
+  "end": 5,
+  "requirement": "A gallery exposes published postcards. Return only the caption and public slug, leaving moderation notes private.",
+  "concept": "Trace a database projection into a dedicated response type.",
+  "question": "Which statements explain this behavior?",
+  "choices": [
+    "AsNoTracking hides private fields",
+    "Select names the public fields",
+    "The publication predicate removes drafts"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the record constructor.",
+    "Locate the publication condition.",
+    "Separate tracking from field selection."
+  ],
+  "explanation": "Tracking governs change bookkeeping. The projection determines which fields become response data. A dedicated record avoids serializing the entity graph.",
+  "walkthrough": "Where excludes drafts. Select constructs the public pair. The query runs when ToListAsync materializes the ordered page.",
+  "test": "Seed published and draft cards with moderator notes. Check exact response keys and absence of draft slugs.",
+  "revision": "Would returning an untracked entity give the same shape?",
+  "answer": "No. It can still carry moderation fields.",
+  "alternative": "Map a restricted database view to the public type.",
+  "mistake": "Using AsNoTracking as a substitute for a public projection.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Apprentice",
+  "minutes": 8,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# basics and SQL SELECT",
+  "boundary": "A gallery exposes published postcards. Return only the caption and public slug, leaving moderation notes private.",
+  "reason": "Where excludes drafts. Select constructs the public pair. The query runs when ToListAsync materializes the ordered page.",
+  "effect": "Trace a database projection into a dedicated response type.",
+  "reference_code": "record Card(string Slug, string Caption);\nTask<List<Card>> Cards(CancellationToken ct) =>\n    db.Postcards.AsNoTracking().Where(p => p.Published)\n        .OrderBy(p => p.Id).Take(20)\n        .Select(p => new Card(p.Slug, p.Caption)).ToListAsync(ct);",
+  "mapping": "projection",
+  "related": "ef-bind"
+}

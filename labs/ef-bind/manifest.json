@@ -1,0 +1,53 @@
+{
+  "id": "ef-bind",
+  "title": "Keep an interpolated search parameterized",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "EF SQL binding",
+  "mode": "False-positive review",
+  "files": {
+    "Review.cs": "Task<List<Office>> Offices(string region, CancellationToken ct) =>\n    db.Offices.FromSql($\"SELECT * FROM Offices WHERE Region = {region}\")\n        .AsNoTracking().ToListAsync(ct);"
+  },
+  "line": 1,
+  "end": 3,
+  "requirement": "A reviewer questions interpolation in a regional office lookup. Return complete office entities internally for one region.",
+  "concept": "Identify the API that receives the interpolated expression.",
+  "question": "Which facts resolve the review concern?",
+  "choices": [
+    "Interpolation here always builds a plain SQL string first",
+    "FromSql receives the interpolation directly",
+    "The region becomes a database parameter"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the method name.",
+    "Find the interpolation at the call site.",
+    "Consider the target type for the expression."
+  ],
+  "explanation": "FromSql accepts a FormattableString. EF can extract arguments and send a parameter separately. Converting to an ordinary string first would lose that separation.",
+  "walkthrough": "The call starts on a DbSet. A fixed statement selects all mapped office columns. EF supplies the region value and materializes untracked rows.",
+  "test": "Capture a development command for regions with spaces and punctuation. Confirm stable statement structure and different parameter values.",
+  "revision": "Is FromSqlRaw interchangeable here?",
+  "answer": "It accepts SQL text and requires a separate parameter strategy.",
+  "alternative": "Use a LINQ equality predicate on Region.",
+  "mistake": "Assuming that interpolation here always builds a plain SQL string first.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/querying/sql-queries",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Apprentice",
+  "minutes": 10,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# basics and SQL SELECT",
+  "boundary": "A reviewer questions interpolation in a regional office lookup. Return complete office entities internally for one region.",
+  "reason": "The call starts on a DbSet. A fixed statement selects all mapped office columns. EF supplies the region value and materializes untracked rows.",
+  "effect": "Identify the API that receives the interpolated expression.",
+  "reference_code": "Task<List<Office>> Offices(string region, CancellationToken ct) =>\n    db.Offices.FromSql($\"SELECT * FROM Offices WHERE Region = {region}\")\n        .AsNoTracking().ToListAsync(ct);",
+  "mapping": "sql",
+  "related": "ef-postcard"
+}

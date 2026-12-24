@@ -2,19 +2,23 @@
 
 A self-hosted academy for developers and first-time reviewers. Read a short synthetic implementation, connect a business rule to specific lines and specify what a regression test should prove. Learner code stays inert. The application needs no AI service.
 
-**Local preview 0.2.0** · 19 original draft exercises · six paths · zero independently approved or published exercises. [Readiness and remaining work](KNOWN-LIMITATIONS.md)
+**Local curriculum preview** · 196 draft exercises · 28 per language · 25 ordered paths · zero independently approved or published exercises. [Readiness and remaining work](KNOWN-LIMITATIONS.md)
 
-![Lab catalog captured in Chromium](docs/images/catalog.png)
+![Course cards in Chromium](docs/images/course-cards.png)
 
-## Phase 2
+[Current development status](PROJECT_STATUS.md) · [Implementation log](IMPLEMENTATION_LOG.md) · [Next tasks](NEXT_TASKS.md)
 
-Start with [the learner guide](http://127.0.0.1:8180/learn/). Follow a value through a synthetic implementation, connect the behavior to a requirement, then use the reference comparison to justify a decision. Eight formats include a Go change review, a Django repository walkthrough and a Flask reporting exercise. The 100-point written rubric is self-assessed. Only the objective choices earn progress.
+## Start learning
 
-![Repository workspace with file search and observations](docs/images/repository.png)
+Open [Learning Paths](http://127.0.0.1:8180/paths/) and choose Python → Database security. Enter any of the 20 levels directly. Sign in for the workspace, submit your evidence and open the solution or next level. The [coverage matrix](http://127.0.0.1:8180/coverage/) distinguishes plans and drafts. Press / to search. The [feature inventory](PROJECT-STATUS.md) and [test results](TEST-RESULTS.md) describe the local preview.
+
+Selections are shuffled deterministically. Seven implementation exercises include static reference credit and 25 additional exercises check a specific source citation. Other exercises score choices. Written reasoning is self-assessed. Never submit personal data or live credentials.
+
+![Coverage matrix in dark mode](docs/images/coverage-dark.png)
 
 ## Existing installation
 
-Keep the original .env and database volume. For this workspace the current app is already running at [127.0.0.1:8180](http://127.0.0.1:8180/). After a source update run docker compose up --build -d web from this directory. No new database migrations are required. If Docker registry DNS fails, use the local build alternative in [operations](docs/operations.md). Do not regenerate secrets or remove the database volume.
+Keep the original .env and database volume. For this workspace the current app is already running at [127.0.0.1:8180](http://127.0.0.1:8180/). After a source update run docker compose up --build -d web from this directory. The additive academy migration 0003 creates the curriculum index and targets. Compose runs migrations and refreshes that index at startup. If Docker registry DNS fails, use the local build alternative in [operations](docs/operations.md). Do not regenerate secrets or remove the database volume.
 
 ## First session
 
@@ -51,6 +55,7 @@ set -a
 . ./.env
 set +a
 python manage.py migrate
+python manage.py sync_curriculum
 python manage.py collectstatic --noinput
 python manage.py validate
 python manage.py test
@@ -65,3 +70,10 @@ Local static assets use WhiteNoise. If a previous collectstatic exists, refresh 
 - [Implementation decisions](ARCHITECTURE-DECISIONS.md), [data and HTTP contracts](docs/contracts.md), [design survey](docs/comparison.md) and [operations](docs/operations.md).
 - [Contributing](CONTRIBUTING.md), [conduct](CODE_OF_CONDUCT.md), [security and disclosure](SECURITY.md), [test evidence](TEST-RESULTS.md), [phase ledger](PROJECT-STATUS.md) and [roadmap](ROADMAP.md).
 - Original source and synthetic material are [MIT licensed](LICENSE). Dependencies retain their own licenses. No accreditation or affiliation is implied.
+
+
+## Maintainers
+
+See the [curriculum architecture](CURRICULUM-ARCHITECTURE.md), [lab authoring guide](LAB-AUTHORING-GUIDE.md), [design system](DESIGN-SYSTEM.md), [Devicon 2.18.0 license](docs/devicon.md) and [continuation plan](IMPLEMENTATION-PLAN.md). The archive includes sources and screenshots. Rebuild the JS bundle with npm run build or use the Dockerfile.
+
+For rollback restore the previous source and web image with the same volume and .env. The older application can ignore the new curriculum tables. Preserve those tables and the existing learner data. Keep the new source for access to new lesson identifiers and do not remove the volume.

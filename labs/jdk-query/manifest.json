@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "jdk-query",
+  "title": "Build a form-encoded search query",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Java",
+  "framework": "JDK 21",
+  "topic": "Output encoding",
+  "mode": "Regression design",
+  "level": "Intermediate",
+  "minutes": 16,
+  "prerequisites": "Java error handling and data types",
+  "files": {
+    "example.java": "String searchPath(String term) {\n    String q = java.net.URLEncoder.encode(term, java.nio.charset.StandardCharsets.UTF_8);\n    return \"/catalogue?q=\" + q;\n}"
+  },
+  "line": 1,
+  "end": 4,
+  "concept": "Apply form encoding to one value instead of the entire URL.",
+  "requirement": "A client sends search text to a fixed local catalogue path. The service parses query values using UTF-8 form decoding.",
+  "guide": "Method inside a Java 21 service. Inputs may be absent. Use the indicated standard library types.",
+  "question": "Which outcomes should your tests require?",
+  "choices": [
+    "The slash in the fixed path is encoded",
+    "A literal plus survives a form-decoding round trip",
+    "An ampersand remains inside the term"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the fixed prefix.",
+    "Review the form meaning of plus.",
+    "Identify the charset used by both sides."
+  ],
+  "explanation": "URLEncoder targets form data. It represents a space by plus and encodes a literal plus differently. Encoding the whole path would also transform its structural separators.",
+  "walkthrough": "Only the non-null term reaches the encoder. The method joins the encoded value to one fixed parameter name. This string is for a request, not HTML markup.",
+  "reason": "Only the non-null term reaches the encoder. The method joins the encoded value to one fixed parameter name. This string is for a request, not HTML markup.",
+  "boundary": "A client sends search text to a fixed local catalogue path. The service parses query values using UTF-8 form decoding.",
+  "effect": "Apply form encoding to one value instead of the entire URL.",
+  "test": "Round-trip C++ & café through a UTF-8 form decoder. Verify the path and a single original query value. Include an empty term.",
+  "revision": "Would this work for an arbitrary path segment?",
+  "answer": "Path segments use different rules and need a URI builder for that context.",
+  "alternative": "Use a query builder configured for the receiving decoder.",
+  "mistake": "Assuming that the slash in the fixed path is encoded.",
+  "reference_code": "String searchPath(String term) {\n    String q = java.net.URLEncoder.encode(term, java.nio.charset.StandardCharsets.UTF_8);\n    return \"/catalogue?q=\" + q;\n}",
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/URLEncoder.html",
+  "mapping": "",
+  "related": "spring-html"
+}

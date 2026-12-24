@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "jak-json",
+  "title": "Serialize a directory response at the HTTP boundary",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Java",
+  "framework": "Jakarta EE 11 · JSON-P 2.1",
+  "topic": "Output encoding",
+  "mode": "Architecture review",
+  "level": "Expert",
+  "minutes": 28,
+  "prerequisites": "Java framework configuration and testing",
+  "files": {
+    "example.java": "import jakarta.ws.rs.*;\nimport jakarta.ws.rs.core.MediaType;\nimport jakarta.json.Json;\n@Path(\"/directory\")\npublic class Directory {\n    @GET @Produces(MediaType.APPLICATION_JSON)\n    public String entry(@QueryParam(\"name\") String name) {\n        if (name == null) throw new BadRequestException();\n        return Json.createObjectBuilder().add(\"display\", name).build().toString();\n    }\n}"
+  },
+  "line": 1,
+  "end": 11,
+  "concept": "Review representation selection, field projection and JSON string encoding together.",
+  "requirement": "A Jakarta directory preview echoes one public display name as standalone JSON. The contact name may contain quotes or newlines. No additional request data should appear.",
+  "guide": "A demonstration resource previews a supplied public display name. No directory lookup is performed. The Jakarta REST String writer is registered for JSON.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "JSON text can be copied into any HTML context",
+    "The method sets the intended media type",
+    "The builder emits only the display field",
+    "A JSON parser recovers the original name"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Inspect the HTTP annotation.",
+    "List builder properties.",
+    "Separate the response from later browser rendering"
+  ],
+  "explanation": "The JSON builder represents a name as one string value regardless of quotes or newlines. Restricting the selected members protects the response shape. The JSON media type tells the framework which representation is served.",
+  "walkthrough": "The resource produces an application/json string through the standard String writer. Only the explicitly selected display parameter is serialized. Browser rendering still needs its own context-specific handling.",
+  "reason": "The resource produces an application/json string through the standard String writer. Only the explicitly selected display parameter is serialized. Browser rendering still needs its own context-specific handling.",
+  "boundary": "A Jakarta directory preview echoes one public display name as standalone JSON. The contact name may contain quotes or newlines. No additional request data should appear.",
+  "effect": "Review representation selection, field projection and JSON string encoding together.",
+  "test": "Use a name with quotes, a newline and a non-ASCII letter. Verify response media type and a parsed object with exactly one matching key. Confirm no internal id appears.",
+  "revision": "What if an HTML page embeds this JSON directly?",
+  "answer": "The embedding boundary has separate HTML parsing rules. Prefer fetching the standalone JSON.",
+  "alternative": "Return a JsonObject through a configured JSON-P provider.",
+  "mistake": "Copying JSON text directly into a different HTML context.",
+  "reference_code": "import jakarta.ws.rs.*;\nimport jakarta.ws.rs.core.MediaType;\nimport jakarta.json.Json;\n@Path(\"/directory\")\npublic class Directory {\n    @GET @Produces(MediaType.APPLICATION_JSON)\n    public String entry(@QueryParam(\"name\") String name) {\n        if (name == null) throw new BadRequestException();\n        return Json.createObjectBuilder().add(\"display\", name).build().toString();\n    }\n}",
+  "reference": "https://jakarta.ee/specifications/jsonp/2.1/",
+  "mapping": "",
+  "related": "jdk-xml"
+}

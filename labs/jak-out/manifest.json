@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "jak-out",
+  "title": "Print a catalogue title in JSP",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Java",
+  "framework": "Jakarta EE 11 · Tags 3.0",
+  "topic": "Output encoding",
+  "mode": "Concept explanation",
+  "level": "Apprentice",
+  "minutes": 8,
+  "prerequisites": "Java values and function calls",
+  "files": {
+    "example.jsp": "<%@ taglib prefix=\"c\" uri=\"jakarta.tags.core\" %>\n<p><c:out value=\"${book.title}\" escapeXml=\"true\"/></p>"
+  },
+  "line": 1,
+  "end": 2,
+  "concept": "Use an escaping output tag at an HTML text boundary.",
+  "requirement": "A JSP summary prints a plain title received from a supplier. Keep punctuation visible inside a paragraph.",
+  "guide": "A trusted Jakarta Server Pages template receives a book whose title property is an ordinary string.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "The expression alone selects the escaping policy",
+    "The output tag enables XML escaping",
+    "The application fixes the paragraph structure"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Locate the output tag.",
+    "Read escapeXml.",
+    "Identify the surrounding element."
+  ],
+  "explanation": "The expression retrieves a value. The tag encodes special markup characters before inserting the value into ordinary HTML text. The browser decodes entities for display.",
+  "walkthrough": "The JSP declares the Jakarta core tags and explicitly enables escaping on the title. No client script consumes the result.",
+  "reason": "The JSP declares the Jakarta core tags and explicitly enables escaping on the title. No client script consumes the result.",
+  "boundary": "A JSP summary prints a plain title received from a supplier. Keep punctuation visible inside a paragraph.",
+  "effect": "Use an escaping output tag at an HTML text boundary.",
+  "test": "Render a supplier title containing brackets and ampersands. Verify the paragraph’s text equals the input and contains no child elements.",
+  "revision": "Can this tag encode a JavaScript literal?",
+  "answer": "JavaScript string syntax needs a context-specific serializer.",
+  "alternative": "Use an HTML autoescaping template engine instead.",
+  "mistake": "Assuming that the expression alone selects the escaping policy.",
+  "reference_code": "<%@ taglib prefix=\"c\" uri=\"jakarta.tags.core\" %>\n<p><c:out value=\"${book.title}\" escapeXml=\"true\"/></p>",
+  "reference": "https://jakarta.ee/specifications/tags/3.0/",
+  "mapping": "text",
+  "related": "spring-html"
+}

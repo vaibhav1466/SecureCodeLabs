@@ -1,0 +1,55 @@
+{
+  "id": "ef-overpost",
+  "title": "Update only a permitted profile field",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Explicit updates",
+  "mode": "Remediation explanation",
+  "files": {
+    "Review.cs": "record NameEdit(string DisplayName);\nasync Task EditName(Guid self, NameEdit edit, CancellationToken ct)\n{\n    var profile = await db.Profiles.SingleAsync(p => p.Id == self, ct);\n    profile.DisplayName = edit.DisplayName;\n    await db.SaveChangesAsync(ct);\n}",
+    "contract.md": "A request owns a clean context. Authentication supplies self. An input validator has accepted the name. No save interceptors modify privileges."
+  },
+  "line": 1,
+  "end": 7,
+  "requirement": "A profile form permits a display-name change. Internal review state and account privileges must survive the request unchanged.",
+  "concept": "Map a narrow command onto a server-loaded tracked entity.",
+  "question": "Which details explain why this remedy works?",
+  "choices": [
+    "The caller selects the account id in the command",
+    "Only one property is assigned",
+    "The existing row is loaded under trusted identity",
+    "The record declaration rejects every extra JSON field"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Count command members.",
+    "Locate the identity argument.",
+    "Check which entity property changes."
+  ],
+  "explanation": "A request object limits the values this method consumes. Explicit assignment prevents unrelated properties from being copied from the request, regardless of how unknown JSON fields are handled.",
+  "walkthrough": "The scoped context loads one profile. Only DisplayName is assigned. SaveChanges persists tracked modifications within the clean unit of work.",
+  "test": "Submit a valid name alongside an unrelated role field at the HTTP boundary. After success read the database with a fresh context and verify the role and review status are unchanged.",
+  "revision": "Why require a clean context?",
+  "answer": "SaveChanges also persists other pending modifications on the same context.",
+  "alternative": "Issue a scoped single-property ExecuteUpdate command.",
+  "mistake": "Assuming that the caller selects the account id in the command.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/saving/basic",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 28,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and database error handling and consistency",
+  "boundary": "A profile form permits a display-name change. Internal review state and account privileges must survive the request unchanged.",
+  "reason": "The scoped context loads one profile. Only DisplayName is assigned. SaveChanges persists tracked modifications within the clean unit of work.",
+  "effect": "Map a narrow command onto a server-loaded tracked entity.",
+  "reference_code": "record NameEdit(string DisplayName);\nasync Task EditName(Guid self, NameEdit edit, CancellationToken ct)\n{\n    var profile = await db.Profiles.SingleAsync(p => p.Id == self, ct);\n    profile.DisplayName = edit.DisplayName;\n    await db.SaveChangesAsync(ct);\n}",
+  "mapping": "projection",
+  "related": "ef-fresh"
+}

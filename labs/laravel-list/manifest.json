@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "laravel-list",
+  "title": "Prevent duplicate equipment assignments",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "PHP",
+  "framework": "Laravel 12 · PHP 8.4",
+  "topic": "Input validation",
+  "mode": "Secure design decision",
+  "level": "Expert",
+  "minutes": 28,
+  "prerequisites": "PHP framework configuration and testing",
+  "files": {
+    "example.php": "<?php\nfunction tags(Illuminate\\Http\\Request $request): array {\n    $data = $request->validate([\n        'tags' => ['required', 'array', 'list', 'min:1', 'max:10'],\n        'tags.*' => ['required', 'string', 'regex:/\\\\A[A-Z]{4}\\\\z/', 'distinct:strict'],\n    ]);\n    return $data['tags'];\n}"
+  },
+  "line": 1,
+  "end": 8,
+  "concept": "Apply structure, element and distinctness constraints to the same list.",
+  "requirement": "A shift request names one to ten equipment tags. Each is exactly four uppercase ASCII letters. Duplicate tags must fail before stock lookup.",
+  "guide": "Laravel 12 request validation runs before any writes. The route handles validation exceptions using Laravel’s standard response flow.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "The maximum limits every individual tag length",
+    "The list rule rejects missing numeric positions",
+    "The wildcard applies to each tag",
+    "The strict distinct rule checks duplication"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Read the parent rules.",
+    "Check the wildcard expression.",
+    "Inspect the distinct modifier"
+  ],
+  "explanation": "Laravel validates array size on the parent and individual codes on the wildcard. The strict option avoids equality based on type coercion. A canonical uppercase alphabet gives the comparison a defined identity model.",
+  "walkthrough": "The list rule constrains keys. String and anchored pattern rules restrict every value. Only validated tags are returned.",
+  "reason": "The list rule constrains keys. String and anchored pattern rules restrict every value. Only validated tags are returned.",
+  "boundary": "A shift request names one to ten equipment tags. Each is exactly four uppercase ASCII letters. Duplicate tags must fail before stock lookup.",
+  "effect": "Apply structure, element and distinctness constraints to the same list.",
+  "test": "Try repeated tags, a lowercase code, nonsequential keys and eleven valid tags. Reject each. Accept ten distinct uppercase tags.",
+  "revision": "Does validation reserve equipment?",
+  "answer": "No. Inventory assignment still needs a transactional availability check.",
+  "alternative": "Accept unique equipment identifiers from a prevalidated server-side selection.",
+  "mistake": "Assuming that the maximum limits every individual tag length.",
+  "reference_code": "<?php\nfunction tags(Illuminate\\Http\\Request $request): array {\n    $data = $request->validate([\n        'tags' => ['required', 'array', 'list', 'min:1', 'max:10'],\n        'tags.*' => ['required', 'string', 'regex:/\\\\A[A-Z]{4}\\\\z/', 'distinct:strict'],\n    ]);\n    return $data['tags'];\n}",
+  "reference": "https://laravel.com/docs/12.x/validation",
+  "mapping": "validation",
+  "related": "laravel-fields"
+}

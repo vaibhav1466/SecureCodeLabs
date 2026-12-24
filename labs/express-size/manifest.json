@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "express-size",
+  "title": "Protect the parser before validating a note",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "JavaScript",
+  "framework": "Express 5 · Node.js 22.18",
+  "topic": "Input validation",
+  "mode": "Configuration review",
+  "level": "Expert",
+  "minutes": 28,
+  "prerequisites": "JavaScript framework configuration and testing",
+  "files": {
+    "example.js": "const express = require(\"express\");\nconst notes = express.Router();\nnotes.post(\"/\", (req, res, next) =>\n  req.is(\"application/json\") ? next() : res.sendStatus(415),\n  express.json({ limit: 8192, inflate: false }),\n  (req, res) => {\n    const text = req.body?.text;\n    if (typeof text !== \"string\" || [...text].length > 500) return res.sendStatus(400);\n    return res.sendStatus(204);\n  });"
+  },
+  "line": 1,
+  "end": 10,
+  "concept": "Assign separate budgets to parsing and domain validation.",
+  "requirement": "A new notes route accepts JSON only. Limit the body to 8 KiB and the text field to 500 Unicode code points. No earlier middleware consumes the body.",
+  "guide": "Express 5 router mounted before other body parsers. The error middleware maps parser exceptions to HTTP errors.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "The character bound replaces the byte limit",
+    "Other media types get 415",
+    "Text validation runs after successful parsing",
+    "Code points always equal visible characters"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the middleware order.",
+    "Distinguish bytes from decoded text.",
+    "Examine the spread operator."
+  ],
+  "explanation": "A field check happens after parsing, so it cannot bound the memory required for the raw request. The route-specific parser limits bytes first. String iteration counts code points, which can differ from grapheme clusters.",
+  "walkthrough": "The first middleware selects a media type. The parser rejects oversized input. The final guard enforces the product limit on the decoded field.",
+  "reason": "The first middleware selects a media type. The parser rejects oversized input. The final guard enforces the product limit on the decoded field.",
+  "boundary": "A new notes route accepts JSON only. Limit the body to 8 KiB and the text field to 500 Unicode code points. No earlier middleware consumes the body.",
+  "effect": "Assign separate budgets to parsing and domain validation.",
+  "test": "Submit a small text/plain body, 501 letters in valid JSON and an oversized JSON body. Expect 415, 400 and a parser size error respectively. Test 500 supplementary characters.",
+  "revision": "Why require the route parser to be first?",
+  "answer": "An earlier global parser may have consumed the body under a different budget.",
+  "alternative": "Mount a dedicated router before global body handling.",
+  "mistake": "Assuming that the character bound replaces the byte limit.",
+  "reference_code": "const express = require(\"express\");\nconst notes = express.Router();\nnotes.post(\"/\", (req, res, next) =>\n  req.is(\"application/json\") ? next() : res.sendStatus(415),\n  express.json({ limit: 8192, inflate: false }),\n  (req, res) => {\n    const text = req.body?.text;\n    if (typeof text !== \"string\" || [...text].length > 500) return res.sendStatus(400);\n    return res.sendStatus(204);\n  });",
+  "reference": "https://expressjs.com/en/5x/api.html",
+  "mapping": "validation",
+  "related": "express-patch"
+}

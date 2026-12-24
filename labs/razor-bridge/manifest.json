@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "razor-bridge",
+  "title": "Hand off a label through a data attribute",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "C#",
+  "framework": "ASP.NET Core 10 · Razor",
+  "topic": "Output encoding",
+  "mode": "Regression design",
+  "level": "Intermediate",
+  "minutes": 16,
+  "prerequisites": "C# error handling and data types",
+  "files": {
+    "example.cshtml": "<div id=\"badge\" data-label=\"@Model.Label\">\n    <span class=\"caption\"></span>\n</div>\n<!-- The external bundle assigns caption.textContent = badge.dataset.label -->"
+  },
+  "line": 1,
+  "end": 4,
+  "concept": "Keep the server attribute boundary separate from the client display operation.",
+  "requirement": "A Razor view sends a customer label to an existing browser widget. The application’s bundled script copies the data attribute through textContent.",
+  "guide": "A Razor view with default encoders renders ordinary string model properties into UTF-8 HTML.",
+  "question": "Which outcomes should your tests require?",
+  "choices": [
+    "The dataset property contains HTML entities instead of the decoded label",
+    "The quoted attribute preserves the label",
+    "The client must still use a text operation"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Follow Razor’s output.",
+    "Inspect the DOM dataset.",
+    "Check the second write operation"
+  ],
+  "explanation": "The browser decodes character references while constructing the DOM. Reading dataset retrieves text again. The client must therefore use textContent rather than assuming it received permanently encoded data.",
+  "walkthrough": "Razor supplies one quoted data-label value. A fixed target exists for the bundled script to update. The destination determines the second safety decision.",
+  "reason": "Razor supplies one quoted data-label value. A fixed target exists for the bundled script to update. The destination determines the second safety decision.",
+  "boundary": "A Razor view sends a customer label to an existing browser widget. The application’s bundled script copies the data attribute through textContent.",
+  "effect": "Keep the server attribute boundary separate from the client display operation.",
+  "test": "Render an apostrophe, double quote and ampersand together. Check dataset.label and the final span text. Verify no additional attributes on the wrapper.",
+  "revision": "Why avoid embedding the value in script code?",
+  "answer": "That would require JavaScript serialization in addition to HTML parsing rules.",
+  "alternative": "Render the label directly with Razor if no widget is needed.",
+  "mistake": "Assuming that the dataset property contains HTML entities instead of the decoded label.",
+  "reference_code": "<div id=\"badge\" data-label=\"@Model.Label\">\n    <span class=\"caption\"></span>\n</div>\n<!-- The external bundle assigns caption.textContent = badge.dataset.label -->",
+  "reference": "https://learn.microsoft.com/en-us/aspnet/core/security/cross-site-scripting?view=aspnetcore-10.0",
+  "mapping": "text",
+  "related": "blazor-label"
+}

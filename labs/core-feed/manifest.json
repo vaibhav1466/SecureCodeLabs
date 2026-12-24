@@ -37,7 +37,7 @@
   "version": "1.0.0",
   "license": "MIT",
   "synthetic": true,
-  "level": "Expert",
+  "level": "Advanced",
   "minutes": 31,
   "schema": 2,
   "status": "DRAFT",

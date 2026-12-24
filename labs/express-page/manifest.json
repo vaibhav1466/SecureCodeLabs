@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "express-page",
+  "title": "Reject ambiguous page numbers",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "JavaScript",
+  "framework": "Express 5 · Node.js 22.18",
+  "topic": "Input validation",
+  "mode": "Regression design",
+  "level": "Beginner",
+  "minutes": 12,
+  "prerequisites": "JavaScript conditionals and collections",
+  "files": {
+    "example.js": "function page(req, res) {\n  const value = req.query.page;\n  if (typeof value !== \"string\" || !/^[1-9][0-9]{0,2}$/.test(value))\n    return res.sendStatus(400);\n  return res.json({ page: Number(value) });\n}"
+  },
+  "line": 1,
+  "end": 6,
+  "concept": "Recognize the complete decimal representation before converting it.",
+  "requirement": "A catalogue accepts exactly one page from 1 to 999. Reject repeated query keys, leading zeros and fractional text. Use Express’s simple query parser.",
+  "guide": "Express 5 handlers receive untrusted request data. Middleware is mounted on the intended route and the service handles errors centrally.",
+  "question": "Which outcomes should your tests require?",
+  "choices": [
+    "The text 02 selects page two",
+    "An array of two values fails",
+    "The largest accepted text is 999"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Check repeated keys.",
+    "Inspect the first digit.",
+    "Look for the end anchor."
+  ],
+  "explanation": "A prefix parser can accept a number followed by other characters. A full match restricts both the alphabet and the length. The small range makes numeric conversion exact.",
+  "walkthrough": "The simple parser supplies strings or arrays. The type guard eliminates repeated keys before the anchored expression runs.",
+  "reason": "The simple parser supplies strings or arrays. The type guard eliminates repeated keys before the anchored expression runs.",
+  "boundary": "A catalogue accepts exactly one page from 1 to 999. Reject repeated query keys, leading zeros and fractional text. Use Express’s simple query parser.",
+  "effect": "Recognize the complete decimal representation before converting it.",
+  "test": "Try 1, 999, 0, 02, 1.5 and two page values. Only the first two succeed.",
+  "revision": "Why check parser configuration?",
+  "answer": "A parser that keeps only the last occurrence could erase evidence of duplicates.",
+  "alternative": "Inspect getAll on a URLSearchParams built from the original query.",
+  "mistake": "Assuming that the text 02 selects page two.",
+  "reference_code": "function page(req, res) {\n  const value = req.query.page;\n  if (typeof value !== \"string\" || !/^[1-9][0-9]{0,2}$/.test(value))\n    return res.sendStatus(400);\n  return res.json({ page: Number(value) });\n}",
+  "reference": "https://expressjs.com/en/5x/api.html",
+  "mapping": "validation",
+  "related": "express-rsvp"
+}

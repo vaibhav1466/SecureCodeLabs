@@ -1,0 +1,53 @@
+{
+  "id": "pdo-list",
+  "title": "Bind a sparse selection of label ids",
+  "language": "PHP",
+  "framework": "Native PHP 8.4 · PDO",
+  "topic": "List binding",
+  "mode": "Control evidence",
+  "files": {
+    "review.php": "<?php\nfunction labels(PDO $db, array $ids): array {\n    if (!$ids) return [];\n    if (count($ids) > 20) throw new RangeException();\n    foreach ($ids as $id) {\n        if (!is_int($id) || $id < 1) throw new InvalidArgumentException();\n    }\n    $marks = implode(',', array_fill(0, count($ids), '?'));\n    $s = $db->prepare(\"SELECT name FROM labels WHERE id IN ($marks) ORDER BY id\");\n    $s->execute(array_values($ids));\n    return $s->fetchAll(PDO::FETCH_COLUMN);\n}"
+  },
+  "line": 1,
+  "end": 12,
+  "requirement": "A print desk accepts at most twenty positive integer label ids. PHP arrays may have gaps in their keys. Empty input means no labels.",
+  "concept": "Generate one positional marker per validated item and reset numeric keys.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "One marker expands an entire array",
+    "array_values restores sequential positions",
+    "Only the number of values affects statement text"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Consider keys 2 and 9.",
+    "Trace an empty array.",
+    "Compare the marker count with the execute array."
+  ],
+  "explanation": "A parameter represents one value. PHP arrays retain keys after filtering, so positional binding needs a dense sequence. Only constant punctuation is repeated in SQL.",
+  "walkthrough": "The early return handles emptiness. The loop verifies element types. array_fill builds matching slots and array_values restores position order.",
+  "test": "Try keys 2 and 9 with two valid ids. Verify both names, no query for empty input and rejection for numeric strings or 21 items.",
+  "revision": "Why reject numeric strings?",
+  "answer": "The print service contract accepts decoded integers only. Implicit conversion would broaden it.",
+  "alternative": "Validate and bind each integer using an explicit one-based position.",
+  "mistake": "Assuming that one marker expands an entire array.",
+  "guide": "Use PDO with exceptions and native prepares on MySQL 8.4. Assume associative fetch keys preserve column case and the caller owns the connection.",
+  "reference": "https://www.php.net/manual/en/pdo.prepare.php",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 15,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and SQL predicates",
+  "boundary": "A print desk accepts at most twenty positive integer label ids. PHP arrays may have gaps in their keys. Empty input means no labels.",
+  "reason": "The early return handles emptiness. The loop verifies element types. array_fill builds matching slots and array_values restores position order.",
+  "effect": "Generate one positional marker per validated item and reset numeric keys.",
+  "reference_code": "<?php\nfunction labels(PDO $db, array $ids): array {\n    if (!$ids) return [];\n    if (count($ids) > 20) throw new RangeException();\n    foreach ($ids as $id) {\n        if (!is_int($id) || $id < 1) throw new InvalidArgumentException();\n    }\n    $marks = implode(',', array_fill(0, count($ids), '?'));\n    $s = $db->prepare(\"SELECT name FROM labels WHERE id IN ($marks) ORDER BY id\");\n    $s->execute(array_values($ids));\n    return $s->fetchAll(PDO::FETCH_COLUMN);\n}",
+  "mapping": "sql",
+  "related": "pdo-count"
+}

@@ -1,0 +1,56 @@
+{
+  "id": "ef-page",
+  "title": "Prevent inconsistent split-query pages",
+  "language": "C#",
+  "framework": "Entity Framework Core 10",
+  "topic": "Snapshot isolation",
+  "mode": "Secure design decision",
+  "files": {
+    "Review.cs": "async Task<List<Order>> Export(Guid shop, CancellationToken ct)\n{\n    await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Snapshot, ct);\n    var rows = await db.Orders.AsNoTracking().Where(o => o.ShopId == shop)\n        .OrderBy(o => o.Created).ThenBy(o => o.Id).Take(20)\n        .Include(o => o.Items).AsSplitQuery().ToListAsync(ct);\n    await tx.CommitAsync(ct);\n    return rows;\n}",
+    "contract.md": "SQL Server snapshot isolation is enabled. No automatic retries. The internal formatter uses only already loaded fields. A foreign key associates items to a globally unique order id."
+  },
+  "line": 1,
+  "end": 9,
+  "requirement": "An export loads orders and their items in separate queries. A concurrent edit must not mix two committed versions within one page.",
+  "concept": "Wrap split materialization in one snapshot and define a unique page order.",
+  "question": "Which design decisions support this contract?",
+  "choices": [
+    "AsSplitQuery creates a snapshot itself",
+    "The snapshot spans materialization",
+    "The unique id resolves date ties",
+    "The transaction ends before the return"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Count possible commands.",
+    "Read the isolation level.",
+    "Identify when related rows are loaded."
+  ],
+  "explanation": "Split queries avoid one large joined result but use multiple commands. Snapshot isolation lets all commands observe a consistent version on the configured SQL Server database. Separate page calls still have separate snapshots.",
+  "walkthrough": "BeginTransactionAsync establishes the requested isolation. Include loads items before ToListAsync finishes. Commit ends the read unit before the internal result is returned.",
+  "test": "Pause after the order query and modify items from another context. The export must show the earlier items. Verify tied creation times and a later run observing the edit.",
+  "revision": "Why disable lazy loading for the export?",
+  "answer": "A later query outside the transaction cannot share the original snapshot.",
+  "alternative": "Use a single projected query when result size permits.",
+  "mistake": "Relying on AsSplitQuery to establish a snapshot.",
+  "guide": "C# on .NET 10 with Microsoft.EntityFrameworkCore and SQL Server. Methods belong to a service with a scoped AppDbContext db. The caller supplies identity and cancellation.",
+  "reference": "https://learn.microsoft.com/en-us/ef/core/querying/single-split-queries",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 45,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "C# functions and database error handling and consistency",
+  "boundary": "An export loads orders and their items in separate queries. A concurrent edit must not mix two committed versions within one page.",
+  "reason": "BeginTransactionAsync establishes the requested isolation. Include loads items before ToListAsync finishes. Commit ends the read unit before the internal result is returned.",
+  "effect": "Wrap split materialization in one snapshot and define a unique page order.",
+  "reference_code": "async Task<List<Order>> Export(Guid shop, CancellationToken ct)\n{\n    await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Snapshot, ct);\n    var rows = await db.Orders.AsNoTracking().Where(o => o.ShopId == shop)\n        .OrderBy(o => o.Created).ThenBy(o => o.Id).Take(20)\n        .Include(o => o.Items).AsSplitQuery().ToListAsync(ct);\n    await tx.CommitAsync(ct);\n    return rows;\n}",
+  "mapping": "",
+  "related": "ef-reconcile"
+}

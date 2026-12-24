@@ -1,0 +1,53 @@
+{
+  "id": "pdo-stream",
+  "title": "Release an unfinished export cursor",
+  "language": "PHP",
+  "framework": "Native PHP 8.4 · PDO",
+  "topic": "Cursor cleanup",
+  "mode": "Secure design decision",
+  "files": {
+    "review.php": "<?php\nfunction exportInvoices(PDO $db, callable $write): void {\n    $s = $db->query('SELECT number, total FROM invoices ORDER BY number LIMIT 500');\n    try {\n        while (($row = $s->fetch(PDO::FETCH_ASSOC)) !== false) {\n            $write($row);\n        }\n    } finally {\n        $s->closeCursor();\n    }\n}"
+  },
+  "line": 1,
+  "end": 11,
+  "requirement": "An unbuffered invoice export calls a writer for each row. The writer may fail. The connection must be ready for a later command after cleanup succeeds.",
+  "concept": "Guarantee cursor release on normal completion and callback failure.",
+  "question": "Which design decisions support this contract?",
+  "choices": [
+    "The writer can freely issue nested queries on this connection",
+    "finally runs when the writer throws",
+    "Only completed callbacks precede a failed row"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Locate the callback.",
+    "Follow an exception leaving the loop.",
+    "Identify the owner of closeCursor."
+  ],
+  "explanation": "Unbuffered results can keep the connection busy until consumed or released. finally attempts cleanup on every exit. It cannot undo bytes already emitted to an external destination.",
+  "walkthrough": "The loop fetches one associative row at a time. A thrown writer error leaves the loop, closes the cursor and propagates if cleanup succeeds.",
+  "test": "Throw on the second callback. Verify the first delivery, original exception and successful subsequent query on the same connection.",
+  "revision": "Is cleanup always instantaneous?",
+  "answer": "Some drivers consume outstanding rows during cleanup. Bound the export separately.",
+  "alternative": "Use small keyset pages and close each page before writing.",
+  "mistake": "Assuming that the writer can freely issue nested queries on this connection.",
+  "guide": "Use PDO with exceptions and native prepares on MySQL 8.4. Assume associative fetch keys preserve column case and the caller owns the connection.",
+  "reference": "https://www.php.net/manual/en/pdostatement.closecursor.php",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Intermediate",
+  "minutes": 18,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and parameter binding and result sets",
+  "boundary": "An unbuffered invoice export calls a writer for each row. The writer may fail. The connection must be ready for a later command after cleanup succeeds.",
+  "reason": "The loop fetches one associative row at a time. A thrown writer error leaves the loop, closes the cursor and propagates if cleanup succeeds.",
+  "effect": "Guarantee cursor release on normal completion and callback failure.",
+  "reference_code": "<?php\nfunction exportInvoices(PDO $db, callable $write): void {\n    $s = $db->query('SELECT number, total FROM invoices ORDER BY number LIMIT 500');\n    try {\n        while (($row = $s->fetch(PDO::FETCH_ASSOC)) !== false) {\n            $write($row);\n        }\n    } finally {\n        $s->closeCursor();\n    }\n}",
+  "mapping": "",
+  "related": "pdo-list"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "go-limit",
+  "title": "Detect more pages without scanning everything",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Bounded pagination",
+  "mode": "Control evidence",
+  "files": {
+    "review.go": "func page(ctx context.Context, db *sql.DB, team, after int64) ([]int64, bool, error) {\n    rows, err := db.QueryContext(ctx, \"SELECT id FROM events WHERE team=$1 AND id>$2 ORDER BY id LIMIT 11\", team, after)\n    if err != nil { return nil, false, err }\n    defer rows.Close()\n    var ids []int64\n    for rows.Next() {\n        var id int64\n        if err := rows.Scan(&id); err != nil { return nil, false, err }\n        ids = append(ids, id)\n    }\n    if err := rows.Err(); err != nil { return nil, false, err }\n    if len(ids) == 11 { return ids[:10:10], true, nil }\n    return ids, false, nil\n}"
+  },
+  "line": 1,
+  "end": 14,
+  "requirement": "A mobile incident feed shows ten events and a more flag. Fetch no more than eleven ids for one verified team.",
+  "concept": "Use one sentinel row to establish the existence of a next page.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "Ten results always mean another page exists",
+    "The eleventh id is withheld",
+    "Iteration failure prevents a positive page result"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Compare the database limit with the display cap.",
+    "Locate the slice.",
+    "Check errors before computing more."
+  ],
+  "explanation": "A full page does not prove another item exists. One extra row provides that evidence without a separate count. The cursor for the next request must use the last displayed id.",
+  "walkthrough": "The query scopes and orders rows before limiting. The loop checks both scan and stream errors. The full slice expression also caps capacity at ten.",
+  "test": "Check 9, 10 and 11 matching rows plus unrelated team rows. Only 11 yields true. Resume after the tenth id and verify the eleventh reappears.",
+  "revision": "Why restrict slice capacity?",
+  "answer": "A caller reslicing within capacity should not expose the sentinel.",
+  "alternative": "Return an opaque continuation token encoding the last displayed id.",
+  "mistake": "Assuming that ten results always mean another page exists.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://pkg.go.dev/database/sql",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 25,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and database error handling and consistency",
+  "boundary": "A mobile incident feed shows ten events and a more flag. Fetch no more than eleven ids for one verified team.",
+  "reason": "The query scopes and orders rows before limiting. The loop checks both scan and stream errors. The full slice expression also caps capacity at ten.",
+  "effect": "Use one sentinel row to establish the existence of a next page.",
+  "reference_code": "func page(ctx context.Context, db *sql.DB, team, after int64) ([]int64, bool, error) {\n    rows, err := db.QueryContext(ctx, \"SELECT id FROM events WHERE team=$1 AND id>$2 ORDER BY id LIMIT 11\", team, after)\n    if err != nil { return nil, false, err }\n    defer rows.Close()\n    var ids []int64\n    for rows.Next() {\n        var id int64\n        if err := rows.Scan(&id); err != nil { return nil, false, err }\n        ids = append(ids, id)\n    }\n    if err := rows.Err(); err != nil { return nil, false, err }\n    if len(ids) == 11 { return ids[:10:10], true, nil }\n    return ids, false, nil\n}",
+  "mapping": "limit",
+  "related": "go-time-null"
+}

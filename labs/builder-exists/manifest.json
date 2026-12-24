@@ -1,0 +1,56 @@
+{
+  "id": "builder-exists",
+  "title": "Check a correlated membership grant",
+  "language": "PHP",
+  "framework": "Laravel 12 · PHP 8.4",
+  "topic": "Correlated predicates",
+  "mode": "Control evidence",
+  "files": {
+    "review.php": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction readable(int $user, int $folder): bool {\n    return DB::table('folders as f')->where('f.id', $folder)\n        ->whereExists(function ($q) use ($user) {\n            $q->select('g.folder_id')->from('grants as g')\n              ->whereColumn('g.folder_id', 'f.id')\n              ->where('g.user_id', $user)->whereNull('g.revoked_at');\n        })->exists();\n}",
+    "contract.md": "Folder ids are globally unique. The authenticated user is server-derived. This decision applies to the current read only."
+  },
+  "line": 1,
+  "end": 10,
+  "requirement": "A user may read a folder only with an active grant for that folder. A grant on any other folder is irrelevant.",
+  "concept": "Correlate a permission subquery with the current outer row.",
+  "question": "Which observations establish the requested control?",
+  "choices": [
+    "A grant anywhere satisfies exists",
+    "whereColumn compares the two folder ids",
+    "Revocation excludes a grant",
+    "The user value is bound separately"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Trace the outer folder alias.",
+    "Locate the reference inside the subquery.",
+    "Check which condition uses a value instead of a column."
+  ],
+  "explanation": "An existence check without correlation can prove only that a user has some grant. Comparing both column references ties the evidence to the requested folder.",
+  "walkthrough": "The outer query selects one folder id. The inner query binds the authenticated user, excludes revoked grants and links back to that folder.",
+  "test": "Give a user an active grant for A and a revoked one for B. Expect true only for A. A different user’s grant for B must have no effect.",
+  "revision": "Why use whereColumn rather than ordinary where?",
+  "answer": "Ordinary value binding would compare to a literal string instead of the outer column.",
+  "alternative": "Join active grants and select distinct folder ids.",
+  "mistake": "Assuming that a grant anywhere satisfies exists.",
+  "guide": "Laravel 12 with MySQL 8.4 InnoDB. The service supplies authenticated scope. Use the default database connection throughout each transaction.",
+  "reference": "https://laravel.com/docs/12.x/queries",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Advanced",
+  "minutes": 30,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "PHP functions and database error handling and consistency",
+  "boundary": "A user may read a folder only with an active grant for that folder. A grant on any other folder is irrelevant.",
+  "reason": "The outer query selects one folder id. The inner query binds the authenticated user, excludes revoked grants and links back to that folder.",
+  "effect": "Correlate a permission subquery with the current outer row.",
+  "reference_code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nfunction readable(int $user, int $folder): bool {\n    return DB::table('folders as f')->where('f.id', $folder)\n        ->whereExists(function ($q) use ($user) {\n            $q->select('g.folder_id')->from('grants as g')\n              ->whereColumn('g.folder_id', 'f.id')\n              ->where('g.user_id', $user)->whereNull('g.revoked_at');\n        })->exists();\n}",
+  "mapping": "policy",
+  "related": "builder-rebate"
+}

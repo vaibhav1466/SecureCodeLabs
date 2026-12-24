@@ -1,0 +1,55 @@
+{
+  "id": "typed-state",
+  "title": "Decide whether a draft may enter moderation",
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9 · Node.js 22.18",
+  "topic": "State transitions",
+  "mode": "Secure design decision",
+  "files": {
+    "review.ts": "import type { DatabaseSync } from \"node:sqlite\";\ntype Outcome = \"queued\" | \"blocked\";\nexport function submit(db: DatabaseSync, author: string, id: string, revision: number): Outcome {\n  const q = db.prepare(\"UPDATE drafts SET state='queued', rev=rev+1 WHERE author=? AND id=? AND rev=? AND state='draft'\");\n  return q.run(author, id, revision).changes === 1 ? \"queued\" : \"blocked\";\n}",
+    "contract.md": "The service supplies a verified author, validated draft id and safe integer revision. Draft ids are unique, revisions increase only and the queue reads committed rows."
+  },
+  "line": 1,
+  "end": 6,
+  "requirement": "An author submits a draft for moderation with a known revision. Reject stale, foreign and already submitted records with the same result. Storage failures must remain errors.",
+  "concept": "Encode authorization, state and revision in one conditional write with a small outcome type.",
+  "question": "Which design decisions support this contract?",
+  "choices": [
+    "The blocked outcome identifies the failed condition",
+    "A successful write increments revision",
+    "Database exceptions bypass the outcome union",
+    "The type annotation serializes writers"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Compare the three rejection cases.",
+    "Locate the revision in both clauses.",
+    "Follow an exception from run."
+  ],
+  "explanation": "A preflight read cannot reserve eligibility. The combined update checks current data at mutation time. A common blocked result avoids disclosing which predicate failed.",
+  "walkthrough": "The statement changes a unique row only in draft state. The count maps to two literal outcomes. There is no catch translating operational failures into policy decisions.",
+  "test": "Compete two saves at revision 7. Expect one queued row at 8. Verify other-author, stale and repeated calls are blocked. Simulate a database failure separately.",
+  "revision": "How should the API handle a lost success response?",
+  "answer": "Reconcile the authenticated resource state before deciding whether another submission is needed.",
+  "alternative": "Use a state-transition event with a unique request id.",
+  "mistake": "Assuming that the blocked outcome identifies the failed condition.",
+  "guide": "Strict TypeScript with node:sqlite DatabaseSync in a worker. Treat database fields as runtime values. The caller owns the database and supplies trusted identity.",
+  "reference": "https://nodejs.org/download/release/v22.18.0/docs/api/sqlite.html",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 45,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "TypeScript functions and database error handling and consistency",
+  "boundary": "An author submits a draft for moderation with a known revision. Reject stale, foreign and already submitted records with the same result. Storage failures must remain errors.",
+  "reason": "The statement changes a unique row only in draft state. The count maps to two literal outcomes. There is no catch translating operational failures into policy decisions.",
+  "effect": "Encode authorization, state and revision in one conditional write with a small outcome type.",
+  "reference_code": "import type { DatabaseSync } from \"node:sqlite\";\ntype Outcome = \"queued\" | \"blocked\";\nexport function submit(db: DatabaseSync, author: string, id: string, revision: number): Outcome {\n  const q = db.prepare(\"UPDATE drafts SET state='queued', rev=rev+1 WHERE author=? AND id=? AND rev=? AND state='draft'\");\n  return q.run(author, id, revision).changes === 1 ? \"queued\" : \"blocked\";\n}",
+  "mapping": "",
+  "related": "typed-cache"
+}

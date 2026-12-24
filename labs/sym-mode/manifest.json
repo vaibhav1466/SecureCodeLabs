@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "sym-mode",
+  "title": "Constrain the invoice delivery channel",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "PHP",
+  "framework": "Symfony 7.4",
+  "topic": "Input validation",
+  "mode": "Regression design",
+  "level": "Intermediate",
+  "minutes": 16,
+  "prerequisites": "PHP error handling and data types",
+  "files": {
+    "example.php": "<?php\nuse Symfony\\Component\\Validator\\Constraints as Assert;\nfinal class Delivery {\n    #[Assert\\NotNull]\n    #[Assert\\Choice(choices: ['email', 'post'])]\n    public ?string $channel = null;\n}"
+  },
+  "line": 1,
+  "end": 7,
+  "concept": "Combine requiredness with a fixed choice set in Symfony Validator.",
+  "requirement": "A billing form must supply one supported delivery channel. Null and unknown channels stop dispatch.",
+  "guide": "Symfony Validator with PHP attribute mapping. Validation errors block the downstream action.",
+  "question": "Which outcomes should your tests require?",
+  "choices": [
+    "Choice by itself guarantees a supplied non-null value",
+    "A null field violates NotNull",
+    "An unlisted string fails Choice"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the default property value.",
+    "List allowed choices.",
+    "Separate optionality and membership."
+  ],
+  "explanation": "Choice tests membership for supplied values. The separate NotNull constraint makes an omitted property invalid even when its declared type allows absence during hydration.",
+  "walkthrough": "The DTO initializes to null, avoiding access to an uninitialized property. Validation runs before any delivery adapter is selected.",
+  "reason": "The DTO initializes to null, avoiding access to an uninitialized property. Validation runs before any delivery adapter is selected.",
+  "boundary": "A billing form must supply one supported delivery channel. Null and unknown channels stop dispatch.",
+  "effect": "Combine requiredness with a fixed choice set in Symfony Validator.",
+  "test": "Validate an untouched DTO, email, post, Email and empty text. Only the two exact choices should pass.",
+  "revision": "Is the chosen channel necessarily available to this user?",
+  "answer": "A separate eligibility decision must check account settings.",
+  "alternative": "Use a validated backed enum after explicit presence checking.",
+  "mistake": "Treating Choice as a required-field constraint.",
+  "reference_code": "<?php\nuse Symfony\\Component\\Validator\\Constraints as Assert;\nfinal class Delivery {\n    #[Assert\\NotNull]\n    #[Assert\\Choice(choices: ['email', 'post'])]\n    public ?string $channel = null;\n}",
+  "reference": "https://symfony.com/doc/7.4/validation.html",
+  "mapping": "validation",
+  "related": "php-kind"
+}

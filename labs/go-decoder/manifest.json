@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "go-decoder",
+  "title": "Require one complete JSON instruction",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Go",
+  "framework": "Go 1.26 · net/http",
+  "topic": "Input validation",
+  "mode": "Secure design decision",
+  "level": "Expert",
+  "minutes": 28,
+  "prerequisites": "Go framework configuration and testing",
+  "files": {
+    "example.go": "func schedule(w http.ResponseWriter, r *http.Request) {\n    body := http.MaxBytesReader(w, r.Body, 4096)\n    dec := json.NewDecoder(body)\n    dec.DisallowUnknownFields()\n    var task *struct { Name string `json:\"task\"` }\n    if dec.Decode(&task) != nil || task == nil || task.Name == \"\" ||\n        dec.Decode(new(any)) != io.EOF {\n        w.WriteHeader(http.StatusBadRequest)\n        return\n    }\n    w.WriteHeader(http.StatusNoContent)\n}"
+  },
+  "line": 1,
+  "end": 12,
+  "concept": "Check both schema and stream termination before accepting a decoded command.",
+  "requirement": "A scheduling endpoint expects one non-null JSON object with a nonempty task string. Reject unknown properties and any trailing document under a 4 KiB read budget.",
+  "guide": "Go HTTP handler excerpt with standard library imports. Validation finishes before sending a success response.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "One successful Decode proves end of input",
+    "A second JSON value fails",
+    "Trailing whitespace may end at EOF",
+    "Unknown fields fail decoding"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Locate the limiting reader.",
+    "Read the pointer destination.",
+    "Compare the second decode error with EOF"
+  ],
+  "explanation": "A decoder can read one value from a longer stream. DisallowUnknownFields checks the struct’s schema but does not establish stream completion. Requiring EOF on the next read rejects both a second document and malformed trailing content.",
+  "walkthrough": "A pointer destination distinguishes a null root. The body wrapper limits bytes including trailing whitespace. Only one fully accepted value reaches success.",
+  "reason": "A pointer destination distinguishes a null root. The body wrapper limits bytes including trailing whitespace. Only one fully accepted value reaches success.",
+  "boundary": "A scheduling endpoint expects one non-null JSON object with a nonempty task string. Reject unknown properties and any trailing document under a 4 KiB read budget.",
+  "effect": "Check both schema and stream termination before accepting a decoded command.",
+  "test": "Send a single object, whitespace suffix, second object, unknown key, null and an oversized suffix. Accept only the first two. Record that duplicate known keys need separate policy.",
+  "revision": "Does DisallowUnknownFields reject repeated known keys?",
+  "answer": "No. Use a token-level duplicate check when that distinction is required.",
+  "alternative": "Use a reviewed schema decoder that also enforces exact key spelling and uniqueness.",
+  "mistake": "Assuming that one successful Decode proves end of input.",
+  "reference_code": "func schedule(w http.ResponseWriter, r *http.Request) {\n    body := http.MaxBytesReader(w, r.Body, 4096)\n    dec := json.NewDecoder(body)\n    dec.DisallowUnknownFields()\n    var task *struct { Name string `json:\"task\"` }\n    if dec.Decode(&task) != nil || task == nil || task.Name == \"\" ||\n        dec.Decode(new(any)) != io.EOF {\n        w.WriteHeader(http.StatusBadRequest)\n        return\n    }\n    w.WriteHeader(http.StatusNoContent)\n}",
+  "reference": "https://pkg.go.dev/encoding/json#Decoder.DisallowUnknownFields",
+  "mapping": "validation",
+  "related": "gin-uri"
+}

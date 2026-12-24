@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "net-code",
+  "title": "Check an exact ASCII depot code",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "C#",
+  "framework": ".NET 10",
+  "topic": "Input validation",
+  "mode": "Concept explanation",
+  "level": "Apprentice",
+  "minutes": 8,
+  "prerequisites": "C# values and function calls",
+  "files": {
+    "example.cs": "static bool Depot(string? code) =>\n    code is { Length: 3 } && System.Linq.Enumerable.All(code, char.IsAsciiDigit);"
+  },
+  "line": 1,
+  "end": 2,
+  "concept": "Choose an alphabet check matching a fixed wire format.",
+  "requirement": "A shipping partner accepts exactly three ASCII digits, including leading zeros. Reject other Unicode digits.",
+  "guide": "C# on .NET 10. Imports include System, System.Text.Json and the namespaces named in the example.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Every Unicode decimal digit is accepted",
+    "A null code fails",
+    "Leading zeros survive"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Read the length pattern.",
+    "Consider leading zeros.",
+    "Check the scope of IsAsciiDigit"
+  ],
+  "explanation": "Digit categories vary across scripts. An ASCII-specific predicate matches the partner’s restricted alphabet. Keeping a string avoids losing zeros through integer conversion.",
+  "walkthrough": "The property pattern verifies presence and length together. All then applies the exact predicate to every character.",
+  "reason": "The property pattern verifies presence and length together. All then applies the exact predicate to every character.",
+  "boundary": "A shipping partner accepts exactly three ASCII digits, including leading zeros. Reject other Unicode digits.",
+  "effect": "Choose an alphabet check matching a fixed wire format.",
+  "test": "Try 007, a full-width numeral string, two digits and null. Only 007 should pass.",
+  "revision": "Does a valid code identify an existing depot?",
+  "answer": "Existence requires a separate directory check.",
+  "alternative": "Use an anchored pattern with an explicit zero-through-nine range.",
+  "mistake": "Assuming that every Unicode decimal digit is accepted.",
+  "reference_code": "static bool Depot(string? code) =>\n    code is { Length: 3 } && System.Linq.Enumerable.All(code, char.IsAsciiDigit);",
+  "reference": "https://learn.microsoft.com/en-us/dotnet/api/system.char.isasciidigit?view=net-10.0",
+  "mapping": "validation",
+  "related": "net-enum"
+}

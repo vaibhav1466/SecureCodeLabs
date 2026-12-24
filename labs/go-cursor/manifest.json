@@ -1,0 +1,59 @@
+{
+  "id": "go-cursor",
+  "title": "Reject a truncated passenger list",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Iteration failures",
+  "mode": "Guided review",
+  "files": {
+    "review.go": "func seats(ctx context.Context, db *sql.DB, trip int) ([]int, error) {\n    rows, err := db.QueryContext(ctx, \"SELECT seat FROM riders WHERE trip=$1 ORDER BY seat LIMIT 30\", trip)\n    if err != nil { return nil, err }\n    defer rows.Close()\n    var result []int\n    for rows.Next() {\n        var seat int\n        if err := rows.Scan(&seat); err != nil { return nil, err }\n        result = append(result, seat)\n    }\n    if err := rows.Err(); err != nil { return nil, err }\n    return result, nil\n}"
+  },
+  "line": 1,
+  "end": 13,
+  "requirement": "A shuttle prints a roster of up to thirty seats. If iteration fails halfway, return no usable roster.",
+  "concept": "Distinguish exhaustion from an interrupted result stream.",
+  "question": "Which conclusions follow from the implementation?",
+  "choices": [
+    "Next returning false always means clean completion",
+    "Scan errors discard the prefix",
+    "Err is checked after iteration"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Trace a failure before the loop.",
+    "Trace a conversion error inside it.",
+    "Inspect the branch after Next stops."
+  ],
+  "explanation": "Next returns false on both completion and iteration failure. Checking Err after the loop prevents partial data from looking like a finished roster. Deferred Close also covers an early conversion error.",
+  "walkthrough": "The query limits rows in seat order. Each scan appends only after success. Either error path returns nil for the list.",
+  "test": "Inject an iteration error after two seats and a separate conversion error. Both must discard accumulated seats and close the cursor. Verify ordered success.",
+  "revision": "Why keep defer when normal exhaustion closes rows?",
+  "answer": "An early return from Scan may happen before exhaustion.",
+  "alternative": "Buffer a bounded page inside a repository helper that owns cleanup.",
+  "mistake": "Treating every false return from Next as clean exhaustion.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://pkg.go.dev/database/sql",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Beginner",
+  "minutes": 15,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and SQL predicates",
+  "boundary": "A shuttle prints a roster of up to thirty seats. If iteration fails halfway, return no usable roster.",
+  "reason": "The query limits rows in seat order. Each scan appends only after success. Either error path returns nil for the list.",
+  "effect": "Distinguish exhaustion from an interrupted result stream.",
+  "reference_code": "func seats(ctx context.Context, db *sql.DB, trip int) ([]int, error) {\n    rows, err := db.QueryContext(ctx, \"SELECT seat FROM riders WHERE trip=$1 ORDER BY seat LIMIT 30\", trip)\n    if err != nil { return nil, err }\n    defer rows.Close()\n    var result []int\n    for rows.Next() {\n        var seat int\n        if err := rows.Scan(&seat); err != nil { return nil, err }\n        result = append(result, seat)\n    }\n    if err := rows.Err(); err != nil { return nil, err }\n    return result, nil\n}",
+  "mapping": "",
+  "related": "go-timebox",
+  "citation": {
+    "file": "review.go",
+    "line": 11,
+    "prompt": "Which line prevents a stream failure from looking like completion?",
+    "reason": "The post-loop error check rejects a partially collected roster."
+  }
+}

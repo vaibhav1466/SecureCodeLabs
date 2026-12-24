@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "go-buffer",
+  "title": "Prevent partial HTML reports on rendering failure",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Go",
+  "framework": "Go 1.26 · html/template",
+  "topic": "Output encoding",
+  "mode": "Architecture review",
+  "level": "Professional",
+  "minutes": 34,
+  "prerequisites": "Go service boundaries and regression testing",
+  "files": {
+    "example.go": "func report(w http.ResponseWriter, view *template.Template, rows []string) error {\n    var buf bytes.Buffer\n    if err := view.Execute(&buf, rows); err != nil {\n        http.Error(w, \"Report unavailable\", http.StatusInternalServerError)\n        return err\n    }\n    w.Header().Set(\"Content-Type\", \"text/html; charset=utf-8\")\n    _, err := w.Write(buf.Bytes())\n    return err\n}"
+  },
+  "line": 1,
+  "end": 10,
+  "concept": "Separate template execution from committing HTTP headers and body.",
+  "requirement": "A report combines a trusted template with public data. A late formatting error must produce a generic error response without a successful HTML prefix. Report data is bounded before rendering.",
+  "guide": "The program imports html/template. Templates are trusted constants, and incoming values are ordinary Go strings.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Execute automatically retracts bytes it already wrote",
+    "A buffer delays the response until rendering succeeds",
+    "A formatting error emits a generic message",
+    "A later network error still needs handling"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Check the first writer.",
+    "Follow an error after partial formatting.",
+    "Identify when the response becomes irreversible"
+  ],
+  "explanation": "Template execution can write a prefix before returning an error. A private buffer keeps partial output away from the network. Setting the response type only after successful execution prevents an error from inheriting a success representation.",
+  "walkthrough": "The helper renders using html/template into a bounded-by-contract buffer. On failure it sends a generic HTTP error and returns the diagnostic to its caller. Network write errors after success are returned without a second response.",
+  "reason": "The helper renders using html/template into a bounded-by-contract buffer. On failure it sends a generic HTTP error and returns the diagnostic to its caller. Network write errors after success are returned without a second response.",
+  "boundary": "A report combines a trusted template with public data. A late formatting error must produce a generic error response without a successful HTML prefix. Report data is bounded before rendering.",
+  "effect": "Separate template execution from committing HTTP headers and body.",
+  "test": "Use a template function that fails after the heading. Verify status 500 and no heading in the response. For success check escaped text and HTML media type. Simulate a failing writer separately.",
+  "revision": "Does buffering prevent excessive memory use?",
+  "answer": "Only if input and output expansion are bounded. Add an explicit limited writer for untrusted report sizes.",
+  "alternative": "Render to a size-limited temporary store before starting a large response.",
+  "mistake": "Expecting Execute to retract bytes already written to the response.",
+  "reference_code": "func report(w http.ResponseWriter, view *template.Template, rows []string) error {\n    var buf bytes.Buffer\n    if err := view.Execute(&buf, rows); err != nil {\n        http.Error(w, \"Report unavailable\", http.StatusInternalServerError)\n        return err\n    }\n    w.Header().Set(\"Content-Type\", \"text/html; charset=utf-8\")\n    _, err := w.Write(buf.Bytes())\n    return err\n}",
+  "reference": "https://pkg.go.dev/html/template",
+  "mapping": "text",
+  "related": "go-js-value",
+  "citation": {
+    "file": "example.go",
+    "line": 3,
+    "prompt": "Where is template execution directed away from the HTTP writer?",
+    "reason": "The buffer receives the rendered prefix even if execution later fails."
+  }
+}

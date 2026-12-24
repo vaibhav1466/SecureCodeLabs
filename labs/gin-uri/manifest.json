@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "gin-uri",
+  "title": "Bind and validate a nested location route",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "Go",
+  "framework": "Gin 1.11 · Go 1.26",
+  "topic": "Input validation",
+  "mode": "Control evidence",
+  "level": "Advanced",
+  "minutes": 22,
+  "prerequisites": "Go request and response processing",
+  "files": {
+    "example.go": "type Location struct {\n    Region string `uri:\"region\" binding:\"required,len=2,alpha,uppercase\"`\n    Aisle int `uri:\"aisle\" binding:\"gt=0\"`\n}\nfunc validateLocation(c *gin.Context) {\n    var loc Location\n    if c.ShouldBindUri(&loc) != nil { c.Status(400); return }\n    c.Status(204)\n}"
+  },
+  "line": 1,
+  "end": 9,
+  "concept": "Use URI binding metadata and validation rules at the same boundary.",
+  "requirement": "A logistics handler expects a two-letter uppercase region and a positive numeric aisle from route parameters. Invalid identifiers must stop before warehouse lookup.",
+  "guide": "Gin uses its default binding validator. The service limits request bytes before invoking this handler.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "A region with digits passes the alphabet rule",
+    "A zero aisle fails",
+    "The handler reads route parameters rather than the body",
+    "Valid region syntax proves warehouse membership"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Compare router names with uri tags.",
+    "Read the three region conditions.",
+    "Find the positive-number test"
+  ],
+  "explanation": "Gin maps named route values into the tagged struct. Conversion and shape checks reject malformed fields. A well-formed pair still needs an authorization decision before any lookup.",
+  "walkthrough": "The route binds region and aisle through ShouldBindUri. The handler returns a generic rejection for errors. The example stops after validation.",
+  "reason": "The route binds region and aisle through ShouldBindUri. The handler returns a generic rejection for errors. The example stops after validation.",
+  "boundary": "A logistics handler expects a two-letter uppercase region and a positive numeric aisle from route parameters. Invalid identifiers must stop before warehouse lookup.",
+  "effect": "Use URI binding metadata and validation rules at the same boundary.",
+  "test": "Mount /warehouses/:region/:aisle. Check US/2, lowercase letters, a digit in the region, zero and nonnumeric text. Only the first pair reaches the success branch.",
+  "revision": "What if the router renames a parameter?",
+  "answer": "Binding cannot populate the expected field. Include route registration in the regression test.",
+  "alternative": "Use a shared typed route decoder before dispatch.",
+  "mistake": "Assuming that a region with digits passes the alphabet rule.",
+  "reference_code": "type Location struct {\n    Region string `uri:\"region\" binding:\"required,len=2,alpha,uppercase\"`\n    Aisle int `uri:\"aisle\" binding:\"gt=0\"`\n}\nfunc validateLocation(c *gin.Context) {\n    var loc Location\n    if c.ShouldBindUri(&loc) != nil { c.Status(400); return }\n    c.Status(204)\n}",
+  "reference": "https://gin-gonic.com/en/docs/binding/binding-and-validation/",
+  "mapping": "validation",
+  "related": "go-utf8"
+}

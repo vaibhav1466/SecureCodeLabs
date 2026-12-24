@@ -1,0 +1,57 @@
+{
+  "id": "go-publish",
+  "title": "Approve an atomic bulletin release",
+  "language": "Go",
+  "framework": "Go 1.26 · database/sql",
+  "topic": "Release capstone",
+  "mode": "Assessment",
+  "files": {
+    "review.go": "func publish(ctx context.Context, db *sql.DB, district, id int64) error {\n    tx, err := db.BeginTx(ctx, nil)\n    if err != nil { return err }\n    defer tx.Rollback()\n    const release = \"UPDATE bulletins SET state='public' WHERE district=$1 AND id=$2 AND state='approved' RETURNING edition\"\n    var edition int64\n    if err := tx.QueryRowContext(ctx, release, district, id).Scan(&edition); err != nil { return err }\n    const queue = \"INSERT INTO bulletin_queue(district,bulletin,edition) VALUES($1,$2,$3)\"\n    if _, err := tx.ExecContext(ctx, queue, district, id, edition); err != nil { return err }\n    return tx.Commit()\n}",
+    "contract.md": "The service verifies publisher rights in the supplied district. Bulletin key is (district,id). Edition is immutable after approval. The queue has a unique (district,bulletin,edition) key. A separate relay consumes committed rows.",
+    "brief.md": "A district can publish its own approved bulletin once. A publication must store the exact released edition in a notification queue. Review cancellation, contention and uncertain commit outcomes.\nReview assumption: the notification queue is processed in the same transaction.\nExplain the decision, identify the owning component and specify a regression check."
+  },
+  "line": 1,
+  "end": 11,
+  "requirement": "A district can publish its own approved bulletin once. A publication must store the exact released edition in a notification queue. Review cancellation, contention and uncertain commit outcomes.",
+  "concept": "Transfer the edition returned by a guarded update into a transactional outbox without an independent reread.",
+  "question": "Which release conclusions can you defend?",
+  "choices": [
+    "A successful Scan proves durable delivery",
+    "The edition comes from the updated row",
+    "A queue insert failure prevents commit",
+    "The district scopes both commands"
+  ],
+  "key": [
+    1,
+    2,
+    3
+  ],
+  "hints": [
+    "Find the status predicate.",
+    "Trace the scanned edition into the queue.",
+    "Follow cancellation before commit."
+  ],
+  "explanation": "UPDATE RETURNING couples the transition and edition selection. A losing request has no matching row and Scan reports that absence. An insert error or cancellation before commit cannot be treated as successful publication.",
+  "walkthrough": "BeginTx binds request lifetime. Both operations use the same transaction. Deferred rollback covers early exits. The service returns Commit’s error so uncertain outcomes can be reconciled instead of issuing another notification.",
+  "test": "Race two authorized publishers and verify one outbox row with the committed edition. Test a different district, a failing queue constraint and cancellation before insert. Read both tables independently after each failure.",
+  "revision": "Does the outbox prove delivery?",
+  "answer": "It proves durable intent after commit. A relay still needs retry and deduplication behavior.",
+  "alternative": "Use a transactional database trigger to enqueue the stored edition.",
+  "mistake": "Assuming that a successful Scan proves durable delivery.",
+  "guide": "Repository function with standard library imports and a PostgreSQL driver supporting numbered parameters. Callers provide the context and own the pool.",
+  "reference": "https://go.dev/doc/database/execute-transactions",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "level": "Professional",
+  "minutes": 55,
+  "schema": 2,
+  "status": "DRAFT",
+  "prerequisites": "Go functions and database error handling and consistency",
+  "boundary": "A district can publish its own approved bulletin once. A publication must store the exact released edition in a notification queue. Review cancellation, contention and uncertain commit outcomes.",
+  "reason": "BeginTx binds request lifetime. Both operations use the same transaction. Deferred rollback covers early exits. The service returns Commit’s error so uncertain outcomes can be reconciled instead of issuing another notification.",
+  "effect": "Transfer the edition returned by a guarded update into a transactional outbox without an independent reread.",
+  "reference_code": "func publish(ctx context.Context, db *sql.DB, district, id int64) error {\n    tx, err := db.BeginTx(ctx, nil)\n    if err != nil { return err }\n    defer tx.Rollback()\n    const release = \"UPDATE bulletins SET state='public' WHERE district=$1 AND id=$2 AND state='approved' RETURNING edition\"\n    var edition int64\n    if err := tx.QueryRowContext(ctx, release, district, id).Scan(&edition); err != nil { return err }\n    const queue = \"INSERT INTO bulletin_queue(district,bulletin,edition) VALUES($1,$2,$3)\"\n    if _, err := tx.ExecContext(ctx, queue, district, id, edition); err != nil { return err }\n    return tx.Commit()\n}",
+  "mapping": "",
+  "related": "go-import"
+}

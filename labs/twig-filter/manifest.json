@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "twig-filter",
+  "title": "Escape the component of a search link",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "PHP",
+  "framework": "Symfony 7.4 · Twig 3",
+  "topic": "Output encoding",
+  "mode": "Regression design",
+  "level": "Intermediate",
+  "minutes": 16,
+  "prerequisites": "PHP error handling and data types",
+  "files": {
+    "example.twig": "<a href=\"/help?category=setup&amp;label={{ label|e('url') }}\">Find help</a>"
+  },
+  "line": 1,
+  "end": 1,
+  "concept": "Apply Twig URL escaping within an HTML attribute.",
+  "requirement": "A help link searches for a customer’s error label. Preserve reserved characters inside a single query value while retaining fixed route and category.",
+  "guide": "Twig 3 with HTML autoescaping. The template comes from the application. Supplied values are plain strings.",
+  "question": "Which outcomes should your tests require?",
+  "choices": [
+    "HTML escaping alone protects query boundaries",
+    "The label uses URL escaping",
+    "The category remains fixed",
+    "The entire route is percent encoded"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Find the filter target.",
+    "Identify the fixed query delimiter.",
+    "Check the HTML representation of ampersand"
+  ],
+  "explanation": "The url strategy represents the label as one URL component. The template encodes its own structural ampersand for HTML. The receiving query parser can still distinguish category and label.",
+  "walkthrough": "The href path and key names are trusted source. Only label is encoded as a component. The visible link text stays fixed.",
+  "reason": "The href path and key names are trusted source. Only label is encoded as a component. The visible link text stays fixed.",
+  "boundary": "A help link searches for a customer’s error label. Preserve reserved characters inside a single query value while retaining fixed route and category.",
+  "effect": "Apply Twig URL escaping within an HTML attribute.",
+  "test": "Use a label with plus, ampersand, hash and spaces. Parse the rendered link and verify two fields, the original label and category setup.",
+  "revision": "Why avoid applying the url filter to a complete URL?",
+  "answer": "It can encode the structural separators that define the route.",
+  "alternative": "Generate the link using a framework route helper with a parameter dictionary.",
+  "mistake": "Using HTML escaping alone for a URL query value.",
+  "reference_code": "<a href=\"/help?category=setup&amp;label={{ label|e('url') }}\">Find help</a>",
+  "reference": "https://twig.symfony.com/doc/3.x/filters/escape.html",
+  "mapping": "text",
+  "related": "blade-quote"
+}

@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "status": "DRAFT",
+  "id": "ts-version",
+  "title": "Decode a versioned fulfillment command",
+  "version": "1.0.0",
+  "license": "MIT",
+  "synthetic": true,
+  "language": "TypeScript",
+  "framework": "TypeScript 5.9",
+  "topic": "Input validation",
+  "mode": "Architecture review",
+  "level": "Professional",
+  "minutes": 34,
+  "prerequisites": "TypeScript service boundaries and regression testing",
+  "files": {
+    "example.ts": "type Command = { kind: \"pickup\"; site: number } | { kind: \"deliver\"; address: string };\nexport function command(x: unknown): Command {\n  if (!x || typeof x !== \"object\" || Array.isArray(x) ||\n      Object.keys(x).length !== 2 || !(\"version\" in x)) throw TypeError();\n  if (x.version === 1 && \"site\" in x && typeof x.site === \"number\" &&\n      Number.isSafeInteger(x.site) && x.site > 0) return { kind: \"pickup\", site: x.site };\n  if (x.version === 2 && \"address\" in x && typeof x.address === \"string\" &&\n      x.address.trim().length > 0 && x.address.length <= 120)\n    return { kind: \"deliver\", address: x.address };\n  throw TypeError(\"unsupported command\");\n}"
+  },
+  "line": 1,
+  "end": 11,
+  "concept": "Separate wire version selection from the internal command union.",
+  "requirement": "A fulfillment service accepts version 1 pickup commands and version 2 delivery commands. Reject mixed fields, extra properties and future versions. Dispatch only newly constructed domain objects.",
+  "guide": "Strict TypeScript. API bodies are decoded JSON and enter the module as unknown. Ordinary JSON objects have no custom methods.",
+  "question": "Which statements does this example support?",
+  "choices": [
+    "Version 3 defaults to delivery",
+    "Each branch requires the matching field",
+    "The result excludes the wire version",
+    "A type assertion performs the shape checks"
+  ],
+  "key": [
+    1,
+    2
+  ],
+  "hints": [
+    "Count own fields.",
+    "Follow each version condition.",
+    "Compare the returned objects to the input"
+  ],
+  "explanation": "Versioning is a runtime routing decision. Limiting the key count and checking the required fields rejects ambiguous mixed commands. A fresh internal object keeps unreviewed transport properties out of the service.",
+  "walkthrough": "The outer guard narrows to an object. Version and field type checks select an exact branch on ordinary decoded JSON. An invalid shape never reaches dispatch.",
+  "reason": "The outer guard narrows to an object. Version and field type checks select an exact branch on ordinary decoded JSON. An invalid shape never reaches dispatch.",
+  "boundary": "A fulfillment service accepts version 1 pickup commands and version 2 delivery commands. Reject mixed fields, extra properties and future versions. Dispatch only newly constructed domain objects.",
+  "effect": "Separate wire version selection from the internal command union.",
+  "test": "Accept both supported shapes. Reject an extra address on pickup, a missing site, an empty address and an unknown version. Assert exact output keys.",
+  "revision": "Does decoding authorize a pickup location?",
+  "answer": "No. Verify location eligibility for the authenticated customer separately.",
+  "alternative": "Maintain one reviewed decoder per wire version behind a registry.",
+  "mistake": "Assuming that version 3 defaults to delivery.",
+  "reference_code": "type Command = { kind: \"pickup\"; site: number } | { kind: \"deliver\"; address: string };\nexport function command(x: unknown): Command {\n  if (!x || typeof x !== \"object\" || Array.isArray(x) ||\n      Object.keys(x).length !== 2 || !(\"version\" in x)) throw TypeError();\n  if (x.version === 1 && \"site\" in x && typeof x.site === \"number\" &&\n      Number.isSafeInteger(x.site) && x.site > 0) return { kind: \"pickup\", site: x.site };\n  if (x.version === 2 && \"address\" in x && typeof x.address === \"string\" &&\n      x.address.trim().length > 0 && x.address.length <= 120)\n    return { kind: \"deliver\", address: x.address };\n  throw TypeError(\"unsupported command\");\n}",
+  "reference": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+  "mapping": "validation",
+  "related": "nest-lines"
+}
